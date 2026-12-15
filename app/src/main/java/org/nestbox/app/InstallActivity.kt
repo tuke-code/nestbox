@@ -2,6 +2,7 @@ package org.nestbox.app
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -15,6 +16,10 @@ import kotlin.concurrent.thread
  * the user was in.
  */
 class InstallActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
     /** The dialog on screen, replaced when another APK arrives. */
     private var dialog: AlertDialog? = null
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +41,7 @@ class InstallActivity : Activity() {
     private fun start(uri: Uri) {
         dialog?.dismiss()
         val progress = AlertDialog.Builder(this)
-            .setTitle("Installing into the guest…")
+            .setTitle(appString(R.string.install_into_guest_title))
             .setView(ProgressBar(this).apply { isIndeterminate = true; setPadding(0, 32, 0, 32) })
             .setCancelable(false)
             .show()
@@ -49,8 +54,8 @@ class InstallActivity : Activity() {
                 if (isFinishing || dialog !== progress) return@runOnUiThread
                 val (title, message) = when (outcome) {
                     is ApkInstaller.Outcome.Installed ->
-                        "Installed" to "${outcome.label} is now in the guest's app list."
-                    is ApkInstaller.Outcome.Failed -> "Not installed" to outcome.reason
+                        appString(R.string.install_result_installed) to appString(R.string.install_result_installed_message, outcome.label)
+                    is ApkInstaller.Outcome.Failed -> appString(R.string.install_result_not_installed) to outcome.reason
                 }
                 dialog = AlertDialog.Builder(this)
                     .setTitle(title)

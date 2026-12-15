@@ -98,7 +98,8 @@ class VmJobs(
 
     /** The `nb-run: ...` line of a failed command, or its last line. */
     private fun failure(lines: List<String>): String =
-        (lines.lastOrNull { it.startsWith("nb-run: ") }?.removePrefix("nb-run: ") ?: lines.lastOrNull() ?: "failed")
+        (lines.lastOrNull { it.startsWith("nb-run: ") }?.removePrefix("nb-run: ") ?: lines.lastOrNull()
+            ?: context.appString(R.string.job_failed))
             .replaceFirstChar { it.uppercase() }
 
     fun importRom(pfd: ParcelFileDescriptor, allowUnsigned: Boolean): Boolean =
@@ -118,7 +119,7 @@ class VmJobs(
             c.connectTimeout = 20_000
             c.readTimeout = 60_000
             try {
-                if (c.responseCode != 200) throw IOException("the server answered ${c.responseCode} ${c.responseMessage}")
+                if (c.responseCode != 200) throw IOException(context.appString(R.string.job_server_answered, c.responseCode, c.responseMessage.orEmpty()))
                 c.inputStream.use { import(it, allowUnsigned) }
             } finally {
                 c.disconnect()
@@ -158,12 +159,13 @@ class VmJobs(
                 val name = Library.roms(filesDir).firstOrNull { it.id == id }?.name ?: id
                 update {
                     state = DONE
-                    message = "Imported $name" + if (unverified) " (unverified)." else "."
+                    message = if (unverified) context.appString(R.string.job_imported_unverified, name)
+                    else context.appString(R.string.job_imported, name)
                 }
             }
             2 -> update {
                 state = NEEDS_CONFIRMATION
-                message = "This ROM is not signed by the Nestbox project. Import it only if you trust where it came from."
+                message = context.appString(R.string.job_unsigned)
             }
             else -> update { state = FAILED; message = failure(lines) }
         }
@@ -193,7 +195,7 @@ class VmJobs(
                 return@launch
             }
             Library.writeContainerJson(dir, id, display, romId, screen)
-            update { state = DONE; message = "Created $display." }
+            update { state = DONE; message = context.appString(R.string.job_created, display) }
         }
     }
 
@@ -203,7 +205,7 @@ class VmJobs(
         val dir = File(Library.containersDir(filesDir), id)
         if (!dir.isDirectory) return false
         val name = Library.containers(filesDir).firstOrNull { it.id == id }?.name ?: id
-        return launch(DELETE_CONTAINER, id) { delete(dir, "Deleted $name.") }
+        return launch(DELETE_CONTAINER, id) { delete(dir, context.appString(R.string.job_deleted, name)) }
     }
 
     fun deleteRom(id: String): Boolean {
@@ -211,7 +213,7 @@ class VmJobs(
         val dir = File(Library.romsDir(filesDir), id)
         if (!dir.isDirectory) return false
         val name = Library.roms(filesDir).firstOrNull { it.id == id }?.name ?: id
-        return launch(DELETE_ROM, id) { delete(dir, "Deleted $name.") }
+        return launch(DELETE_ROM, id) { delete(dir, context.appString(R.string.job_deleted, name)) }
     }
 
     /** `nb-run delete`: removes links, never what they point to (rmtree.rs). */

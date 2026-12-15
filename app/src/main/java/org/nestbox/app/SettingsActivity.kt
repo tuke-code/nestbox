@@ -1,6 +1,7 @@
 package org.nestbox.app
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,15 @@ import kotlin.concurrent.thread
 class SettingsActivity : ComponentActivity() {
     companion object {
         const val EXTRA_CONTAINER = "container"
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        recreateIfLanguageChanged()
     }
 
     private lateinit var id: String
@@ -62,6 +72,7 @@ class SettingsActivity : ComponentActivity() {
                     state = SettingsState(
                         c, running, message = message, hostScreen = Library.Screen.host(this),
                         host32Bit = Vm.host32Bit, canTranslate32 = Vm.canTranslate32(this),
+                        language = AppLanguageStore.get(this),
                     )
                 }
             }
@@ -72,11 +83,12 @@ class SettingsActivity : ComponentActivity() {
         state = state?.copy(exporting = true, message = null)
         thread(name = "nb-log-export") {
             val message = try {
-                val out = contentResolver.openOutputStream(uri) ?: throw IllegalStateException("cannot open the file")
+                val out = contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException(appString(R.string.settings_cannot_open_file))
                 val names = LogExport.write(this, id, out)
-                "Saved ${names.size} files."
+                appString(R.string.settings_message_export_saved, names.size)
             } catch (e: Exception) {
-                "Not saved: ${e.message}"
+                appString(R.string.settings_message_not_saved, e.message.orEmpty())
             }
             runOnUiThread { state = state?.copy(exporting = false, message = message) }
         }
@@ -88,18 +100,18 @@ class SettingsActivity : ComponentActivity() {
             if (settings.microphone && !Vm.mayRecord(this@SettingsActivity)) {
                 pendingSave = {
                     if (Vm.mayRecord(this@SettingsActivity)) {
-                        store(name, settings, screen, "Saved.")
+                        store(name, settings, screen, appString(R.string.settings_message_saved))
                     } else {
                         store(
                             name, settings.copy(microphone = false), screen,
-                            "Saved without the microphone: Nestbox may not record.",
+                            appString(R.string.settings_message_saved_no_mic),
                         )
                     }
                 }
                 askMicrophone.launch(Manifest.permission.RECORD_AUDIO)
                 return
             }
-            store(name, settings, screen, "Saved.")
+            store(name, settings, screen, appString(R.string.settings_message_saved))
         }
 
         private fun store(name: String, settings: Library.Settings, screen: Library.Screen, ok: String) {
@@ -107,9 +119,14 @@ class SettingsActivity : ComponentActivity() {
                 Library.updateContainer(Vm.containerDir(this@SettingsActivity, id), name, settings, screen)
                 ok
             } catch (e: Exception) {
-                "Not saved: ${e.message}"
+                appString(R.string.settings_message_not_saved, e.message.orEmpty())
             }
             reload(message)
+        }
+
+        override fun changeLanguage(language: AppLanguage) {
+            AppLanguageStore.set(this@SettingsActivity, language)
+            recreate()
         }
 
         override fun exportLogs() = createZip.launch(LogExport.fileName(id))
