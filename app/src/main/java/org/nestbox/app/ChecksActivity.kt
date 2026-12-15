@@ -3,6 +3,7 @@ package org.nestbox.app
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -30,6 +31,10 @@ class ChecksActivity : ComponentActivity() {
         const val EXTRA_FIRST_RUN = "firstRun"
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
     private var state by mutableStateOf(ChecksState())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,13 +51,14 @@ class ChecksActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (recreateIfLanguageChanged()) return
         // Also after the battery dialog or Shizuku's own screen.
         recheck()
     }
 
     private fun recheck() {
         thread(name = "nb-checks") {
-            val checks = DeviceChecks.evaluate(DeviceProbe.facts(this))
+            val checks = DeviceChecks.evaluate(DeviceProbe.facts(this), AppLanguageStore.effective(this))
             val root = RootShell.available()
             val shizuku = ShizukuShell.state(this)
             runOnUiThread { state = state.copy(checks = checks, root = root, shizuku = shizuku) }
@@ -65,14 +71,14 @@ class ChecksActivity : ComponentActivity() {
                 when (ShizukuShell.state(this@ChecksActivity)) {
                     ShizukuShell.State.NOT_INSTALLED -> return
                     ShizukuShell.State.NOT_RUNNING -> {
-                        state = state.copy(message = "Shizuku is not running. Start it in the Shizuku app, then come back.")
+                        state = state.copy(message = appString(R.string.checks_shizuku_not_running))
                         packageManager.getLaunchIntentForPackage(ShizukuShell.PACKAGE)?.let { startActivity(it) }
                         return
                     }
                     ShizukuShell.State.NO_PERMISSION -> {
                         ShizukuShell.requestPermission { granted ->
                             if (granted) shell(check, via, fix)
-                            else state = state.copy(message = "Shizuku's permission was not given.")
+                            else state = state.copy(message = appString(R.string.checks_shizuku_no_permission))
                         }
                         return
                     }
@@ -82,14 +88,14 @@ class ChecksActivity : ComponentActivity() {
             state = state.copy(busy = true, message = null)
             thread(name = "nb-checks-shell") {
                 val message = runShell(via, fix)
-                val checks = DeviceChecks.evaluate(DeviceProbe.facts(this@ChecksActivity))
+                val checks = DeviceChecks.evaluate(DeviceProbe.facts(this@ChecksActivity), AppLanguageStore.effective(this@ChecksActivity))
                 runOnUiThread { state = state.copy(busy = false, message = message, checks = checks) }
             }
         }
 
         override fun copyCommands(text: String) {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("adb commands", text))
-            Toast.makeText(this@ChecksActivity, "Copied.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@ChecksActivity, appString(R.string.checks_copied), Toast.LENGTH_SHORT).show()
         }
 
         @SuppressLint("BatteryLife") // The guest is a long-running service the user started.
@@ -115,7 +121,7 @@ class ChecksActivity : ComponentActivity() {
         val shell: PrivilegedShell = when (via) {
             Via.ROOT -> RootShell
             Via.SHIZUKU -> {
-                if (!ShizukuShell.connect(this)) return "Shizuku did not start its helper."
+                if (!ShizukuShell.connect(this)) return appString(R.string.checks_shizuku_no_helper)
                 ShizukuShell
             }
         }
@@ -124,18 +130,18 @@ class ChecksActivity : ComponentActivity() {
                 for (cmd in DeviceChecks.phantomCommands(android.os.Build.VERSION.SDK_INT)) {
                     val r = shell.run(cmd)
                     if (r.exit != 0) {
-                        return "\"$cmd\" failed (${r.exit}): ${r.output.trim().take(200)}"
+                        return appString(R.string.checks_command_failed, cmd, r.exit, r.output.trim().take(200))
                     }
                 }
             }
             val p = DeviceProbe.readPrivileged(this, shell)
             return when {
-                !p.read -> if (via == Via.ROOT) "Root was not granted, or the setting could not be read." else "The setting could not be read."
-                fix -> "Done. The limit is lifted."
-                else -> "Read."
+                !p.read -> if (via == Via.ROOT) appString(R.string.checks_root_not_granted) else appString(R.string.checks_setting_not_read)
+                fix -> appString(R.string.checks_limit_lifted)
+                else -> appString(R.string.checks_read)
             }
         } catch (e: Exception) {
-            return "It did not work: ${e.message}"
+            return appString(R.string.checks_did_not_work, e.message.orEmpty())
         } finally {
             if (via == Via.SHIZUKU) ShizukuShell.disconnect()
         }

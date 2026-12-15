@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nestbox</string>
+
+    <!-- App language -->
+    <string name="app_language_title">应用语言</string>
+    <string name="app_language_summary">Nestbox 界面使用的语言</string>
+    <string name="app_language_system">跟随系统</string>
+    <string name="app_language_chinese">简体中文</string>
+    <string name="app_language_english">English</string>
+    <string name="app_language_note">更改立即生效。</string>
+
+    <!-- Common actions -->
+    <string name="action_open">打开</string>
+    <string name="action_stop">停止</string>
+    <string name="action_start">启动</string>
+    <string name="action_delete">删除</string>
+    <string name="action_settings">设置</string>
+    <string name="action_save">保存</string>
+    <string name="action_close">关闭</string>
+    <string name="action_cancel">取消</string>
+    <string name="common_ok">确定</string>
+    <string name="common_continue">继续</string>
+    <string name="common_done">完成</string>
+    <string name="common_check_again">重新检查</string>
+    <string name="common_check">检查</string>
+    <string name="common_fix">修复</string>
+
+    <!-- Home screen -->
+    <string name="home_fix">修复…</string>
+    <string name="home_virtual_phones">虚拟机</string>
+    <string name="home_none_with_rom">还没有。请在下方导入 ROM，然后用它创建虚拟机。</string>
+    <string name="home_none">还没有。</string>
+    <string name="home_status_stopped">已停止</string>
+    <string name="home_status_starting">正在启动…</string>
+    <string name="home_status_running">运行中</string>
+    <string name="home_status_stopping">正在停止…</string>
+    <string name="home_hide_screen">隐藏虚拟机画面</string>
+    <string name="home_show_screen">显示虚拟机画面</string>
+    <string name="home_cannot_start_32">该系统需要 32 位支持，但这台手机没有：无法启动。</string>
+    <string name="home_translated_32">该系统的 32 位代码会以翻译方式运行：比有 32 位支持的手机慢。</string>
+    <string name="home_install_app">安装应用…</string>
+    <string name="home_new_virtual_phone">新建虚拟机</string>
+    <string name="home_roms">ROM</string>
+    <string name="home_no_rom">未安装 ROM。</string>
+    <string name="home_android_version">Android %1$s</string>
+    <string name="home_api">API %1$d</string>
+    <string name="home_verified">已验证</string>
+    <string name="home_unverified">未验证</string>
+    <string name="home_import_rom">导入 ROM…</string>
+    <string name="home_download_rom">下载 ROM…</string>
+    <string name="home_phone_check">手机检查</string>
+    <string name="home_licences">许可协议</string>
+    <string name="home_checking_updates">正在检查…</string>
+    <string name="home_check_updates">检查更新</string>
+    <string name="home_delete_container_title">删除 %1$s？</string>
+    <string name="home_delete_container_text">它的应用和数据会被永久删除。共享文件夹里的文件会保留在手机上。</string>
+    <string name="home_delete_rom_title">删除 %1$s？</string>
+    <string name="home_delete_rom_text">用它创建的虚拟机仍可使用；但不能再创建新的虚拟机。</string>
+    <string name="home_download_rom_title">下载 ROM</string>
+    <string name="home_package_address">安装包地址（https）</string>
+    <string name="home_download">下载</string>
+    <string name="home_unsigned_title">未签名 ROM</string>
+    <string name="home_unsigned_text">此 ROM 未签名。</string>
+    <string name="home_import_anyway">仍然导入</string>
+    <string name="home_unverified_suffix">"（未验证）"</string>
+    <string name="home_needs32_suffix">"（需要 32 位支持，无法在此启动）"</string>
+    <string name="home_recommended_screen">此手机的屏幕：%1$s（推荐）</string>
+    <string name="home_screen_title">屏幕</string>
+    <string name="home_screen_larger_note">屏幕越大越清晰，但关闭 GPU 加速时会更慢。</string>
+    <string name="create_title">新建虚拟机</string>
+    <string name="create_name">名称</string>
+    <string name="create_system">系统</string>
+    <string name="create_create">创建</string>
+
+    <!-- ROMs with 32-bit code -->
+    <string name="rom_no_32bit">需要 32 位支持，但这台手机没有：用它创建的虚拟机无法启动。</string>
+    <string name="rom_translated_32bit">含 32 位代码，这台手机会以翻译方式运行：用它创建的虚拟机会更慢。</string>
+
+    <!-- Updates -->
+    <string name="updates_title">更新</string>
+    <string name="updates_app_available">Nestbox %1$s 已发布。</string>
+    <string name="updates_up_to_date">Nestbox 已是最新版本（最新为 %1$s）。</string>
+    <string name="updates_rom_newer">该版本提供的 ROM 比已安装的版本新。</string>
+    <string name="updates_rom_newer_build">该版本提供的 ROM（版本 %1$s）比已安装的版本新。</string>
+    <string name="updates_installed_latest">已安装的 ROM 是最新版本（%1$s）。</string>
+    <string name="updates_none">尚未发布任何版本。</string>
+    <string name="updates_failed">检查失败：%1$s</string>
+    <string name="updates_source_note">此操作只向 github.com/%1$s 请求最新版本，没有发送其他内容。</string>
+    <string name="updates_release_page">发布页面</string>
+    <string name="updates_download_rom">下载 ROM</string>
+
+    <!-- Job banner -->
+    <string name="jobs_importing_rom">正在导入 ROM…</string>
+    <string name="jobs_creating_virtual_phone">正在创建虚拟机…</string>
+    <string name="jobs_deleting_virtual_phone">正在删除虚拟机…</string>
+    <string name="jobs_deleting_rom">正在删除 ROM…</string>
+
+    <!-- One virtual phone's settings -->
+    <string name="settings_name">名称</string>
+    <string name="settings_gpu_title">使用手机 GPU</string>
+    <string name="settings_gpu_detail">更快。如果画面黑屏或应用显示异常，请关闭；关闭后虚拟机会改用软件绘制。</string>
+    <string name="settings_clipboard_title">共享剪贴板</string>
+    <string name="settings_clipboard_detail">在虚拟机中复制的文字可以粘贴到手机上，反之亦然。</string>
+    <string name="settings_microphone_title">使用麦克风</string>
+    <string name="settings_microphone_detail">虚拟机中的应用录音时可以使用这台手机的麦克风。关闭后：录音为静音。</string>
+    <string name="settings_sensors_title">使用运动传感器</string>
+    <string name="settings_sensors_detail">虚拟机画面显示时，其中的应用可以读取这台手机的加速度计、陀螺仪和指南针，用于倾斜操控的游戏。关闭后：没有运动传感器。</string>
+    <string name="settings_root_title">应用的 Root 权限</string>
+    <string name="settings_root_detail">虚拟机中的应用可以运行 su 并拥有管理员权限。不会获得这台手机的访问权限。关闭后：隐藏 su。</string>
+    <string name="settings_block_ads_title">屏蔽广告服务器</string>
+    <string name="settings_block_ads_detail">虚拟机中的应用无法连接已知的广告服务器。老游戏加载更快：不再等待已失效的广告服务器。关闭后：应用可像在手机上一样访问它们。</string>
+    <string name="settings_translate32_title">翻译 32 位代码</string>
+    <string name="settings_translate32_detail">使用 Nestbox 的翻译器运行系统的 32 位代码，而不是使用这台手机自身的 32 位支持。速度更慢：仅在 32 位应用无故崩溃时开启。</string>
+    <string name="settings_translated32_note">这台手机不支持 32 位：系统的 32 位代码会以翻译方式运行，速度较慢。</string>
+    <string name="settings_changes_next">更改会在虚拟机下次启动时生效。</string>
+    <string name="settings_logs_title">日志</string>
+    <string name="settings_logs_note">将此虚拟机的日志保存为 zip 文件，用于提交错误报告。日志可能包含其中使用过的应用和网站名称；分享前请先查看。</string>
+    <string name="settings_export_logs">导出日志…</string>
+    <string name="settings_message_saved">已保存。</string>
+    <string name="settings_message_saved_no_mic">已保存，但未启用麦克风：Nestbox 无法录音。</string>
+    <string name="settings_message_export_saved">已保存 %1$d 个文件。</string>
+    <string name="settings_message_not_saved">未保存：%1$s</string>
+    <string name="settings_cannot_open_file">无法打开文件</string>
+
+    <!-- Phone check screen -->
+    <string name="checks_title">手机检查</string>
+    <string name="checks_checking">正在检查…</string>
+    <string name="checks_summary_one">在修复下面的问题之前，虚拟机无法正常运行。</string>
+    <string name="checks_summary_many">在修复以下问题之前，虚拟机无法正常运行。</string>
+    <string name="checks_summary_ok">这台手机可以运行虚拟机。</string>
+    <string name="checks_allow">允许…</string>
+    <string name="checks_with_root">使用 root %1$s</string>
+    <string name="checks_with_shizuku">使用 Shizuku %1$s</string>
+    <string name="checks_from_computer">或在电脑上执行：</string>
+    <string name="checks_from_computer_adb">没有 root 或 Shizuku 时，请在电脑上用 adb 执行：</string>
+    <string name="checks_copy_commands">复制命令</string>
+    <string name="checks_state_ok">正常</string>
+    <string name="checks_state_advice">建议</string>
+    <string name="checks_state_problem">问题</string>
+    <string name="checks_state_unknown">未知</string>
+
+    <!-- Phone check messages -->
+    <string name="checks_shizuku_not_running">Shizuku 未运行。请在 Shizuku 应用中启动它，然后返回。</string>
+    <string name="checks_shizuku_no_permission">未授予 Shizuku 权限。</string>
+    <string name="checks_copied">已复制。</string>
+    <string name="checks_shizuku_no_helper">Shizuku 未能启动其 helper。</string>
+    <string name="checks_command_failed">“%1$s”执行失败（%2$d）：%3$s</string>
+    <string name="checks_root_not_granted">未获得 root 权限，或无法读取该设置。</string>
+    <string name="checks_setting_not_read">无法读取该设置。</string>
+    <string name="checks_limit_lifted">完成，限制已解除。</string>
+    <string name="checks_read">已读取。</string>
+    <string name="checks_did_not_work">操作失败：%1$s</string>
+
+    <!-- Device checks (phone check cards) -->
+    <string name="check_abi_title">64 位 ARM 处理器</string>
+    <string name="check_abi_supported_mixed">支持：%1$s。</string>
+    <string name="check_abi_supported_64only">支持：%1$s。这台手机不支持 32 位：Nestbox 会翻译旧系统和应用的 32 位代码，因此会更慢。</string>
+    <string name="check_abi_unsupported">这台手机提供 %1$s。Nestbox 需要 %2$s。</string>
+    <string name="check_abi_no_abi">无 ABI</string>
+    <string name="check_page_title">内存页大小</string>
+    <string name="check_page_ok">4 KB，虚拟机系统要求的大小。</string>
+    <string name="check_page_bad">%1$d KB。虚拟机系统按 4 KB 页构建；暂不支持更大的内存页。</string>
+    <string name="check_free_title">可用存储空间</string>
+    <string name="check_free_fail">可用 %1$s。一个 ROM 和一台虚拟机大约需要 1 GB。</string>
+    <string name="check_free_warn">可用 %1$s。足够一台虚拟机；每台虚拟机会随应用增多而变大。</string>
+    <string name="check_free_ok">可用 %1$s。</string>
+    <string name="check_phantom_title">后台进程限制</string>
+    <string name="check_phantom_no_limit">Android %1$s 没有此限制。</string>
+    <string name="check_phantom_unknown">Android 会在超过限制后停止应用的后台进程（默认 32 个），而一台虚拟机需要约 80 个。读取该设置需要 root 或 Shizuku。</string>
+    <string name="check_phantom_disabled">子进程限制已关闭。</string>
+    <string name="check_phantom_limit_ok">限制：%1$s。</string>
+    <string name="check_phantom_limit_bad">限制：%1$d%2$s。一台虚拟机需要约 80 个进程，Android 会停止它。</string>
+    <string name="check_phantom_default_suffix">"（Android 默认）"</string>
+    <string name="check_phantom_none">无</string>
+    <string name="check_battery_title">电池优化</string>
+    <string name="check_battery_ok">Nestbox 已获豁免，运行中的虚拟机可以保持网络连接。</string>
+    <string name="check_battery_warn">屏幕关闭时，Android 可能切断运行中虚拟机的网络或停止它。申请豁免可以避免这种情况。</string>
+
+    <!-- Install APK -->
+    <string name="install_into_guest_title">正在安装到虚拟机…</string>
+    <string name="install_result_installed">已安装</string>
+    <string name="install_result_installed_message">%1$s 已在虚拟机的应用列表中。</string>
+    <string name="install_result_not_installed">未安装</string>
+    <string name="install_activity_label">安装到 Nestbox 虚拟机</string>
+    <string name="install_no_running">没有正在运行的虚拟机。请先启动一台。</string>
+    <string name="install_no_room">虚拟机中没有空间存放该文件。</string>
+    <string name="install_file_open_failed">无法打开该文件。</string>
+    <string name="install_file_read_failed">无法读取该文件：%1$s</string>
+    <string name="install_not_apk">这不是 Android 应用（APK）文件。</string>
+    <string name="install_guest_no_answer">虚拟机没有回应。</string>
+    <string name="install_older_sdk">该应用需要比虚拟机更新的 Android 版本。</string>
+    <string name="install_no_matching_abi">该应用没有适用于此虚拟机处理器的代码。</string>
+    <string name="install_no_storage">虚拟机存储空间不足。</string>
+    <string name="install_bad_cert">虚拟机无法读取此 APK（签名或格式太新）。</string>
+    <string name="install_update_incompatible">虚拟机中已安装不同签名的版本。请先在虚拟机中卸载它。</string>
+
+    <!-- Display and preview -->
+    <string name="display_guest_not_running">虚拟机未运行</string>
+    <string name="preview_open_virtual_phone">打开虚拟机</string>
+    <string name="preview_last_screen">上次看到的画面</string>
+    <string name="android_badge_description">Android %1$s</string>
+
+    <!-- Main screen messages -->
+    <string name="main_installing">正在安装…</string>
+    <string name="main_installed">已安装 %1$s，它已在虚拟机的应用列表中。</string>
+    <string name="main_not_installed">未安装：%1$s</string>
+    <string name="main_could_not_start">无法启动。</string>
+    <string name="main_could_not_create">无法创建。</string>
+    <string name="main_stop_before_delete">请先停止它，再删除。</string>
+    <string name="main_could_not_delete">无法删除。</string>
+    <string name="main_no_browser">没有可打开 %1$s 的浏览器</string>
+    <string name="main_file_not_opened">无法打开文件：%1$s</string>
+    <string name="main_task_running">另一个任务正在运行，或该地址不是 https。</string>
+
+    <!-- Background job messages -->
+    <string name="job_server_answered">服务器返回 %1$d %2$s</string>
+    <string name="job_imported">已导入 %1$s。</string>
+    <string name="job_imported_unverified">已导入 %1$s（未验证）。</string>
+    <string name="job_unsigned">此 ROM 未由 Nestbox 项目签名。只有在信任其来源时才可导入。</string>
+    <string name="job_created">已创建 %1$s。</string>
+    <string name="job_deleted">已删除 %1$s。</string>
+    <string name="job_failed">失败</string>
+
+    <!-- Virtual-machine state / service -->
+    <string name="vm_stopped_by_itself">虚拟机系统自行停止（supervisor 退出码 %1$d）。日志位于该容器的日志文件夹中。</string>
+    <string name="vm_process_ended">虚拟机进程意外结束。</string>
+    <string name="vm_needs_32bit">此虚拟机的系统需要 32 位支持，但这台手机没有。</string>
+    <string name="vm_supervisor_failed">supervisor 未能启动：%1$s</string>
+    <string name="vm_notification_starting">虚拟机正在启动</string>
+    <string name="vm_notification_running">虚拟机正在运行</string>
+    <string name="vm_notification_stopping">虚拟机正在停止</string>
+    <string name="vm_notification_default">虚拟机</string>
+    <string name="vm_notification_stop">停止</string>
+    <string name="vm_notification_channel">虚拟机</string>
+    <string name="vm_notification_importing_rom">正在导入 ROM</string>
+    <string name="vm_notification_creating_phone">正在创建虚拟机</string>
+    <string name="vm_notification_deleting_phone">正在删除虚拟机</string>
+    <string name="vm_notification_deleting_rom">正在删除 ROM</string>
+
+    <!-- Licences -->
+    <string name="licences_title">许可协议</string>
+    <string name="licences_intro">Nestbox 是自由软件，采用 GNU 通用公共许可证第 3 版或更高版本。它包含下列组件。虚拟机系统（ROM）有自己的许可协议。\n\nAndroid 机器人基于 Google 创建和分享的作品修改而成，按照 Creative Commons 3.0 Attribution License 的条款使用。Android 是 Google LLC 的商标。</string>
+
+    <!-- Updates failures -->
+    <string name="updates_github_answered">GitHub 返回 %1$d</string>
+    <string name="updates_bad_answer">无法读取 GitHub 的回应</string>
+</resources>

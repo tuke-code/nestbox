@@ -19,7 +19,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,11 +53,11 @@ interface ChecksActions {
 }
 
 /** The words for a state; also what the UI tests look for. */
-fun stateLabel(s: DeviceChecks.State) = when (s) {
-    DeviceChecks.State.PASS -> "OK"
-    DeviceChecks.State.WARN -> "Advice"
-    DeviceChecks.State.FAIL -> "Problem"
-    DeviceChecks.State.UNKNOWN -> "Not known"
+fun stateLabel(s: DeviceChecks.State, language: AppLanguage = AppLanguage.English) = when (s) {
+    DeviceChecks.State.PASS -> if (language == AppLanguage.Chinese) "正常" else "OK"
+    DeviceChecks.State.WARN -> if (language == AppLanguage.Chinese) "建议" else "Advice"
+    DeviceChecks.State.FAIL -> if (language == AppLanguage.Chinese) "问题" else "Problem"
+    DeviceChecks.State.UNKNOWN -> if (language == AppLanguage.Chinese) "未知" else "Not known"
 }
 
 @Composable
@@ -64,15 +66,16 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("Phone check", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp)) }
+        item { Text(stringResource(R.string.checks_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp)) }
         item {
             val failing = state.checks.count { it.state == DeviceChecks.State.FAIL }
             Text(
                 when {
-                    state.checks.isEmpty() -> "Checking…"
-                    failing > 0 -> "Virtual phones will not run properly until " +
-                        (if (failing == 1) "the problem below is" else "the problems below are") + " fixed."
-                    else -> "This phone can run virtual phones."
+                    state.checks.isEmpty() -> stringResource(R.string.checks_checking)
+                    failing > 0 -> stringResource(
+                        if (failing == 1) R.string.checks_summary_one else R.string.checks_summary_many,
+                    )
+                    else -> stringResource(R.string.checks_summary_ok)
                 },
                 modifier = Modifier.testTag("checks-summary"),
             )
@@ -82,8 +85,8 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
         items(state.checks, key = { it.id.name }) { c -> CheckCard(c, state, actions) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 24.dp)) {
-                Button(onClick = actions::done) { Text(if (state.firstRun) "Continue" else "Done") }
-                OutlinedButton(onClick = actions::recheck, enabled = !state.busy) { Text("Check again") }
+                Button(onClick = actions::done) { Text(stringResource(if (state.firstRun) R.string.common_continue else R.string.common_done)) }
+                OutlinedButton(onClick = actions::recheck, enabled = !state.busy) { Text(stringResource(R.string.common_check_again)) }
             }
         }
     }
@@ -96,17 +99,18 @@ private fun CheckCard(c: DeviceChecks.Check, state: ChecksState, actions: Checks
         DeviceChecks.State.WARN, DeviceChecks.State.UNKNOWN -> StatusColors.warn()
         DeviceChecks.State.FAIL -> MaterialTheme.colorScheme.error
     }
+    val context = LocalContext.current
     Card(modifier = Modifier.fillMaxWidth().testTag("check-${c.id.name}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(c.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(stateLabel(c.state), color = color, fontWeight = FontWeight.Bold)
+                Text(stateLabel(c.state, AppLanguageStore.effective(context)), color = color, fontWeight = FontWeight.Bold)
             }
             Text(c.detail, style = MaterialTheme.typography.bodyMedium)
             when (c.fix) {
                 DeviceChecks.Fix.SHELL -> ShellFix(c, state, actions)
                 DeviceChecks.Fix.BATTERY_DIALOG -> OutlinedButton(onClick = actions::requestBatteryExemption) {
-                    Text("Allow…")
+                    Text(stringResource(R.string.checks_allow))
                 }
                 null -> {}
             }
@@ -118,19 +122,19 @@ private fun CheckCard(c: DeviceChecks.Check, state: ChecksState, actions: Checks
 private fun ShellFix(c: DeviceChecks.Check, state: ChecksState, actions: ChecksActions) {
     // Unknown: read it first; it may already be fine. A problem: change it.
     val fix = c.state == DeviceChecks.State.FAIL
-    val verb = if (fix) "Fix" else "Check"
+    val verb = stringResource(if (fix) R.string.common_fix else R.string.common_check)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.root) {
-            Button(onClick = { actions.shell(c.id, Via.ROOT, fix) }, enabled = !state.busy) { Text("$verb with root") }
+            Button(onClick = { actions.shell(c.id, Via.ROOT, fix) }, enabled = !state.busy) { Text(stringResource(R.string.checks_with_root, verb)) }
         }
         if (state.shizuku != ShizukuShell.State.NOT_INSTALLED) {
-            Button(onClick = { actions.shell(c.id, Via.SHIZUKU, fix) }, enabled = !state.busy) { Text("$verb with Shizuku") }
+            Button(onClick = { actions.shell(c.id, Via.SHIZUKU, fix) }, enabled = !state.busy) { Text(stringResource(R.string.checks_with_shizuku, verb)) }
         }
     }
     val adb = c.commands.joinToString("\n") { "adb shell $it" }
     Text(
-        if (state.root || state.shizuku != ShizukuShell.State.NOT_INSTALLED) "Or from a computer:"
-        else "Without root or Shizuku, run this from a computer with adb:",
+        if (state.root || state.shizuku != ShizukuShell.State.NOT_INSTALLED) stringResource(R.string.checks_from_computer)
+        else stringResource(R.string.checks_from_computer_adb),
         style = MaterialTheme.typography.bodySmall,
     )
     SelectionContainer {
@@ -141,5 +145,5 @@ private fun ShellFix(c: DeviceChecks.Check, state: ChecksState, actions: ChecksA
             modifier = Modifier.testTag("adb-${c.id.name}"),
         )
     }
-    TextButton(onClick = { actions.copyCommands(adb) }) { Text("Copy commands") }
+    TextButton(onClick = { actions.copyCommands(adb) }) { Text(stringResource(R.string.checks_copy_commands)) }
 }

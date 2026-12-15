@@ -94,7 +94,7 @@ object Updates {
     }
 
     /** Asks GitHub; blocks. [installedRom]: the installed [ROM_ID]'s build version. */
-    fun check(appVersion: String, installedRom: String?): Result = try {
+    fun check(appVersion: String, installedRom: String?, language: AppLanguage = AppLanguage.English): Result = try {
         val (code, body) = get(LATEST)
         when (code) {
             200 -> {
@@ -103,12 +103,16 @@ object Updates {
                 compare(r, manifest, appVersion, installedRom)
             }
             404 -> Result.NoRelease
-            else -> Result.Failed("GitHub answered $code")
+            else -> Result.Failed(
+                if (language == AppLanguage.Chinese) "GitHub 返回 $code" else "GitHub answered $code",
+            )
         }
     } catch (e: IOException) {
         Result.Failed(e.message ?: e.javaClass.simpleName)
     } catch (e: org.json.JSONException) {
-        Result.Failed("GitHub's answer could not be read")
+        Result.Failed(
+            if (language == AppLanguage.Chinese) "无法读取 GitHub 的回应" else "GitHub's answer could not be read",
+        )
     }
 
     private fun get(url: String): Pair<Int, String> {

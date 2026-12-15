@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /** Everything the home screen shows (cards K4, K5). */
@@ -158,7 +159,7 @@ fun HomeScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("check-problem")) {
                     Text(problem, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                    TextButton(onClick = actions::openChecks) { Text("Fix…") }
+                    TextButton(onClick = actions::openChecks) { Text(stringResource(R.string.home_fix)) }
                 }
             }
         }
@@ -167,12 +168,11 @@ fun HomeScreen(
             item { Text(err, color = MaterialTheme.colorScheme.error) }
         }
 
-        item { Text("Virtual phones", style = MaterialTheme.typography.titleMedium) }
+        item { Text(stringResource(R.string.home_virtual_phones), style = MaterialTheme.typography.titleMedium) }
         if (state.containers.isEmpty()) {
             item {
                 Text(
-                    if (state.roms.isEmpty()) "None yet. Import a ROM below, then create a virtual phone from it."
-                    else "None yet.",
+                    stringResource(if (state.roms.isEmpty()) R.string.home_none_with_rom else R.string.home_none),
                 )
             }
         }
@@ -199,10 +199,10 @@ fun HomeScreen(
                             Text(
                                 listOfNotNull(
                                     when {
-                                        !mine -> "Stopped"
-                                        s.state == VmState.STARTING -> "Starting…"
-                                        s.state == VmState.RUNNING -> "Running"
-                                        else -> "Stopping…"
+                                        !mine -> stringResource(R.string.home_status_stopped)
+                                        s.state == VmState.STARTING -> stringResource(R.string.home_status_starting)
+                                        s.state == VmState.RUNNING -> stringResource(R.string.home_status_running)
+                                        else -> stringResource(R.string.home_status_stopping)
                                     },
                                     rom,
                                     "${c.screen.width} × ${c.screen.height}",
@@ -218,7 +218,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     Chevron,
-                                    contentDescription = if (open) "Hide its screen" else "Show its screen",
+                                    contentDescription = if (open) stringResource(R.string.home_hide_screen) else stringResource(R.string.home_show_screen),
                                     modifier = Modifier.rotate(if (open) 180f else 0f),
                                 )
                             }
@@ -227,29 +227,29 @@ fun HomeScreen(
                     val cannotRun = c.needs32Bit && !state.canRun32
                     if (cannotRun) {
                         Text(
-                            "Its system needs 32-bit support, which this phone does not have: it cannot start.",
+                            stringResource(R.string.home_cannot_start_32),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else if (c.needs32Bit && (state.translates32 || (state.canTranslate32 && c.settings.translate32))) {
                         Text(
-                            "Its system's 32-bit code runs translated: slower than on a phone with 32-bit support.",
+                            stringResource(R.string.home_translated_32),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag("container-${c.id}-translated"),
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (mine) {
-                            Button(onClick = actions::open) { Text("Open") }
-                            OutlinedButton(onClick = actions::stop, enabled = s.state != VmState.STOPPING) { Text("Stop") }
+                            Button(onClick = actions::open) { Text(stringResource(R.string.action_open)) }
+                            OutlinedButton(onClick = actions::stop, enabled = s.state != VmState.STOPPING) { Text(stringResource(R.string.action_stop)) }
                         } else {
-                            Button(onClick = { actions.start(c.id) }, enabled = !other && !busy && !cannotRun) { Text("Start") }
-                            OutlinedButton(onClick = { deleting = c }, enabled = !busy) { Text("Delete") }
+                            Button(onClick = { actions.start(c.id) }, enabled = !other && !busy && !cannotRun) { Text(stringResource(R.string.action_start)) }
+                            OutlinedButton(onClick = { deleting = c }, enabled = !busy) { Text(stringResource(R.string.action_delete)) }
                         }
-                        TextButton(onClick = { actions.openSettings(c.id) }) { Text("Settings") }
+                        TextButton(onClick = { actions.openSettings(c.id) }) { Text(stringResource(R.string.action_settings)) }
                     }
                     if (mine && s.state == VmState.RUNNING) {
-                        OutlinedButton(onClick = actions::installApp) { Text("Install app…") }
+                        OutlinedButton(onClick = actions::installApp) { Text(stringResource(R.string.home_install_app)) }
                         state.installStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     }
                 }
@@ -257,12 +257,12 @@ fun HomeScreen(
         }
         item {
             Button(onClick = { creating = true }, enabled = state.roms.isNotEmpty() && !busy) {
-                Text("New virtual phone")
+                Text(stringResource(R.string.home_new_virtual_phone))
             }
         }
 
-        item { Text("ROMs", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-        if (state.roms.isEmpty()) item { Text("No ROM installed.") }
+        item { Text(stringResource(R.string.home_roms), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+        if (state.roms.isEmpty()) item { Text(stringResource(R.string.home_no_rom)) }
         items(state.roms, key = { "rom-" + it.id }) { r ->
             Row(
                 modifier = Modifier.fillMaxWidth().testTag("rom-${r.id}"),
@@ -274,9 +274,9 @@ fun HomeScreen(
                     Text(r.name)
                     Text(
                         listOfNotNull(
-                            Library.androidVersion(r.androidApi)?.let { "Android $it" },
-                            "API ${r.androidApi}",
-                            if (r.verified) "verified" else "unverified",
+                            Library.androidVersion(r.androidApi)?.let { stringResource(R.string.home_android_version, it) },
+                            stringResource(R.string.home_api, r.androidApi),
+                            stringResource(if (r.verified) R.string.home_verified else R.string.home_unverified),
                             formatBytes(r.bytes),
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -284,28 +284,28 @@ fun HomeScreen(
                     )
                     if (r.needs32Bit && !state.host32Bit) {
                         Text(
-                            if (state.canRun32) Library.TRANSLATED_32_BIT else Library.NO_32_BIT,
+                            stringResource(if (state.canRun32) R.string.rom_translated_32bit else R.string.rom_no_32bit),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (state.canRun32) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                             modifier = Modifier.testTag("rom-${r.id}-32bit"),
                         )
                     }
                 }
-                TextButton(onClick = { deletingRom = r }, enabled = !busy) { Text("Delete") }
+                TextButton(onClick = { deletingRom = r }, enabled = !busy) { Text(stringResource(R.string.action_delete)) }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = actions::importFile, enabled = !busy) { Text("Import ROM…") }
-                OutlinedButton(onClick = { askingUrl = true }, enabled = !busy) { Text("Download ROM…") }
+                OutlinedButton(onClick = actions::importFile, enabled = !busy) { Text(stringResource(R.string.home_import_rom)) }
+                OutlinedButton(onClick = { askingUrl = true }, enabled = !busy) { Text(stringResource(R.string.home_download_rom)) }
             }
         }
         item {
             Row(modifier = Modifier.padding(bottom = 24.dp)) {
-                TextButton(onClick = actions::openChecks) { Text("Phone check") }
-                TextButton(onClick = actions::openLicences) { Text("Licences") }
+                TextButton(onClick = actions::openChecks) { Text(stringResource(R.string.home_phone_check)) }
+                TextButton(onClick = actions::openLicences) { Text(stringResource(R.string.home_licences)) }
                 TextButton(onClick = actions::checkUpdates, enabled = !state.updateChecking) {
-                    Text(if (state.updateChecking) "Checking…" else "Check for updates")
+                    Text(stringResource(if (state.updateChecking) R.string.home_checking_updates else R.string.home_check_updates))
                 }
             }
         }
@@ -320,27 +320,27 @@ fun HomeScreen(
     deleting?.let { c ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete ${c.name}?") },
-            text = { Text("Its apps and data are deleted for good. Files in its Shared folder stay on the phone.") },
+            title = { Text(stringResource(R.string.home_delete_container_title, c.name)) },
+            text = { Text(stringResource(R.string.home_delete_container_text)) },
             confirmButton = {
                 TextButton(onClick = { deleting = null; actions.delete(c.id) }, modifier = Modifier.testTag("confirm-delete")) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     deletingRom?.let { r ->
         AlertDialog(
             onDismissRequest = { deletingRom = null },
-            title = { Text("Delete ${r.name}?") },
-            text = { Text("Virtual phones made from it keep working; new ones cannot be made from it.") },
+            title = { Text(stringResource(R.string.home_delete_rom_title, r.name)) },
+            text = { Text(stringResource(R.string.home_delete_rom_text)) },
             confirmButton = {
                 TextButton(onClick = { deletingRom = null; actions.deleteRom(r.id) }, modifier = Modifier.testTag("confirm-delete")) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
-            dismissButton = { TextButton(onClick = { deletingRom = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deletingRom = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (askingUrl) {
@@ -348,12 +348,12 @@ fun HomeScreen(
         var url by remember { mutableStateOf(Updates.ROM_URL) }
         AlertDialog(
             onDismissRequest = { askingUrl = false },
-            title = { Text("Download a ROM") },
+            title = { Text(stringResource(R.string.home_download_rom_title)) },
             text = {
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it.trim() },
-                    label = { Text("Package address (https)") },
+                    label = { Text(stringResource(R.string.home_package_address)) },
                     singleLine = true,
                     modifier = Modifier.testTag("rom-url"),
                 )
@@ -362,19 +362,19 @@ fun HomeScreen(
                 TextButton(
                     enabled = url.startsWith("https://") && url.length > 8,
                     onClick = { askingUrl = false; actions.importUrl(url) },
-                ) { Text("Download") }
+                ) { Text(stringResource(R.string.home_download)) }
             },
-            dismissButton = { TextButton(onClick = { askingUrl = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { askingUrl = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     state.update?.let { UpdateDialog(it, busy, actions) }
     if (state.job.state == VmJobs.NEEDS_CONFIRMATION && !state.jobDismissed) {
         AlertDialog(
             onDismissRequest = actions::dismissJob,
-            title = { Text("Unsigned ROM") },
-            text = { Text(state.job.message ?: "This ROM is not signed.") },
-            confirmButton = { TextButton(onClick = actions::confirmUnsigned) { Text("Import anyway") } },
-            dismissButton = { TextButton(onClick = actions::dismissJob) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.home_unsigned_title)) },
+            text = { Text(state.job.message ?: stringResource(R.string.home_unsigned_text)) },
+            confirmButton = { TextButton(onClick = actions::confirmUnsigned) { Text(stringResource(R.string.home_import_anyway)) } },
+            dismissButton = { TextButton(onClick = actions::dismissJob) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -384,26 +384,33 @@ fun HomeScreen(
 private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions) {
     AlertDialog(
         onDismissRequest = actions::dismissUpdate,
-        title = { Text("Updates") },
+        title = { Text(stringResource(R.string.updates_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("update-result")) {
                 when (r) {
                     is Updates.Result.Found -> {
                         Text(
-                            if (r.appUpdate) "Nestbox ${r.release.version} is available."
-                            else "Nestbox is up to date (${r.release.version} is the latest).",
+                            stringResource(
+                                if (r.appUpdate) R.string.updates_app_available else R.string.updates_up_to_date,
+                                r.release.version,
+                            ),
                         )
                         if (r.romUpdate) {
-                            Text("The release's ROM" + (r.romVersion?.let { ", build $it," } ?: "") + " is newer than the one installed.")
+                            Text(
+                                stringResource(
+                                    if (r.romVersion != null) R.string.updates_rom_newer_build else R.string.updates_rom_newer,
+                                    r.romVersion.orEmpty(),
+                                ),
+                            )
                         } else if (r.romVersion != null) {
-                            Text("The installed ROM is the latest build (${r.romVersion}).")
+                            Text(stringResource(R.string.updates_installed_latest, r.romVersion))
                         }
                     }
-                    Updates.Result.NoRelease -> Text("No release has been published yet.")
-                    is Updates.Result.Failed -> Text("The check failed: ${r.reason}")
+                    Updates.Result.NoRelease -> Text(stringResource(R.string.updates_none))
+                    is Updates.Result.Failed -> Text(stringResource(R.string.updates_failed, r.reason))
                 }
                 Text(
-                    "This asked github.com/${Updates.REPO} for its latest release; nothing else was sent.",
+                    stringResource(R.string.updates_source_note, Updates.REPO),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -411,15 +418,15 @@ private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions)
         confirmButton = {
             Row {
                 if (r is Updates.Result.Found && r.appUpdate) {
-                    TextButton(onClick = { actions.openPage(r.release.page) }) { Text("Release page") }
+                    TextButton(onClick = { actions.openPage(r.release.page) }) { Text(stringResource(R.string.updates_release_page)) }
                 }
                 val rom = (r as? Updates.Result.Found)?.takeIf { it.romUpdate }?.release?.romUrl
                 if (rom != null) {
                     TextButton(enabled = !busy, onClick = { actions.dismissUpdate(); actions.importUrl(rom) }) {
-                        Text("Download ROM")
+                        Text(stringResource(R.string.updates_download_rom))
                     }
                 }
-                TextButton(onClick = actions::dismissUpdate) { Text("Close") }
+                TextButton(onClick = actions::dismissUpdate) { Text(stringResource(R.string.action_close)) }
             }
         },
     )
@@ -431,12 +438,14 @@ private fun JobBanner(state: HomeState, actions: HomeActions) {
     when (j.state) {
         VmJobs.RUNNING -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                when (j.kind) {
-                    VmJobs.IMPORT_ROM -> "Importing ROM…"
-                    VmJobs.CREATE_CONTAINER -> "Creating virtual phone…"
-                    VmJobs.DELETE_CONTAINER -> "Deleting virtual phone…"
-                    else -> "Deleting ROM…"
-                },
+                stringResource(
+                    when (j.kind) {
+                        VmJobs.IMPORT_ROM -> R.string.jobs_importing_rom
+                        VmJobs.CREATE_CONTAINER -> R.string.jobs_creating_virtual_phone
+                        VmJobs.DELETE_CONTAINER -> R.string.jobs_deleting_virtual_phone
+                        else -> R.string.jobs_deleting_rom
+                    },
+                ),
             )
             if (j.total > 0) {
                 LinearProgressIndicator(progress = { j.done.toFloat() / j.total }, modifier = Modifier.fillMaxWidth())
@@ -452,7 +461,7 @@ private fun JobBanner(state: HomeState, actions: HomeActions) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = actions::dismissJob) { Text("OK") }
+                TextButton(onClick = actions::dismissJob) { Text(stringResource(R.string.common_ok)) }
             }
         }
     }
@@ -467,7 +476,7 @@ private fun JobBanner(state: HomeState, actions: HomeActions) {
 @Composable
 fun ScreenChoice(selected: Library.Screen, host: Library.Screen?, onSelect: (Library.Screen) -> Unit) {
     Column {
-        Text("Screen", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.home_screen_title), style = MaterialTheme.typography.labelLarge)
         val options = (listOfNotNull(host) + Library.Screen.PRESETS + selected).distinct()
         for (o in options) {
             Row(
@@ -477,11 +486,11 @@ fun ScreenChoice(selected: Library.Screen, host: Library.Screen?, onSelect: (Lib
                     .testTag("screen-${o.arg}"),
             ) {
                 RadioButton(selected = o == selected, onClick = { onSelect(o) })
-                Text(if (o == host) "This phone's screen: ${o.label} (recommended)" else o.label)
+                Text(if (o == host) stringResource(R.string.home_recommended_screen, o.label) else o.label)
             }
         }
         Text(
-            "Larger screens look sharper but are slower when the GPU is off.",
+            stringResource(R.string.home_screen_larger_note),
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -505,7 +514,7 @@ private fun CreateDialog(
     var screen by remember { mutableStateOf(host ?: Library.Screen.DEFAULT) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New virtual phone") },
+        title = { Text(stringResource(R.string.create_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -514,11 +523,11 @@ private fun CreateDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.create_name)) },
                     singleLine = true,
                     modifier = Modifier.testTag("new-name"),
                 )
-                Text("System", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.create_system), style = MaterialTheme.typography.labelLarge)
                 for (r in roms) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -526,8 +535,9 @@ private fun CreateDialog(
                     ) {
                         RadioButton(selected = romId == r.id, onClick = { romId = r.id })
                         Text(
-                            r.name + (if (r.verified) "" else " (unverified)") +
-                                if (r.needs32Bit && !canRun32) " (needs 32-bit, cannot start here)" else "",
+                            r.name +
+                                (if (r.verified) "" else stringResource(R.string.home_unverified_suffix)) +
+                                if (r.needs32Bit && !canRun32) stringResource(R.string.home_needs32_suffix) else "",
                         )
                     }
                 }
@@ -535,8 +545,8 @@ private fun CreateDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = romId != null, onClick = { onCreate(romId!!, name.trim(), screen) }) { Text("Create") }
+            TextButton(enabled = romId != null, onClick = { onCreate(romId!!, name.trim(), screen) }) { Text(stringResource(R.string.create_create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

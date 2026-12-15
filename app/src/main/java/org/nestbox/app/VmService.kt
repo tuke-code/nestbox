@@ -257,20 +257,20 @@ class VmService : Service() {
         val j = if (::jobs.isInitialized) jobs.status() else JobStatus()
         val jobTitle = if (j.state == VmJobs.RUNNING) {
             when (j.kind) {
-                VmJobs.IMPORT_ROM -> "Importing a ROM"
-                VmJobs.CREATE_CONTAINER -> "Creating a virtual phone"
-                VmJobs.DELETE_CONTAINER -> "Deleting a virtual phone"
-                VmJobs.DELETE_ROM -> "Deleting a ROM"
+                VmJobs.IMPORT_ROM -> appString(R.string.vm_notification_importing_rom)
+                VmJobs.CREATE_CONTAINER -> appString(R.string.vm_notification_creating_phone)
+                VmJobs.DELETE_CONTAINER -> appString(R.string.vm_notification_deleting_phone)
+                VmJobs.DELETE_ROM -> appString(R.string.vm_notification_deleting_rom)
                 else -> null
             }
         } else {
             null
         }
         val title = when (s.state) {
-            VmState.STARTING -> "Guest system is starting"
-            VmState.RUNNING -> "Guest system is running"
-            VmState.STOPPING -> "Guest system is stopping"
-            else -> jobTitle ?: "Guest system"
+            VmState.STARTING -> appString(R.string.vm_notification_starting)
+            VmState.RUNNING -> appString(R.string.vm_notification_running)
+            VmState.STOPPING -> appString(R.string.vm_notification_stopping)
+            else -> jobTitle ?: appString(R.string.vm_notification_default)
         }
         val home = PendingIntent.getActivity(
             this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
@@ -290,7 +290,7 @@ class VmService : Service() {
             }
         }
         if (s.state == VmState.STARTING || s.state == VmState.RUNNING) {
-            b.addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            b.addAction(Notification.Action.Builder(null, appString(R.string.vm_notification_stop), stop).build())
         }
         return b.build()
     }
@@ -302,7 +302,7 @@ class VmService : Service() {
      */
     private fun goForeground(microphone: Boolean = withMicrophone): Boolean {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Guest system", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, appString(R.string.vm_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val mic = if (microphone && Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
         try {
             when {
@@ -356,7 +356,7 @@ class VmService : Service() {
             Log.e(Vm.TAG, "guest $id needs 32-bit support, which this phone does not have")
             synchronized(lock) {
                 machine.failedToStart(
-                    "This virtual phone's system needs 32-bit support, which this phone does not have.",
+                    appString(R.string.vm_needs_32bit),
                 )
             }
             publish()
@@ -422,7 +422,7 @@ class VmService : Service() {
         } catch (e: Exception) {
             Log.e(Vm.TAG, "cannot start the supervisor", e)
             BatterySync.disconnect(this)
-            synchronized(lock) { machine.failedToStart("The supervisor did not start: $e") }
+            synchronized(lock) { machine.failedToStart(appString(R.string.vm_supervisor_failed, e.toString())) }
             publish()
             finish()
             return
@@ -467,7 +467,7 @@ class VmService : Service() {
         synchronized(lock) {
             if (process !== p) return
             process = null
-            machine.exited(code)
+            machine.exited(code, AppLanguageStore.effective(this))
         }
         disconnectAll()
         publish()
@@ -492,7 +492,7 @@ class VmService : Service() {
         }
         if (p == null) {
             // Stopped before the supervisor was launched.
-            synchronized(lock) { machine.exited(0) }
+            synchronized(lock) { machine.exited(0, AppLanguageStore.effective(this)) }
             publish()
             finish()
             return

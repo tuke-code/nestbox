@@ -47,6 +47,7 @@ object VmClient {
 
     @Volatile
     private var service: IVmService? = null
+    private var appContext: Context? = null
     private var bound = false
     private val main = Handler(Looper.getMainLooper())
     private val waiting = ArrayList<(IVmService?) -> Unit>()
@@ -82,7 +83,8 @@ object VmClient {
             val last = _status.value
             if (last.state != VmState.STOPPED) {
                 _status.value = VmStateMachine.Status(
-                    VmState.STOPPED, last.containerId, error = "The guest's process ended unexpectedly.",
+                    VmState.STOPPED, last.containerId,
+                    error = appContext?.appString(R.string.vm_process_ended) ?: "The guest's process ended unexpectedly.",
                 )
             }
         }
@@ -93,6 +95,7 @@ object VmClient {
         if (bound) return
         bound = true
         val app = context.applicationContext
+        appContext = app
         app.bindService(Intent(app, VmService::class.java), connection, Context.BIND_AUTO_CREATE)
     }
 

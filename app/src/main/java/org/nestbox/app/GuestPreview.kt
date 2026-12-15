@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -54,6 +55,7 @@ fun GuestPreview(
     height: Dp = 200.dp,
 ) {
     val context = LocalContext.current
+    val openDescription = stringResource(R.string.preview_open_virtual_phone)
     val id = status.containerId ?: return
     val portrait = status.width <= status.height
     var rotation by remember(id) { mutableIntStateOf(0) }
@@ -115,7 +117,7 @@ fun GuestPreview(
             Modifier
                 .fillMaxSize()
                 .clickable(onClick = onOpen)
-                .semantics { contentDescription = "Open the virtual phone" },
+                .semantics { contentDescription = openDescription },
         )
     }
 }
@@ -127,13 +129,14 @@ fun GuestPreview(
 @Composable
 fun LastScreenImage(id: String, refresh: Any?, height: Dp = 140.dp) {
     val context = LocalContext.current
+    val lastDescription = stringResource(R.string.preview_last_screen)
     val image by produceState<ImageBitmap?>(null, id, refresh) {
         value = withContext(Dispatchers.IO) { LastScreen.load(context, id)?.asImageBitmap() }
     }
     val i = image ?: return
     Image(
         i,
-        contentDescription = "Its screen when last seen",
+        contentDescription = lastDescription,
         contentScale = ContentScale.Fit,
         modifier = Modifier
             .height(height)

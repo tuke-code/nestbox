@@ -1,6 +1,7 @@
 package org.nestbox.app
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -37,6 +38,10 @@ import kotlin.concurrent.thread
  * ([VmService], [VmJobs]); this screen asks for it and shows its progress.
  */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
     /** What the last import read from, to repeat it after a confirmation. */
     private sealed class Source {
         data class File(val uri: Uri) : Source()
@@ -50,9 +55,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (recreateIfLanguageChanged()) return
         // Cheap: no root or Shizuku here, only what the app may read.
         thread(name = "nb-checks") {
-            val failing = DeviceChecks.evaluate(DeviceProbe.facts(this))
+            val failing = DeviceChecks.evaluate(DeviceProbe.facts(this), AppLanguageStore.effective(this))
                 .firstOrNull { it.state == DeviceChecks.State.FAIL }
             runOnUiThread { checkProblem = failing?.let { "${it.title}: ${it.detail}" } }
         }
@@ -97,12 +103,12 @@ class MainActivity : ComponentActivity() {
 
                     val pickApk = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                         if (uri == null) return@rememberLauncherForActivityResult
-                        installStatus = "Installing…"
+                        installStatus = appString(R.string.main_installing)
                         scope.launch {
                             val outcome = withContext(Dispatchers.IO) { ApkInstaller.install(this@MainActivity, uri) }
                             installStatus = when (outcome) {
-                                is ApkInstaller.Outcome.Installed -> "Installed ${outcome.label}. It is in the guest's app list."
-                                is ApkInstaller.Outcome.Failed -> "Not installed: ${outcome.reason}"
+                                is ApkInstaller.Outcome.Installed -> appString(R.string.main_installed, outcome.label)
+                                is ApkInstaller.Outcome.Failed -> appString(R.string.main_not_installed, outcome.reason)
                             }
                         }
                     }
@@ -114,7 +120,7 @@ class MainActivity : ComponentActivity() {
                         object : HomeActions {
                             override fun start(containerId: String) {
                                 val gpu = Library.settings(Vm.containerDir(this@MainActivity, containerId)).gpu
-                                if (!VmClient.start(containerId, gpu)) toast("It could not be started.")
+                                if (!VmClient.start(containerId, gpu)) toast(appString(R.string.main_could_not_start))
                             }
 
                             override fun stop() = VmClient.stop()
@@ -129,11 +135,11 @@ class MainActivity : ComponentActivity() {
                             }
 
                             override fun create(romId: String, name: String, screen: Library.Screen) {
-                                if (!VmClient.createContainer(romId, name, screen)) toast("It could not be created.")
+                                if (!VmClient.createContainer(romId, name, screen)) toast(appString(R.string.main_could_not_create))
                             }
 
                             override fun delete(containerId: String) {
-                                if (!VmClient.deleteContainer(containerId)) toast("Stop it before deleting it.")
+                                if (!VmClient.deleteContainer(containerId)) toast(appString(R.string.main_stop_before_delete))
                             }
 
                             override fun importFile() = pickRom.launch(arrayOf("*/*"))
@@ -141,7 +147,7 @@ class MainActivity : ComponentActivity() {
                             override fun importUrl(url: String) = runImport(Source.Url(url), allowUnsigned = false)
 
                             override fun deleteRom(romId: String) {
-                                if (!VmClient.deleteRom(romId)) toast("It could not be deleted.")
+                                if (!VmClient.deleteRom(romId)) toast(appString(R.string.main_could_not_delete))
                             }
 
                             override fun confirmUnsigned() {
@@ -173,7 +179,7 @@ class MainActivity : ComponentActivity() {
                                     update = withContext(Dispatchers.IO) {
                                         val app = packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
                                         val rom = Library.roms(filesDir).firstOrNull { it.id == Updates.ROM_ID }?.buildVersion
-                                        Updates.check(app, rom)
+                                        Updates.check(app, rom, AppLanguageStore.effective(this@MainActivity))
                                     }
                                     updateChecking = false
                                 }
@@ -187,7 +193,7 @@ class MainActivity : ComponentActivity() {
                                 try {
                                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                                 } catch (_: android.content.ActivityNotFoundException) {
-                                    toast("No browser to open $url")
+                                    toast(appString(R.string.main_no_browser, url))
                                 }
                             }
                         }
@@ -234,7 +240,7 @@ class MainActivity : ComponentActivity() {
                 val pfd = try {
                     contentResolver.openFileDescriptor(source.uri, "r")
                 } catch (e: Exception) {
-                    toast("The file could not be opened: ${e.message}")
+                    toast(appString(R.string.main_file_not_opened, e.message.orEmpty()))
                     return
                 } ?: return
                 val size = contentResolver.query(source.uri, arrayOf(OpenableColumns.SIZE), null, null, null)
@@ -242,6 +248,6 @@ class MainActivity : ComponentActivity() {
                 pfd.use { VmClient.importRom(it, size, allowUnsigned) }
             }
         }
-        if (!started) toast("Another task is running, or the address is not https.")
+        if (!started) toast(appString(R.string.main_task_running))
     }
 }

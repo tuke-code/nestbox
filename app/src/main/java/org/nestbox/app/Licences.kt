@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -66,14 +67,10 @@ object Licences {
 @Composable
 fun LicencesScreen(components: List<Licences.Component>, onOpen: (Licences.Component) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        item { Text("Licences", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(vertical = 16.dp)) }
+        item { Text(stringResource(R.string.licences_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(vertical = 16.dp)) }
         item {
             Text(
-                "Nestbox is free software under the GNU General Public License, version 3 or later. " +
-                    "It contains the components below. The guest systems (ROMs) carry their own licences.\n\n" +
-                    "The Android robot is reproduced or modified from work created and shared by Google and " +
-                    "used according to terms described in the Creative Commons 3.0 Attribution License. " +
-                    "Android is a trademark of Google LLC.",
+                stringResource(R.string.licences_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
@@ -106,6 +103,10 @@ fun LicenceTextScreen(component: Licences.Component, text: String, modifier: Mod
 }
 
 class LicencesActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val components = Licences.load(this)

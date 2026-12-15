@@ -20,18 +20,18 @@ object ApkInstaller {
 
     /** Blocks for as long as the installation takes: call it off the main thread. */
     fun install(context: Context, uri: Uri): Outcome {
-        val id = Vm.runningContainer(context) ?: return Outcome.Failed("No virtual phone is running. Start one first.")
+        val id = Vm.runningContainer(context) ?: return Outcome.Failed(context.appString(R.string.install_no_running))
         val tmpDir = File(Vm.containerDir(context, id), "root$GUEST_TMP")
-        if (!tmpDir.isDirectory && !tmpDir.mkdirs()) return Outcome.Failed("No room in the guest for the file.")
+        if (!tmpDir.isDirectory && !tmpDir.mkdirs()) return Outcome.Failed(context.appString(R.string.install_no_room))
         val name = "nestbox-install-${System.currentTimeMillis()}.apk"
         val apk = File(tmpDir, name)
         try {
             try {
                 val input = context.contentResolver.openInputStream(uri)
-                    ?: return Outcome.Failed("The file could not be opened.")
+                    ?: return Outcome.Failed(context.appString(R.string.install_file_open_failed))
                 input.use { src -> apk.outputStream().use { src.copyTo(it) } }
             } catch (e: Exception) {
-                return Outcome.Failed("The file could not be read: ${e.message}")
+                return Outcome.Failed(context.appString(R.string.install_file_read_failed, e.message.orEmpty()))
             }
             // Readable by every guest uid: pm runs as root, but the guest's
             // package manager (uid system) opens the file as well.
@@ -39,7 +39,7 @@ object ApkInstaller {
 
             // Name it before installing, from the phone's own parser.
             val info = context.packageManager.getPackageArchiveInfo(apk.path, 0)
-                ?: return Outcome.Failed("This is not an Android app (APK) file.")
+                ?: return Outcome.Failed(context.appString(R.string.install_not_apk))
             info.applicationInfo?.let {
                 it.sourceDir = apk.path
                 it.publicSourceDir = apk.path
@@ -58,7 +58,7 @@ object ApkInstaller {
             return if (r.output.lineSequence().any { it.trim() == "Success" }) {
                 Outcome.Installed(label, info.packageName)
             } else {
-                Outcome.Failed(failureText(r.output))
+                Outcome.Failed(failureText(context, r.output))
             }
         } finally {
             apk.delete()
@@ -66,17 +66,16 @@ object ApkInstaller {
     }
 
     /** The reason pm gives, in words where we know it. */
-    private fun failureText(output: String): String {
+    private fun failureText(context: Context, output: String): String {
         val code = Regex("""Failure \[([A-Z_]+)""").find(output)?.groupValues?.get(1)
         return when (code) {
-            null -> output.trim().lines().lastOrNull()?.ifBlank { null } ?: "The guest did not answer."
-            "INSTALL_FAILED_OLDER_SDK" -> "The app needs a newer Android than the guest has."
-            "INSTALL_FAILED_NO_MATCHING_ABIS" -> "The app has no code for this guest's processor."
-            "INSTALL_FAILED_INSUFFICIENT_STORAGE" -> "The guest is out of storage."
+            null -> output.trim().lines().lastOrNull()?.ifBlank { null } ?: context.appString(R.string.install_guest_no_answer)
+            "INSTALL_FAILED_OLDER_SDK" -> context.appString(R.string.install_older_sdk)
+            "INSTALL_FAILED_NO_MATCHING_ABIS" -> context.appString(R.string.install_no_matching_abi)
+            "INSTALL_FAILED_INSUFFICIENT_STORAGE" -> context.appString(R.string.install_no_storage)
             "INSTALL_PARSE_FAILED_NO_CERTIFICATES", "INSTALL_PARSE_FAILED_UNEXPECTED_EXCEPTION" ->
-                "The guest cannot read this APK (signature or format too new)."
-            "INSTALL_FAILED_UPDATE_INCOMPATIBLE" ->
-                "A version with a different signature is installed in the guest. Uninstall it there first."
+                context.appString(R.string.install_bad_cert)
+            "INSTALL_FAILED_UPDATE_INCOMPATIBLE" -> context.appString(R.string.install_update_incompatible)
             else -> code
         }
     }

@@ -74,11 +74,13 @@ class VmStateMachine {
      * The supervisor exited with [exitCode]. After a stop request that is
      * the expected end; otherwise the guest died and [Status.error] says so.
      */
-    fun exited(exitCode: Int): Boolean {
+    fun exited(exitCode: Int, language: AppLanguage = AppLanguage.English): Boolean {
         val s = status.state
         if (s == VmState.STOPPED) return false
         val error = if (s == VmState.STOPPING) {
             null
+        } else if (language == AppLanguage.Chinese) {
+            "虚拟机系统自行停止（supervisor 退出码 $exitCode）。日志位于该容器的日志文件夹中。"
         } else {
             "The guest system stopped by itself (supervisor exit code $exitCode). Its logs are in the container's log folder."
         }

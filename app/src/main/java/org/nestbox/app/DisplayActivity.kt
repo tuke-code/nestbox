@@ -2,6 +2,7 @@ package org.nestbox.app
 
 import android.app.Activity
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
@@ -51,6 +52,10 @@ import java.io.IOException
  * matching rotation; its window manager decides.
  */
 class DisplayActivity : Activity(), SurfaceHolder.Callback {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
+
     private lateinit var surface: SurfaceView
     private var link: GuestLink? = null
     private var sensors: SensorBridge? = null
@@ -143,12 +148,13 @@ class DisplayActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onStart() {
         super.onStart()
+        if (recreateIfLanguageChanged()) return
         VmClient.withService(this) { _ ->
             if (isFinishing || isDestroyed) return@withService
             val s = VmClient.refresh()
             val id = s.containerId
             if (id == null || (s.state != VmState.STARTING && s.state != VmState.RUNNING)) {
-                Toast.makeText(this, "The guest is not running", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, appString(R.string.display_guest_not_running), Toast.LENGTH_SHORT).show()
                 finish()
                 return@withService
             }
@@ -156,7 +162,7 @@ class DisplayActivity : Activity(), SurfaceHolder.Callback {
                 link = GuestLink.connect(Vm.hostSocket(this, id))
             } catch (e: IOException) {
                 Log.w(Vm.TAG, "no guest to show", e)
-                Toast.makeText(this, "The guest is not running", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, appString(R.string.display_guest_not_running), Toast.LENGTH_SHORT).show()
                 finish()
                 return@withService
             }
