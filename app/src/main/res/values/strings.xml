@@ -51,6 +51,7 @@
     <string name="home_download_rom">Download ROM…</string>
     <string name="home_phone_check">Phone check</string>
     <string name="home_licences">Licences</string>
+    <string name="home_language">Language</string>
     <string name="home_checking_updates">Checking…</string>
     <string name="home_check_updates">Check for updates</string>
     <string name="home_delete_container_title">Delete %1$s?</string>
