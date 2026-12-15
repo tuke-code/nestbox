@@ -72,7 +72,6 @@ class SettingsActivity : ComponentActivity() {
                     state = SettingsState(
                         c, running, message = message, hostScreen = Library.Screen.host(this),
                         host32Bit = Vm.host32Bit, canTranslate32 = Vm.canTranslate32(this),
-                        language = AppLanguageStore.get(this),
                     )
                 }
             }
@@ -122,11 +121,6 @@ class SettingsActivity : ComponentActivity() {
                 appString(R.string.settings_message_not_saved, e.message.orEmpty())
             }
             reload(message)
-        }
-
-        override fun changeLanguage(language: AppLanguage) {
-            AppLanguageStore.set(this@SettingsActivity, language)
-            recreate()
         }
 
         override fun exportLogs() = createZip.launch(LogExport.fileName(id))

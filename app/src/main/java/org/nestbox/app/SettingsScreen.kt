@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,16 +39,12 @@ data class SettingsState(
     val host32Bit: Boolean = true,
     /** The APK has `nb-a32` ([Vm.canTranslate32]). */
     val canTranslate32: Boolean = false,
-    /** The language Nestbox's own interface uses. */
-    val language: AppLanguage = AppLanguage.System,
 )
 
 interface SettingsActions {
     fun save(name: String, settings: Library.Settings, screen: Library.Screen)
     fun exportLogs()
     fun close()
-    /** An app-wide setting, not part of this virtual phone's saved settings. */
-    fun changeLanguage(language: AppLanguage) {}
 }
 
 @Composable
@@ -77,7 +71,6 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(c.name, style = MaterialTheme.typography.headlineMedium)
-        AppLanguageChoice(state.language, actions::changeLanguage)
         OutlinedTextField(
             value = name,
             onValueChange = { name = it.take(40) },
@@ -150,39 +143,6 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
         OutlinedButton(onClick = actions::exportLogs, enabled = !state.exporting) { Text(stringResource(R.string.settings_export_logs)) }
         if (state.exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
         state.message?.let { Text(it, modifier = Modifier.testTag("settings-message")) }
-    }
-}
-
-@Composable
-private fun AppLanguageChoice(selected: AppLanguage, onSelect: (AppLanguage) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.app_language_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.app_language_summary), style = MaterialTheme.typography.bodySmall)
-        for (language in AppLanguage.entries) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().selectable(
-                    selected = language == selected,
-                    onClick = { if (language != selected) onSelect(language) },
-                ).testTag("app-language-${language.name}"),
-            ) {
-                RadioButton(
-                    selected = language == selected,
-                    onClick = { if (language != selected) onSelect(language) },
-                )
-                Text(
-                    stringResource(
-                        when (language) {
-                            AppLanguage.System -> R.string.app_language_system
-                            AppLanguage.Chinese -> R.string.app_language_chinese
-                            AppLanguage.English -> R.string.app_language_english
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-        }
-        Text(stringResource(R.string.app_language_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 

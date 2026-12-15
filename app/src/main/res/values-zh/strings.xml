@@ -51,6 +51,7 @@
     <string name="home_download_rom">下载 ROM…</string>
     <string name="home_phone_check">手机检查</string>
     <string name="home_licences">许可协议</string>
+    <string name="home_language">语言</string>
     <string name="home_checking_updates">正在检查…</string>
     <string name="home_check_updates">检查更新</string>
     <string name="home_delete_container_title">删除 %1$s？</string>

@@ -1,8 +1,12 @@
 package org.nestbox.app
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +43,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -123,6 +128,7 @@ fun formatBytes(b: Long): String = when {
  * [lastScreen]: a stopped one's screen when last seen, by container id
  * (LastScreenImage). The activity gives them; tests leave them out.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     state: HomeState,
@@ -135,6 +141,7 @@ fun HomeScreen(
     var deleting by remember { mutableStateOf<Library.Container?>(null) }
     var deletingRom by remember { mutableStateOf<Library.Rom?>(null) }
     var askingUrl by remember { mutableStateOf(false) }
+    var choosingLanguage by remember { mutableStateOf(false) }
     val busy = state.job.state == VmJobs.RUNNING
     val s = state.status
     // The running one first.
@@ -301,10 +308,12 @@ fun HomeScreen(
             }
         }
         item {
-            Row(modifier = Modifier.padding(bottom = 24.dp)) {
-                TextButton(onClick = actions::openChecks) { Text(stringResource(R.string.home_phone_check)) }
-                TextButton(onClick = actions::openLicences) { Text(stringResource(R.string.home_licences)) }
-                TextButton(onClick = actions::checkUpdates, enabled = !state.updateChecking) {
+            val compact = PaddingValues(horizontal = 6.dp)
+            FlowRow(modifier = Modifier.padding(bottom = 24.dp)) {
+                TextButton(onClick = actions::openChecks, contentPadding = compact) { Text(stringResource(R.string.home_phone_check)) }
+                TextButton(onClick = actions::openLicences, contentPadding = compact) { Text(stringResource(R.string.home_licences)) }
+                TextButton(onClick = { choosingLanguage = true }, contentPadding = compact) { Text(stringResource(R.string.home_language)) }
+                TextButton(onClick = actions::checkUpdates, enabled = !state.updateChecking, contentPadding = compact) {
                     Text(stringResource(if (state.updateChecking) R.string.home_checking_updates else R.string.home_check_updates))
                 }
             }
@@ -367,6 +376,7 @@ fun HomeScreen(
             dismissButton = { TextButton(onClick = { askingUrl = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
+    if (choosingLanguage) AppLanguageDialog(onDismiss = { choosingLanguage = false })
     state.update?.let { UpdateDialog(it, busy, actions) }
     if (state.job.state == VmJobs.NEEDS_CONFIRMATION && !state.jobDismissed) {
         AlertDialog(
@@ -377,6 +387,64 @@ fun HomeScreen(
             dismissButton = { TextButton(onClick = actions::dismissJob) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
+}
+
+/** The app language, next to the phone check and updates on the home screen. */
+@Composable
+private fun AppLanguageDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val current = AppLanguageStore.get(context)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.app_language_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.app_language_summary), style = MaterialTheme.typography.bodySmall)
+                AppLanguage.entries.forEach { language ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().selectable(
+                            selected = language == current,
+                            onClick = {
+                                if (language == current) {
+                                    onDismiss()
+                                } else {
+                                    AppLanguageStore.set(context, language)
+                                    onDismiss()
+                                    (context as? Activity)?.recreate()
+                                }
+                            },
+                        ).testTag("app-language-${language.name}"),
+                    ) {
+                        RadioButton(
+                            selected = language == current,
+                            onClick = {
+                                if (language == current) {
+                                    onDismiss()
+                                } else {
+                                    AppLanguageStore.set(context, language)
+                                    onDismiss()
+                                    (context as? Activity)?.recreate()
+                                }
+                            },
+                        )
+                        Text(
+                            stringResource(
+                                when (language) {
+                                    AppLanguage.System -> R.string.app_language_system
+                                    AppLanguage.Chinese -> R.string.app_language_chinese
+                                    AppLanguage.English -> R.string.app_language_english
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                Text(stringResource(R.string.app_language_note), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+    )
 }
 
 /** What the update check found, with the next step it offers. */
