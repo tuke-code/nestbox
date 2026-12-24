@@ -75,6 +75,8 @@ data class DisplayMenuState(
     val name: String = "",
     val androidApi: Int = 0,
     val screen: Library.Screen? = null,
+    /** Whether the Trinity FPS HUD is drawn over the guest. */
+    val fpsHud: Boolean = false,
 ) {
     /**
      * The guest's key layout maps a key to Recent apps: from Android 5.0;
@@ -92,6 +94,8 @@ interface DisplayMenuActions {
     /** Memory, processor and storage (VmStatsDialog). */
     fun stats()
     fun openSettings()
+    /** Shows or hides the Trinity FPS HUD over the guest. */
+    fun toggleFpsHud()
     /** The home screen; the virtual phone keeps running. */
     fun backToNestbox()
     /** Stops the virtual phone (asked first). */
@@ -242,6 +246,11 @@ private fun MenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, clos
             MenuItem(NbIcons.Download, stringResource(R.string.home_install_app)) { close(); actions.installApp() }
             MenuItem(NbIcons.Screenshot, stringResource(R.string.menu_screenshot)) { close(); actions.screenshot() }
             MenuItem(NbIcons.Stats, stringResource(R.string.menu_stats)) { close(); actions.stats() }
+            MenuItem(
+                NbIcons.Speed,
+                stringResource(R.string.menu_fps_hud),
+                stringResource(if (state.fpsHud) R.string.menu_fps_hud_on else R.string.menu_fps_hud_off),
+            ) { close(); actions.toggleFpsHud() }
             MenuItem(Icons.Filled.Settings, stringResource(R.string.action_settings)) { close(); actions.openSettings() }
             HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             MenuItem(NbIcons.Leave, stringResource(R.string.menu_back_to_nestbox), stringResource(R.string.menu_keeps_running)) { close(); actions.backToNestbox() }

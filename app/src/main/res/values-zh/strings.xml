@@ -319,4 +319,10 @@
     <string name="vm_title_starting">%1$s 正在启动</string>
     <string name="vm_title_running">%1$s 正在运行</string>
     <string name="vm_title_stopping">%1$s 正在停止</string>
+    <string name="hud_fps">%1$d FPS • %2$sms • %3$d%% CPU</string>
+    <string name="hud_fps_zero">0 FPS • —ms • %1$d%% CPU</string>
+    <string name="hud_connecting">正在连接 • %1$d%% CPU</string>
+    <string name="menu_fps_hud">Trinity FPS HUD</string>
+    <string name="menu_fps_hud_on">覆盖层可见</string>
+    <string name="menu_fps_hud_off">覆盖层已隐藏</string>
 </resources>
