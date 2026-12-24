@@ -115,7 +115,7 @@ class LicencesActivity : ComponentActivity() {
                     val shown = open
                     Scaffold(
                         topBar = {
-                            BackTopBar(shown?.name ?: "Licences", onBack = { if (shown == null) finish() else open = null })
+                            BackTopBar(shown?.name ?: stringResource(R.string.licences_title), onBack = { if (shown == null) finish() else open = null })
                         },
                     ) { padding ->
                         if (shown == null) {

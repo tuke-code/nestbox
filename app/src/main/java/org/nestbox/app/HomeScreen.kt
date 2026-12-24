@@ -1,5 +1,6 @@
 package org.nestbox.app
 
+import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -72,8 +73,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -178,6 +181,7 @@ fun HomeScreen(
     var tab by rememberSaveable { mutableStateOf(HomeTab.PHONES) }
     var creating by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
+    var choosingLanguage by remember { mutableStateOf(false) }
     val busy = state.job.state == VmJobs.RUNNING
 
     Scaffold(
@@ -190,7 +194,7 @@ fun HomeScreen(
                         Text("Nestbox")
                     }
                 },
-                actions = { AppMenu(state, actions, onAbout = { about = true }) },
+                actions = { AppMenu(state, actions, onAbout = { about = true }, onLanguage = { choosingLanguage = true }) },
             )
         },
         bottomBar = {
@@ -199,14 +203,14 @@ fun HomeScreen(
                     selected = tab == HomeTab.PHONES,
                     onClick = { tab = HomeTab.PHONES },
                     icon = { Icon(NbIcons.Smartphone, contentDescription = null) },
-                    label = { Text("Phones") },
+                    label = { Text(stringResource(R.string.home_tab_phones)) },
                     modifier = Modifier.testTag("tab-phones"),
                 )
                 NavigationBarItem(
                     selected = tab == HomeTab.SYSTEMS,
                     onClick = { tab = HomeTab.SYSTEMS },
                     icon = { Icon(NbIcons.Layers, contentDescription = null) },
-                    label = { Text("Systems") },
+                    label = { Text(stringResource(R.string.home_tab_systems)) },
                     modifier = Modifier.testTag("tab-systems"),
                 )
             }
@@ -216,7 +220,7 @@ fun HomeScreen(
                 ExtendedFloatingActionButton(
                     onClick = { creating = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("New virtual phone") },
+                    text = { Text(stringResource(R.string.home_new_virtual_phone)) },
                     modifier = Modifier.testTag("new-phone"),
                 )
             }
@@ -236,45 +240,51 @@ fun HomeScreen(
         }
     }
     if (about) AboutDialog(state.appVersion, actions, onDismiss = { about = false })
+    if (choosingLanguage) AppLanguageDialog(onDismiss = { choosingLanguage = false })
     state.update?.let { UpdateDialog(it, busy, actions) }
     if (state.job.state == VmJobs.NEEDS_CONFIRMATION && !state.jobDismissed) {
         AlertDialog(
             onDismissRequest = actions::dismissJob,
             icon = { Icon(Icons.Filled.Warning, contentDescription = null) },
-            title = { Text("Unsigned ROM") },
-            text = { Text(state.job.message ?: "This ROM is not signed.") },
-            confirmButton = { TextButton(onClick = actions::confirmUnsigned) { Text("Import anyway") } },
-            dismissButton = { TextButton(onClick = actions::dismissJob) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.home_unsigned_title)) },
+            text = { Text(state.job.message ?: stringResource(R.string.home_unsigned_text)) },
+            confirmButton = { TextButton(onClick = actions::confirmUnsigned) { Text(stringResource(R.string.home_import_anyway)) } },
+            dismissButton = { TextButton(onClick = actions::dismissJob) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
 
 /** The top bar's menu: what is not about one phone or one system. */
 @Composable
-private fun AppMenu(state: HomeState, actions: HomeActions, onAbout: () -> Unit) {
+private fun AppMenu(state: HomeState, actions: HomeActions, onAbout: () -> Unit, onLanguage: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("app-menu")) {
-        Icon(Icons.Filled.MoreVert, contentDescription = "More")
+        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.home_more))
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
         DropdownMenuItem(
-            text = { Text("Phone check") },
+            text = { Text(stringResource(R.string.home_phone_check)) },
             leadingIcon = { Icon(Icons.Filled.CheckCircle, contentDescription = null) },
             onClick = { open = false; actions.openChecks() },
         )
         DropdownMenuItem(
-            text = { Text(if (state.updateChecking) "Checking…" else "Check for updates") },
+            text = { Text(stringResource(if (state.updateChecking) R.string.home_checking_updates else R.string.home_check_updates)) },
             leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
             enabled = !state.updateChecking,
             onClick = { open = false; actions.checkUpdates() },
         )
         DropdownMenuItem(
-            text = { Text("Licences") },
+            text = { Text(stringResource(R.string.home_licences)) },
             leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
             onClick = { open = false; actions.openLicences() },
         )
         DropdownMenuItem(
-            text = { Text("About Nestbox") },
+            text = { Text(stringResource(R.string.home_language)) },
+            leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+            onClick = { open = false; onLanguage() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.home_about)) },
             leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
             onClick = { open = false; onAbout() },
         )
@@ -299,7 +309,7 @@ private fun LazyListScope.banners(state: HomeState, actions: HomeActions) {
                 ) {
                     Icon(Icons.Filled.Warning, contentDescription = null)
                     Text(problem, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = actions::openChecks) { Text("Fix…") }
+                    TextButton(onClick = actions::openChecks) { Text(stringResource(R.string.home_fix)) }
                 }
             }
         }
@@ -322,10 +332,10 @@ private fun JobBanner(state: HomeState, actions: HomeActions) {
                 Row {
                     Text(
                         when (j.kind) {
-                            VmJobs.IMPORT_ROM -> "Importing ROM…"
-                            VmJobs.CREATE_CONTAINER -> "Creating virtual phone…"
-                            VmJobs.DELETE_CONTAINER -> "Deleting virtual phone…"
-                            else -> "Deleting ROM…"
+                            VmJobs.IMPORT_ROM -> stringResource(R.string.jobs_importing_rom)
+                            VmJobs.CREATE_CONTAINER -> stringResource(R.string.jobs_creating_virtual_phone)
+                            VmJobs.DELETE_CONTAINER -> stringResource(R.string.jobs_deleting_virtual_phone)
+                            else -> stringResource(R.string.jobs_deleting_rom)
                         },
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.weight(1f),
@@ -349,7 +359,7 @@ private fun JobBanner(state: HomeState, actions: HomeActions) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = actions::dismissJob) { Text("OK") }
+                TextButton(onClick = actions::dismissJob) { Text(stringResource(R.string.common_ok)) }
             }
         }
     }
@@ -389,10 +399,10 @@ private fun PhonesTab(
         }
         val (on, off) = state.containers.partition { it.id in running }
         if (on.isNotEmpty()) {
-            item(key = "running-title") { GroupTitle("Running") }
+            item(key = "running-title") { GroupTitle(stringResource(R.string.home_running_group)) }
             items(on, key = { it.id }) { c -> PhoneCard(c, state, actions, preview, lastScreen, onStats = { statsFor = c.id }) }
         }
-        if (off.isNotEmpty() && on.isNotEmpty()) item(key = "stopped-title") { GroupTitle("Not running") }
+        if (off.isNotEmpty() && on.isNotEmpty()) item(key = "stopped-title") { GroupTitle(stringResource(R.string.home_not_running)) }
         items(off, key = { it.id }) { c -> PhoneCard(c, state, actions, preview, lastScreen, onStats = {}) }
     }
     // Only while it runs; closed when it stops.
@@ -418,10 +428,9 @@ private fun NoPhones(noSystems: Boolean, onGetSystem: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Image(painterResource(R.drawable.nestbox_logo), contentDescription = null, modifier = Modifier.size(112.dp))
-        Text("No virtual phones yet", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.home_no_virtual_phones), style = MaterialTheme.typography.titleLarge)
         Text(
-            if (noSystems) "A virtual phone runs a system (an Android version). Get one first, then create a virtual phone from it."
-            else "Create one with New virtual phone.",
+            stringResource(if (noSystems) R.string.home_no_phones_help else R.string.home_create_hint),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -430,7 +439,7 @@ private fun NoPhones(noSystems: Boolean, onGetSystem: () -> Unit) {
             Button(onClick = onGetSystem) {
                 Icon(NbIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Get a system")
+                Text(stringResource(R.string.home_get_system))
             }
         }
     }
@@ -508,13 +517,13 @@ private fun PhoneCard(
                 }
                 if (cannotRun) {
                     Text(
-                        "Its system needs 32-bit support, which this phone does not have: it cannot start.",
+                        stringResource(R.string.home_cannot_start_32),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 } else if (c.needs32Bit && (state.translates32 || (state.canTranslate32 && c.settings.translate32))) {
                     Text(
-                        "Its system's 32-bit code runs translated: slower than on a phone with 32-bit support.",
+                        stringResource(R.string.home_translated_32),
                         style = MaterialTheme.typography.bodySmall,
                         color = subtle,
                         modifier = Modifier.testTag("container-${c.id}-translated"),
@@ -523,15 +532,15 @@ private fun PhoneCard(
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (mine) {
-                        Button(onClick = { actions.open(c.id) }, enabled = live) { Text("Open") }
+                        Button(onClick = { actions.open(c.id) }, enabled = live) { Text(stringResource(R.string.action_open)) }
                         OutlinedButton(onClick = { actions.stop(c.id) }, enabled = s.state != VmState.STOPPING) {
                             Icon(NbIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Stop")
+                            Text(stringResource(R.string.action_stop))
                         }
                         if (live) {
                             FilledTonalIconButton(onClick = onStats, modifier = Modifier.testTag("stats-${c.id}")) {
-                                Icon(NbIcons.Stats, contentDescription = "Stats")
+                                Icon(NbIcons.Stats, contentDescription = stringResource(R.string.home_stats))
                             }
                         }
                     } else {
@@ -542,7 +551,7 @@ private fun PhoneCard(
                         ) {
                             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Start")
+                            Text(stringResource(R.string.action_start))
                         }
                     }
                 }
@@ -555,14 +564,14 @@ private fun PhoneCard(
         AlertDialog(
             onDismissRequest = { deleting = false },
             icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-            title = { Text("Delete ${c.name}?") },
-            text = { Text("Its apps and data are deleted for good. Files in its Shared folder stay on the phone.") },
+            title = { Text(stringResource(R.string.home_delete_container_title, c.name)) },
+            text = { Text(stringResource(R.string.home_delete_container_text)) },
             confirmButton = {
                 TextButton(onClick = { deleting = false; actions.delete(c.id) }, modifier = Modifier.testTag("confirm-delete")) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -573,24 +582,24 @@ private fun PhoneMenu(c: Library.Container, mine: Boolean, live: Boolean, busy: 
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("menu-${c.id}")) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "More for ${c.name}")
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.home_more_for, c.name))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (live) {
                 DropdownMenuItem(
-                    text = { Text("Install app…") },
+                    text = { Text(stringResource(R.string.home_install_app)) },
                     leadingIcon = { Icon(NbIcons.Download, contentDescription = null) },
                     onClick = { open = false; actions.installApp(c.id) },
                 )
             }
             DropdownMenuItem(
-                text = { Text("Settings") },
+                text = { Text(stringResource(R.string.action_settings)) },
                 leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                 onClick = { open = false; actions.openSettings(c.id) },
             )
             if (!mine) {
                 DropdownMenuItem(
-                    text = { Text("Delete") },
+                    text = { Text(stringResource(R.string.action_delete)) },
                     leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
                     enabled = !busy,
                     onClick = { open = false; onDelete() },
@@ -622,10 +631,10 @@ private fun ScreenPlaceholder(api: Int, starting: Boolean) {
 @Composable
 private fun StatusLabel(state: Int) {
     val (text, dot) = when (state) {
-        VmState.RUNNING -> "Running" to StatusColors.ok()
-        VmState.STARTING -> "Starting…" to StatusColors.warn()
-        VmState.STOPPING -> "Stopping…" to StatusColors.warn()
-        else -> "Stopped" to MaterialTheme.colorScheme.outline
+        VmState.RUNNING -> stringResource(R.string.home_status_running) to StatusColors.ok()
+        VmState.STARTING -> stringResource(R.string.home_status_starting) to StatusColors.warn()
+        VmState.STOPPING -> stringResource(R.string.home_status_stopping) to StatusColors.warn()
+        else -> stringResource(R.string.home_status_stopped) to MaterialTheme.colorScheme.outline
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
@@ -644,11 +653,11 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
 
     LazyColumn(modifier.testTag("systems"), contentPadding = listPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         banners(state, actions)
-        item(key = "installed-title") { SectionTitle("Installed") }
+        item(key = "installed-title") { SectionTitle(stringResource(R.string.home_installed_section)) }
         if (state.roms.isEmpty()) {
             item(key = "installed-none") {
                 Text(
-                    "No system installed yet. Download one below.",
+                    stringResource(R.string.home_no_system),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -658,10 +667,9 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
 
         item(key = "catalog-title") {
             Column(Modifier.padding(top = 16.dp)) {
-                SectionTitle("Download")
+                SectionTitle(stringResource(R.string.home_download_section))
                 Text(
-                    "Nestbox's own builds of Android, from the project's latest release on GitHub. " +
-                        "Each is checked against the project's signature before it is installed.",
+                    stringResource(R.string.home_systems_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -683,17 +691,17 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
 
         item(key = "other-title") {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("Other ROMs")
+                SectionTitle(stringResource(R.string.home_other_roms))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = actions::importFile, enabled = !busy) {
                         Icon(NbIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Import ROM…")
+                        Text(stringResource(R.string.home_import_rom))
                     }
                     OutlinedButton(onClick = { askingUrl = true }, enabled = !busy) {
                         Icon(NbIcons.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Download ROM…")
+                        Text(stringResource(R.string.home_download_rom))
                     }
                 }
             }
@@ -704,8 +712,8 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
         AlertDialog(
             onDismissRequest = { deletingRom = null },
             icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-            title = { Text("Delete ${r.name}?") },
-            text = { Text("Virtual phones made from it keep working; new ones cannot be made from it.") },
+            title = { Text(stringResource(R.string.home_delete_rom_title, r.name)) },
+            text = { Text(stringResource(R.string.home_delete_rom_text)) },
             confirmButton = {
                 TextButton(onClick = { deletingRom = null; actions.deleteRom(r.id) }, modifier = Modifier.testTag("confirm-delete")) {
                     Text(stringResource(R.string.action_delete))
@@ -734,7 +742,7 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
                     enabled = url.startsWith("https://") && url.length > 8,
                     onClick = { askingUrl = false; actions.importUrl(url) },
                     modifier = Modifier.testTag("rom-url-download"),
-                ) { Text("Download") }
+                ) { Text(stringResource(R.string.home_download)) }
             },
             dismissButton = { TextButton(onClick = { askingUrl = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
@@ -767,20 +775,20 @@ private fun InstalledRom(r: Library.Rom, state: HomeState, busy: Boolean, onDele
                 Text(r.name, style = MaterialTheme.typography.titleSmall)
                 Text(
                     listOfNotNull(
-                        Library.androidVersion(r.androidApi)?.let { "Android $it" },
-                        "API ${r.androidApi}",
-                        if (r.verified) "verified" else "unverified",
+                        Library.androidVersion(r.androidApi)?.let { stringResource(R.string.home_android_version, it) },
+                        stringResource(R.string.home_api, r.androidApi),
+                        if (r.verified) stringResource(R.string.home_verified) else stringResource(R.string.home_unverified),
                         formatBytes(r.bytes),
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (r.verified) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                 )
                 r.buildVersion?.let {
-                    Text("Build $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.home_build, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (r.needs32Bit && !state.host32Bit) {
                     Text(
-                        if (state.canRun32) Library.TRANSLATED_32_BIT else Library.NO_32_BIT,
+                        stringResource(if (state.canRun32) R.string.rom_translated_32bit else R.string.rom_no_32bit),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (state.canRun32) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                         modifier = Modifier.testTag("rom-${r.id}-32bit"),
@@ -788,7 +796,7 @@ private fun InstalledRom(r: Library.Rom, state: HomeState, busy: Boolean, onDele
                 }
             }
             IconButton(onClick = onDelete, enabled = !busy, modifier = Modifier.testTag("delete-rom-${r.id}")) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete ${r.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete) + " ${r.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -817,7 +825,7 @@ private fun CatalogRow(
                 if (e.recommended) {
                     Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
-                            "Start here",
+                            stringResource(R.string.home_start_here),
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         )
@@ -827,23 +835,23 @@ private fun CatalogRow(
             Text(
                 listOfNotNull(
                     "${e.year}",
-                    "about ${e.sizeMb} MB",
+                    stringResource(R.string.home_about_size, e.sizeMb),
                     if (e.only32Bit) "32-bit" else null,
-                    if (e.only64Bit) "64-bit apps only" else null,
+                    if (e.only64Bit) stringResource(R.string.home_only_64) else null,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (cannotRun) {
-                Text(Library.NO_32_BIT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.rom_no_32bit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             } else if (translated) {
-                Text(Library.TRANSLATED_32_BIT, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.rom_translated_32bit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         when {
-            running -> Text("Downloading…", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            installed -> Text("Installed", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> FilledTonalButton(onClick = onDownload, enabled = enabled && !cannotRun) { Text("Get") }
+            running -> Text(stringResource(R.string.home_downloading), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            installed -> Text(stringResource(R.string.home_installed), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> FilledTonalButton(onClick = onDownload, enabled = enabled && !cannotRun) { Text(stringResource(R.string.home_get)) }
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -855,7 +863,7 @@ private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions)
     AlertDialog(
         onDismissRequest = actions::dismissUpdate,
         icon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
-        title = { Text("Updates") },
+        title = { Text(stringResource(R.string.updates_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("update-result")) {
                 when (r) {
@@ -911,18 +919,17 @@ private fun AboutDialog(version: String, actions: HomeActions, onDismiss: () -> 
         title = { Text("Nestbox" + if (version.isNotEmpty()) " $version" else "") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("about")) {
-                Text("Older Android versions, from 4.4 to 13, as virtual phones inside an app. No root, no ads, no telemetry.")
+                Text(stringResource(R.string.home_about_tagline))
                 Text(
-                    "Free software under the GNU General Public License, version 3 or later. " +
-                        "Nestbox is in alpha: expect rough edges.",
+                    stringResource(R.string.home_about_license),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
         dismissButton = {
-            TextButton(onClick = { onDismiss(); actions.openPage(PROJECT_PAGE) }) { Text("Project page") }
+            TextButton(onClick = { onDismiss(); actions.openPage(PROJECT_PAGE) }) { Text(stringResource(R.string.home_project_page)) }
         },
     )
 }
@@ -978,7 +985,7 @@ private fun CreateDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(NbIcons.Smartphone, contentDescription = null) },
-        title = { Text("New virtual phone") },
+        title = { Text(stringResource(R.string.create_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -987,12 +994,12 @@ private fun CreateDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },
-                    label = { Text("Name") },
-                    placeholder = { Text("Its system's name") },
+                    label = { Text(stringResource(R.string.create_name)) },
+                    placeholder = { Text(stringResource(R.string.create_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("new-name"),
                 )
-                Text("System", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.create_system), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
                 for (r in sorted) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -1000,8 +1007,8 @@ private fun CreateDialog(
                     ) {
                         RadioButton(selected = romId == r.id, onClick = { romId = r.id })
                         Text(
-                            r.name + (if (r.verified) "" else " (unverified)") +
-                                if (r.needs32Bit && !canRun32) " (needs 32-bit, cannot start here)" else "",
+                            r.name + (if (r.verified) "" else stringResource(R.string.home_unverified_suffix)) +
+                                if (r.needs32Bit && !canRun32) stringResource(R.string.home_needs32_suffix) else "",
                             modifier = Modifier.weight(1f),
                         )
                         Text(
@@ -1020,5 +1027,62 @@ private fun CreateDialog(
             TextButton(enabled = romId != null, onClick = { onCreate(romId!!, name.trim(), screen) }) { Text(stringResource(R.string.create_create)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/** The app language: System, Simplified Chinese or English. */
+@Composable
+private fun AppLanguageDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val current = AppLanguageStore.get(context)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.app_language_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.app_language_summary), style = MaterialTheme.typography.bodySmall)
+                AppLanguage.entries.forEach { language ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().selectable(
+                            selected = language == current,
+                            onClick = {
+                                if (language == current) {
+                                    onDismiss()
+                                } else {
+                                    AppLanguageStore.set(context, language)
+                                    onDismiss()
+                                    (context as? Activity)?.recreate()
+                                }
+                            },
+                        ).testTag("app-language-${language.name}"),
+                    ) {
+                        RadioButton(
+                            selected = language == current,
+                            onClick = {
+                                if (language == current) {
+                                    onDismiss()
+                                } else {
+                                    AppLanguageStore.set(context, language)
+                                    onDismiss()
+                                    (context as? Activity)?.recreate()
+                                }
+                            },
+                        )
+                        Text(
+                            stringResource(
+                                when (language) {
+                                    AppLanguage.System -> R.string.app_language_system
+                                    AppLanguage.Chinese -> R.string.app_language_chinese
+                                    AppLanguage.English -> R.string.app_language_english
+                                }
+                            ),
+                        )
+                    }
+                }
+                Text(stringResource(R.string.app_language_note), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok)) } },
     )
 }

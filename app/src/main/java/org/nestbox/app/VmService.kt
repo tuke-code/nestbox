@@ -305,11 +305,11 @@ open class VmService : Service() {
         } else {
             null
         }
-        val phone = guestName ?: s.containerId ?: "The virtual phone"
+        val phone = guestName ?: s.containerId ?: appString(R.string.menu_virtual_phone)
         val title = when (s.state) {
-            VmState.STARTING -> "$phone is starting"
-            VmState.RUNNING -> "$phone is running"
-            VmState.STOPPING -> "$phone is stopping"
+            VmState.STARTING -> appString(R.string.vm_title_starting, phone)
+            VmState.RUNNING -> appString(R.string.vm_title_running, phone)
+            VmState.STOPPING -> appString(R.string.vm_title_stopping, phone)
             else -> jobTitle ?: "Nestbox"
         }
         val home = PendingIntent.getActivity(
@@ -320,7 +320,7 @@ open class VmService : Service() {
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(open ?: home)
             .setOngoing(true)
-        if (running != null) b.setContentText("Virtual phone")
+        if (running != null) b.setContentText(appString(R.string.menu_virtual_phone))
         if (jobTitle != null) {
             if (s.state != VmState.STOPPED) b.setSubText(jobTitle)
             if (j.total > 0) {

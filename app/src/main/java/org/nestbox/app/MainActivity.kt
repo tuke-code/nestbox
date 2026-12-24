@@ -107,12 +107,12 @@ class MainActivity : ComponentActivity() {
                     val pickApk = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                         val id = installInto
                         if (uri == null || id == null) return@rememberLauncherForActivityResult
-                        installStatus = id to "Installing…"
+                        installStatus = id to appString(R.string.main_installing)
                         scope.launch {
                             val outcome = withContext(Dispatchers.IO) { ApkInstaller.install(this@MainActivity, uri, id) }
                             installStatus = id to when (outcome) {
-                                is ApkInstaller.Outcome.Installed -> "Installed ${outcome.label}. It is in the virtual phone's app list."
-                                is ApkInstaller.Outcome.Failed -> "Not installed: ${outcome.reason}"
+                                is ApkInstaller.Outcome.Installed -> appString(R.string.main_installed, outcome.label)
+                                is ApkInstaller.Outcome.Failed -> appString(R.string.main_not_installed, outcome.reason)
                             }
                         }
                     }
@@ -127,9 +127,9 @@ class MainActivity : ComponentActivity() {
                                 when (VmClient.start(containerId, gpu)) {
                                     VmClient.Start.STARTED, VmClient.Start.ALREADY_RUNNING -> {}
                                     VmClient.Start.NO_SLOT -> toast(
-                                        "Nestbox runs up to ${VmSlots.COUNT} virtual phones at once. Stop one to start this one.",
+                                        appString(R.string.main_no_slot, VmSlots.COUNT),
                                     )
-                                    VmClient.Start.FAILED -> toast("It could not be started.")
+                                    VmClient.Start.FAILED -> toast(appString(R.string.main_could_not_start))
                                 }
                             }
 
