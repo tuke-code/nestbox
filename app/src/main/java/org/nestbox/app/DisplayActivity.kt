@@ -13,11 +13,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,6 +36,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
@@ -119,6 +126,12 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
     private var menuState by mutableStateOf(DisplayMenuState())
     private var statsOpen by mutableStateOf(false)
 
+    /** The Trinity FPS HUD over the guest (FpsHud): shown while enabled. */
+    private var hudEnabled by mutableStateOf(false)
+    private var hudFps by mutableIntStateOf(-1)
+    private var hudCpu by mutableIntStateOf(-1)
+    private var hudJob: Job? = null
+
     /** Why the last install failed, shown until dismissed. */
     private var installFailure by mutableStateOf<String?>(null)
 
@@ -153,6 +166,13 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
 
         override fun stats() {
             statsOpen = true
+        }
+
+        override fun toggleFpsHud() {
+            hudEnabled = !hudEnabled
+            FpsHud.setEnabled(this@DisplayActivity, hudEnabled)
+            menuState = menuState.copy(fpsHud = hudEnabled)
+            startHudSampling()
         }
 
         override fun openSettings() {
@@ -202,6 +222,7 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
         }
 
         surface = SurfaceView(this)
+        hudEnabled = FpsHud.isEnabled(this)
         surface.holder.addCallback(this)
         surface.setOnTouchListener { _, e -> onGuestTouch(e); true }
 
@@ -222,6 +243,7 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
             ComposeView(this).apply {
                 setContent {
                     NestboxTheme {
+                        if (hudEnabled && shown != null) TrinityFpsHudOverlay(hudFps, hudCpu)
                         DisplayMenu(menuOpen, { menuOpen = it }, menuState, menuActions)
                         if (statsOpen) {
                             val s = shown
@@ -311,6 +333,7 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
             }
             shown = s
             loadMenuState(id)
+            startHudSampling()
             // Readings only while the guest is shown (sensors.md).
             sensors = SensorBridge.start(this, File(Vm.containerDir(this, id), "run/sensors"))
             rotation = 0
@@ -331,6 +354,10 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
 
     override fun onStop() {
         main.removeCallbacks(pollRotation)
+        hudJob?.cancel()
+        hudJob = null
+        hudFps = -1
+        hudCpu = -1
         orientationListener?.disable()
         orientationListener = null
         unpresent()
@@ -496,10 +523,51 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
         thread(name = "nb-menu") {
             val c = Library.containers(filesDir).firstOrNull { it.id == id } ?: return@thread
             runOnUiThread {
-                menuState = DisplayMenuState(c.name, c.androidApi, c.screen)
+                menuState = DisplayMenuState(c.name, c.androidApi, c.screen, hudEnabled)
                 // The phone's name in the recent apps.
                 @Suppress("DEPRECATION")
                 setTaskDescription(ActivityManager.TaskDescription(c.name))
+            }
+        }
+    }
+
+    /**
+     * Samples the guest's frame counter (the same counter for the GPU and
+     * the software renderer: docs/specs/display-input.md section 2) and
+     * the virtual phone's CPU once a second, for the Trinity FPS HUD.
+     */
+    private fun startHudSampling() {
+        hudJob?.cancel()
+        hudJob = null
+        if (!hudEnabled) {
+            hudFps = -1
+            hudCpu = -1
+            return
+        }
+        hudJob = lifecycleScope.launch {
+            val sampler = FpsHud.CpuSampler()
+            var lastFrames = link?.frames() ?: 0
+            var lastAt = SystemClock.elapsedRealtime()
+            while (isActive) {
+                delay(1000)
+                val l = link ?: continue
+                val frames = runCatching { l.frames() }.getOrNull() ?: continue
+                val now = SystemClock.elapsedRealtime()
+                val elapsed = now - lastAt
+                if (elapsed > 0) {
+                    hudFps = (((frames - lastFrames).toLong() * 1000 / elapsed).toInt()).coerceAtLeast(0)
+                }
+                lastFrames = frames
+                lastAt = now
+                val id = containerId ?: continue
+                val slot = VmClient.slotOf(id) ?: 0
+                val sample = withContext(Dispatchers.IO) {
+                    runCatching { VmStats.sample(this@DisplayActivity, slot) }.getOrNull()
+                }
+                if (sample != null) {
+                    val pct = sampler.sample(sample)
+                    if (pct >= 0) hudCpu = pct
+                }
             }
         }
     }

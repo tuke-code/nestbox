@@ -30,6 +30,7 @@ class DisplayMenuTest {
         override fun installApp() { calls += "install" }
         override fun screenshot() { calls += "screenshot" }
         override fun stats() { calls += "stats" }
+        override fun toggleFpsHud() { calls += "hud" }
         override fun openSettings() { calls += "settings" }
         override fun backToNestbox() { calls += "back" }
         override fun stop() { calls += "stop" }

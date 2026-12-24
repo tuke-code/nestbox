@@ -319,4 +319,10 @@
     <string name="vm_title_starting">%1$s is starting</string>
     <string name="vm_title_running">%1$s is running</string>
     <string name="vm_title_stopping">%1$s is stopping</string>
+    <string name="hud_fps">%1$d FPS • %2$sms • %3$d%% CPU</string>
+    <string name="hud_fps_zero">0 FPS • —ms • %1$d%% CPU</string>
+    <string name="hud_connecting">Connecting • %1$d%% CPU</string>
+    <string name="menu_fps_hud">Trinity FPS HUD</string>
+    <string name="menu_fps_hud_on">Shown over the virtual phone</string>
+    <string name="menu_fps_hud_off">Hidden</string>
 </resources>
