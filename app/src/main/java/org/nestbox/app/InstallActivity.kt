@@ -12,7 +12,8 @@ import kotlin.concurrent.thread
 
 /**
  * "Open with Nestbox" and "Share to Nestbox" for APK files: installs the
- * app into the running guest and says how it went. A dialog over whatever
+ * app into the running guest (the one the user picks, if several run) and
+ * says how it went. A dialog over whatever
  * the user was in.
  */
 class InstallActivity : Activity() {
@@ -38,24 +39,42 @@ class InstallActivity : Activity() {
         apkUri(intent)?.let { start(it) }
     }
 
+    /** With several virtual phones running (card P5), asks which one first. */
     private fun start(uri: Uri) {
         dialog?.dismiss()
+        dialog = null
+        thread(name = "nb-install-which") {
+            val running = Vm.runningContainers(applicationContext)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (running.size < 2) return@runOnUiThread install(uri, running.firstOrNull()?.id)
+                dialog = AlertDialog.Builder(this)
+                    .setTitle("Install into which virtual phone?")
+                    .setItems(running.map { it.name }.toTypedArray()) { _, i -> install(uri, running[i].id) }
+                    .setOnCancelListener { finish() }
+                    .show()
+            }
+        }
+    }
+
+    private fun install(uri: Uri, containerId: String?) {
+        dialog?.dismiss()
         val progress = AlertDialog.Builder(this)
-            .setTitle(appString(R.string.install_into_guest_title))
+            .setTitle("Installing into the virtual phone…")
             .setView(ProgressBar(this).apply { isIndeterminate = true; setPadding(0, 32, 0, 32) })
             .setCancelable(false)
             .show()
         dialog = progress
         thread(name = "nb-install") {
-            val outcome = ApkInstaller.install(applicationContext, uri)
+            val outcome = ApkInstaller.install(applicationContext, uri, containerId)
             runOnUiThread {
                 progress.dismiss()
                 // A newer request has taken over the screen.
                 if (isFinishing || dialog !== progress) return@runOnUiThread
                 val (title, message) = when (outcome) {
                     is ApkInstaller.Outcome.Installed ->
-                        appString(R.string.install_result_installed) to appString(R.string.install_result_installed_message, outcome.label)
-                    is ApkInstaller.Outcome.Failed -> appString(R.string.install_result_not_installed) to outcome.reason
+                        "Installed" to "${outcome.label} is now in the virtual phone's app list."
+                    is ApkInstaller.Outcome.Failed -> "Could not install the app" to outcome.reason
                 }
                 dialog = AlertDialog.Builder(this)
                     .setTitle(title)

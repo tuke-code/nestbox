@@ -10,11 +10,11 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && !DeviceProbe.seen(this)) {
             startActivity(Intent(this, ChecksActivity::class.java).putExtra(ChecksActivity.EXTRA_FIRST_RUN, true))
@@ -80,14 +81,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             NestboxTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    val status by VmClient.status.collectAsState()
+                    val statuses by VmClient.slots.collectAsState()
                     val job by VmClient.job.collectAsState()
                     var state by remember { mutableStateOf(HomeState()) }
                     var dismissedJob by remember { mutableStateOf<VmClient.Job?>(null) }
-                    var installStatus by remember { mutableStateOf<String?>(null) }
+                    var installStatus by remember { mutableStateOf<Pair<String, String>?>(null) }
+                    var installInto by remember { mutableStateOf<String?>(null) }
                     var updateChecking by remember { mutableStateOf(false) }
                     var update by remember { mutableStateOf<Updates.Result?>(null) }
                     val scope = rememberCoroutineScope()
+                    val appVersion = remember { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }
 
                     // Re-read the library whenever a job ends, and count sizes.
                     LaunchedEffect(job.state, job.kind) {
@@ -102,13 +105,14 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val pickApk = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                        if (uri == null) return@rememberLauncherForActivityResult
-                        installStatus = appString(R.string.main_installing)
+                        val id = installInto
+                        if (uri == null || id == null) return@rememberLauncherForActivityResult
+                        installStatus = id to "Installing…"
                         scope.launch {
-                            val outcome = withContext(Dispatchers.IO) { ApkInstaller.install(this@MainActivity, uri) }
-                            installStatus = when (outcome) {
-                                is ApkInstaller.Outcome.Installed -> appString(R.string.main_installed, outcome.label)
-                                is ApkInstaller.Outcome.Failed -> appString(R.string.main_not_installed, outcome.reason)
+                            val outcome = withContext(Dispatchers.IO) { ApkInstaller.install(this@MainActivity, uri, id) }
+                            installStatus = id to when (outcome) {
+                                is ApkInstaller.Outcome.Installed -> "Installed ${outcome.label}. It is in the virtual phone's app list."
+                                is ApkInstaller.Outcome.Failed -> "Not installed: ${outcome.reason}"
                             }
                         }
                     }
@@ -120,16 +124,23 @@ class MainActivity : ComponentActivity() {
                         object : HomeActions {
                             override fun start(containerId: String) {
                                 val gpu = Library.settings(Vm.containerDir(this@MainActivity, containerId)).gpu
-                                if (!VmClient.start(containerId, gpu)) toast(appString(R.string.main_could_not_start))
+                                when (VmClient.start(containerId, gpu)) {
+                                    VmClient.Start.STARTED, VmClient.Start.ALREADY_RUNNING -> {}
+                                    VmClient.Start.NO_SLOT -> toast(
+                                        "Nestbox runs up to ${VmSlots.COUNT} virtual phones at once. Stop one to start this one.",
+                                    )
+                                    VmClient.Start.FAILED -> toast("It could not be started.")
+                                }
                             }
 
-                            override fun stop() = VmClient.stop()
+                            override fun stop(containerId: String) = VmClient.stop(containerId)
 
-                            override fun open() {
-                                startActivity(Intent(this@MainActivity, DisplayActivity::class.java))
+                            override fun open(containerId: String) {
+                                startActivity(DisplayActivity.intent(this@MainActivity, containerId))
                             }
 
-                            override fun installApp() {
+                            override fun installApp(containerId: String) {
+                                installInto = containerId
                                 // Some file managers label APKs as plain binary data.
                                 pickApk.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream"))
                             }
@@ -200,14 +211,14 @@ class MainActivity : ComponentActivity() {
                     }
                     // Which cards have a last screen: again whenever a guest
                     // starts or stops (the picture is kept as it stops).
-                    val lastScreens by produceState(emptySet<String>(), state.containers, status.state) {
+                    val lastScreens by produceState(emptySet<String>(), state.containers, statuses) {
                         value = withContext(Dispatchers.IO) {
                             state.containers.filter { LastScreen.file(this@MainActivity, it.id).exists() }.map { it.id }.toSet()
                         }
                     }
                     HomeScreen(
                         state.copy(
-                            status = status,
+                            statuses = statuses,
                             job = job,
                             jobDismissed = dismissedJob == job,
                             installStatus = installStatus,
@@ -218,11 +229,18 @@ class MainActivity : ComponentActivity() {
                             updateChecking = updateChecking,
                             update = update,
                             lastScreens = lastScreens,
+                            appVersion = appVersion,
                         ),
                         actions,
-                        Modifier.safeDrawingPadding(),
-                        preview = { GuestPreview(status, onOpen = actions::open) },
-                        lastScreen = { id -> LastScreenImage(id, refresh = status.state) },
+                        preview = { id -> GuestPreview(VmClient.statusOf(statuses, id), onOpen = { actions.open(id) }) },
+                        lastScreen = { id -> LastScreenImage(id, refresh = VmClient.statusOf(statuses, id).state) },
+                        stats = { c, dismiss ->
+                            VmStatsDialog(
+                                StatsHeader(c.name, c.androidApi, c.screen, VmClient.statusOf(statuses, c.id).gpu, state.sizes[c.id]),
+                                sampler = { VmStats.sample(this@MainActivity, VmClient.slotOf(c.id) ?: 0) },
+                                onDismiss = dismiss,
+                            )
+                        },
                     )
                 }
             }

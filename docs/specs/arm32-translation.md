@@ -145,7 +145,7 @@ So:
 - Start from upstream plus Armbat's fixes (its fork's commits); keep our
   own patches as a series in `runtime/nb-a32/dynarmic-patches/`.
 - One `Jit` per guest thread (Dynarmic's model); one `ExclusiveMonitor` per
-  process. With fastmem, exclusive accesses use the host's own exclusive
+  process (unused since patch 0010, section 9.7). With fastmem, exclusive accesses use the host's own exclusive
   instructions, so `LDREX`/`STREX` on memory shared with other processes
   (futexes, ashmem) stay atomic across processes.
 - Memory abort handling (`check_halt_on_memory_access`, `HaltReason::
@@ -495,7 +495,8 @@ is 2.8 s (3.85 s on the F3), its per-frame work 7.1 ms (13.5 ms).
   `nb-a32` (the F6's kernel cannot) `nb-a32` writes that one itself for a
   `PER_LINUX32` guest, from the host's: a model name line and the 32-bit
   feature names, as `arch/arm64/kernel/cpuinfo.c` would (`t_files` checks
-  it, natively and translated).
+  it, natively and translated). Since 2026-12-23 both ways show an ARMv7
+  processor instead of an ARMv8 one (syscalls.md section 4).
 - The first 4.4 boot after `guest setup` once had ContactsProvider's
   "column mimetype is not unique": two of its threads filling the new
   database at once, a race in 4.4's own code (seen on real devices) that a
@@ -771,7 +772,8 @@ fork keeps the forking thread's code cache. So:
 A container file `a32-no-ahead` turns all of it off.
 
 **Budget.** A translated block costs zygote about 1 KB (3 KB before
-9.5), so zygote translates at most 80 000 blocks ahead (about 80 MB): the
+9.5), so zygote translates at most 80 000 blocks ahead (about 80 MB; 130 000
+since 9.8): the
 main threads' first (at most 35 000), then at most 15 000 per spare while the budget
 lasts. Without it, Android 4.4 on the F6 (where every process, system
 ones too, is a zygote child: 16 records) took about 150 000 blocks, and
@@ -928,6 +930,134 @@ killed the virtual phone (low memory and swap). Under that pressure zygote
 is swapped out and starts take 1.3-1.7 s. Not caused by translation: a
 renderer leak, fixed the same day (color buffer references of guest
 processes that died, `renderer/README.md`, known problems).
+
+### 9.7 Faster translated code (2026-12-22)
+
+Patch 0010 changes the code Dynarmic's arm64 backend makes:
+
+- Guest r0-r14 and NZCV live in host registers across blocks (x4-x15,
+  x22-x24, w26), stored to `A32JitState` only around calls into C++ and at
+  entry and exit. Results are written straight into them.
+- LDREX and STREX are the host's own exclusives in translated code. The
+  store succeeds if memory still holds the value the load read, as in QEMU
+  (an A-B-A change in between goes unseen). The shared `ExclusiveMonitor`
+  is no longer used. The callbacks, for pages that fault, follow the same
+  state.
+- FPCR is written only when the mode wanted differs from the host's
+  current one (`StackLayout::current_fpcr`), not twice per NEON operation.
+- Conditional instructions that only set a register are selects, not
+  branches.
+- VFP loads and stores use floating point registers directly.
+- The upper half of the location is stored where it is read, not at every
+  link.
+
+`nb.py test a32bench` kernels on the F3, ms, best of 3, same checksums:
+
+| kernel | native | before | after | before/after |
+|---|---|---|---|---|
+| sieve | 42.6 | 53.8 | 30.7 | 1.8 |
+| crc32 | 44.6 | 80.7 | 56.1 | 1.4 |
+| qsort | 160.2 | 586.3 | 292.9 | 2.0 |
+| matmul | 16.3 | 62.6 | 28.5 | 2.2 |
+| atomic | 23.5 | 209.6 | 34.5 | 6.1 |
+| mutex | 35.2 | 232.8 | 40.5 | 5.7 |
+| vcall | 19.4 | 86.5 | 56.5 | 1.5 |
+| branchy | 18.3 | 99.4 | 25.0 | 4.0 |
+| copy | 24.3 | 105.6 | 57.8 | 1.8 |
+| format | 51.3 | 312.7 | 131.3 | 2.4 |
+| hash64 | 32.9 | 50.4 | 33.1 | 1.5 |
+| scalarfp | 67.6 | 80.3 | 80.9 | 1.0 |
+| vectorfp | 3.8 | 113.8 | 15.5 | 7.3 |
+
+In a guest (7.1, `guest app32bench`, one boot each): the work per frame
+went from 14.21 to 10.42 ms and the frame time from 21.40 to 16.83 ms. The
+cold start did not change (1087 and 1100 ms): it is spent translating, not
+running. That, and indirect calls (`vcall`), are what is left.
+
+Bugs found by the new tests, each compared with the phone's own 32-bit
+mode (`t_cond`: random conditional code; `t_fpmode`; `t_excl`):
+
+- The guest's rounding, flush-to-zero and default-NaN modes never reached
+  the hardware.
+- A register set before a faulting access, and set again later in the
+  block, had its old value in the guest's signal handler. (Flags still
+  can.)
+- An unaligned STREX killed `nb-a32` instead of raising SIGBUS.
+
+And one found on the way: while the phone records a system trace, the C
+library in `nb-a32` opened the kernel's `trace_marker`, and the guest's
+zygote, which may not stat it, aborted on every start.
+`src/no_systrace.cpp` keeps it closed.
+
+### 9.8 Faster app start (2026-12-22)
+
+hello32's cold start on the F3 (7.1, 32-bit side translated; native about
+520 ms), median of 12 starts in a guest whose zygote had translated ahead:
+
+| | cold start |
+|---|---|
+| 9.7 | 1109 ms |
+| translating faster | 880-896 ms |
+| more code ready in zygote | about 640 ms |
+
+`guest app32bench` (five starts, which do not live long enough to be
+recorded) gave 678 ms, and the same frame times as 9.7.
+
+**Translating faster.** Dynarmic patch 0011, and link-time optimisation
+(ThinLTO) of all of `nb-a32`. `t_cond`'s output
+is unchanged (the registers chosen may differ); translating `t_cond` takes 0.54 s of CPU, from
+1.26 s, and zygote's work ahead half as long.
+
+- The register allocator keeps each value's place in the value, and looks
+  only at the locations an instruction changed.
+- The decoders index their matchers by 12 bits of the instruction. An
+  index's list is made when it is first seen.
+- The IR verification pass runs in debug builds only.
+
+**More code ready.** One start still translated 13 600 blocks in threads
+the main thread waits for or shares its processors with; now about 3 400.
+
+- A start spare also gets the code of the roles that at least half of the
+  apps have and that get no spare of their own (Signal Catcher, JDWP,
+  ART's daemons): at most 6 000 blocks more.
+- A thread that takes its role's spare leaves its first Jit to the idle
+  threads (9.6), so the next new thread finds the start code in it.
+- `Binder:_` has two spares: an app starts two such threads at once.
+- The records name Nestbox's own loader by its file size
+  (`@libnb_loader_32.so:<size>`). Its path changes with every update of
+  the app, after which none of its blocks were found.
+- An entry has a fourth number, its misses: in how many starts a child
+  translated the block itself. A block recorded again is one that zygote
+  left out over a limit, so the limits now cut by misses. With one app's
+  record every block counted the same, and RenderThread's and GLThread's
+  15 000 were chosen by address. Records without the number count as 1.
+
+The budget is 130 000 blocks (110 000 before). Zygote's resident memory
+grew by 135 MB for the 119 600 blocks of this guest. Its children share
+that memory until they write to it.
+
+What remains is a third binder thread, Profile Saver and code in libraries
+that zygote does not have open. The fork takes 33-50 ms, mostly
+for copying zygote's page tables; the F3's kernel has no transparent huge
+pages, which would make them smaller.
+
+On the F6 (no AArch32; 7.1 from `nbox-7-1-arm64`), the same day and guest,
+0.4.2's `nb-a32` against this one, records cleared in between:
+
+| | 0.4.2 | 9.8 |
+|---|---|---|
+| `app32bench` in a new guest, no records yet | 1470 ms | 1041 ms |
+| after three recorded starts, two medians of 12 | 738, 754 ms | 421, 427 ms |
+| `app32bench` after that | 815 ms | 434 ms |
+| frame time, work (then) | 17.64, 5.13 ms | 16.71, 8.12 ms |
+| zygote's resident memory for blocks ahead | +102 MB | +120 MB |
+
+(9.6 measured 986-989 ms on the F6 with `app32bench`.)
+
+Tested on the F3: `test a32`, `test a32bench` (same checksums), and
+translated `app32test`, `uitest` and `m4` (7.1) and `e4` (4.4). On the F6:
+`app32test`, `uitest`, `installtest` and `m4` (7.1). Not with other Android
+versions.
 
 ## 10. Code changed without cacheflush (card Y10, 2026-12-02)
 
