@@ -73,7 +73,7 @@ fun stateLabel(s: DeviceChecks.State, language: AppLanguage = AppLanguage.Englis
 
 @Composable
 fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier, topBar = { BackTopBar("Phone check", onBack = actions::done) }) { padding ->
+    Scaffold(modifier = modifier, topBar = { BackTopBar(stringResource(R.string.checks_title), onBack = actions::done) }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -95,10 +95,11 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
                         )
                         Text(
                             when {
-                                state.checks.isEmpty() -> "Checking…"
-                                failing > 0 -> "Virtual phones will not run properly until " +
-                                    (if (failing == 1) "the problem below is" else "the problems below are") + " fixed."
-                                else -> "This phone can run virtual phones."
+                                state.checks.isEmpty() -> stringResource(R.string.checks_checking)
+                                failing > 0 -> stringResource(
+                                    if (failing == 1) R.string.checks_summary_one else R.string.checks_summary_many
+                                )
+                                else -> stringResource(R.string.checks_summary_ok)
                             },
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.testTag("checks-summary"),
@@ -111,8 +112,8 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
             items(state.checks, key = { it.id.name }) { c -> CheckCard(c, state, actions) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = actions::done) { Text(if (state.firstRun) "Continue" else "Done") }
-                    OutlinedButton(onClick = actions::recheck, enabled = !state.busy) { Text("Check again") }
+                    Button(onClick = actions::done) { Text(stringResource(if (state.firstRun) R.string.common_continue else R.string.common_done)) }
+                    OutlinedButton(onClick = actions::recheck, enabled = !state.busy) { Text(stringResource(R.string.common_check_again)) }
                 }
             }
         }
@@ -121,6 +122,7 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
 
 @Composable
 private fun CheckCard(c: DeviceChecks.Check, state: ChecksState, actions: ChecksActions) {
+    val context = LocalContext.current
     val color = when (c.state) {
         DeviceChecks.State.PASS -> StatusColors.ok()
         DeviceChecks.State.WARN, DeviceChecks.State.UNKNOWN -> StatusColors.warn()

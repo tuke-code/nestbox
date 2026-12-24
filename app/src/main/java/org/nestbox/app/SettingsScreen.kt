@@ -78,7 +78,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
                 TextButton(
                     enabled = changed && name.isNotBlank(),
                     onClick = { actions.save(name.trim(), settings, screen) },
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.action_save)) }
             }
         },
     ) { padding ->
@@ -91,84 +91,78 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (state.running) {
-                Notice("Changes take effect when the virtual phone starts next.")
+                Notice(stringResource(R.string.settings_changes_next))
             }
             state.message?.let { Notice(it, Modifier.testTag("settings-message")) }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(40) },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.settings_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("settings-name"),
             )
 
-            SectionHeading("Display")
+            SectionHeading(stringResource(R.string.settings_display))
             SwitchRow(
-                "Use the phone's GPU",
-                "Faster. Turn it off if the screen stays black or apps draw wrongly; the guest then draws in software.",
+                stringResource(R.string.settings_gpu_title),
+                stringResource(R.string.settings_gpu_detail),
                 gpu, "settings-gpu",
             ) { gpu = it }
             // Android lays its apps out again for a new size; nothing is lost.
             ScreenChoice(screen, state.hostScreen) { screen = it }
 
-            SectionHeading("Shared with this phone")
+            SectionHeading(stringResource(R.string.settings_shared))
             SwitchRow(
-                "Share the clipboard",
-                "Text copied in the virtual phone can be pasted on the phone, and the other way round.",
+                stringResource(R.string.settings_clipboard_title),
+                stringResource(R.string.settings_clipboard_detail),
                 clipboard, "settings-clipboard",
             ) { clipboard = it }
             SwitchRow(
-                "Use the microphone",
-                "Apps in the virtual phone can record from this phone's microphone while they record. " +
-                    "Off: they record silence.",
+                stringResource(R.string.settings_microphone_title),
+                stringResource(R.string.settings_microphone_detail),
                 microphone, "settings-microphone",
             ) { microphone = it }
             SwitchRow(
-                "Use motion sensors",
-                "Apps in the virtual phone can read this phone's accelerometer, gyroscope and compass while its " +
-                    "screen is shown, for games steered by tilting. Off: it has no motion sensors.",
+                stringResource(R.string.settings_sensors_title),
+                stringResource(R.string.settings_sensors_detail),
                 sensors, "settings-sensors",
             ) { sensors = it }
 
-            SectionHeading("Apps")
+            SectionHeading(stringResource(R.string.settings_apps))
             SwitchRow(
-                "Block ad servers",
-                "Apps in the virtual phone cannot reach known ad servers. Old games load faster: they no longer " +
-                    "wait for ad servers that are gone. Off: apps reach them as on a phone.",
+                stringResource(R.string.settings_block_ads_title),
+                stringResource(R.string.settings_block_ads_detail),
                 blockAds, "settings-block-ads",
             ) { blockAds = it }
             SwitchRow(
-                "Root access for apps",
-                "Apps in the virtual phone can run su and act as its administrator. " +
-                    "It gives no access to this phone. Off: su is hidden.",
+                stringResource(R.string.settings_root_title),
+                stringResource(R.string.settings_root_detail),
                 rootForApps, "settings-root",
             ) { rootForApps = it }
             // Only for systems with 32-bit code (arm32-translation.md section 3.8).
             if (c.needs32Bit && state.canTranslate32 && state.host32Bit) {
                 SwitchRow(
-                    "Translate 32-bit code",
-                    "Runs the system's 32-bit code through Nestbox's translator instead of this phone's own " +
-                        "32-bit support. Slower: turn it on only if 32-bit apps crash for no other reason.",
+                    stringResource(R.string.settings_translate32_title),
+                    stringResource(R.string.settings_translate32_detail),
                     translate32, "settings-translate32",
                 ) { translate32 = it }
             } else if (c.needs32Bit && state.canTranslate32) {
                 Text(
-                    "This phone has no 32-bit support: the system's 32-bit code runs translated, which is slower.",
+                    stringResource(R.string.settings_translated32_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("settings-translated"),
                 )
             }
 
-            SectionHeading("Logs")
+            SectionHeading(stringResource(R.string.settings_logs_title))
             Text(
-                "Saves the logs of this virtual phone as a zip file, for a bug report. " +
-                    "They can contain the names of apps and websites used in it; look through them before sharing.",
+                stringResource(R.string.settings_logs_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = actions::exportLogs, enabled = !state.exporting, modifier = Modifier.padding(top = 4.dp)) {
-                Text("Export logs…")
+                Text(stringResource(R.string.settings_export_logs))
             }
             if (state.exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
         }

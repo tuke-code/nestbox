@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -142,14 +143,14 @@ fun DisplayMenu(
     if (stopping) {
         AlertDialog(
             onDismissRequest = { stopping = false },
-            title = { Text("Stop ${state.name.ifEmpty { "the virtual phone" }}?") },
-            text = { Text("Its apps are closed, as when a phone is switched off. Nothing is deleted.") },
+            title = { Text(stringResource(R.string.menu_stop_title, state.name.ifEmpty { stringResource(R.string.menu_virtual_phone) })) },
+            text = { Text(stringResource(R.string.menu_stop_text)) },
             confirmButton = {
                 TextButton(onClick = { stopping = false; onOpenChange(false); actions.stop() }, modifier = Modifier.testTag("confirm-stop")) {
-                    Text("Stop")
+                    Text(stringResource(R.string.action_stop))
                 }
             },
-            dismissButton = { TextButton(onClick = { stopping = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { stopping = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -187,7 +188,7 @@ private fun MenuHandle(onOpen: () -> Unit) {
                     }
                 }
                 .clickable(onClick = onOpen)
-                .semantics { contentDescription = "Nestbox menu" }
+                .semantics { contentDescription = "Nestbox" }
                 .testTag("menu-handle"),
             contentAlignment = Alignment.Center,
         ) {
@@ -217,34 +218,34 @@ private fun MenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, clos
                 Image(painterResource(R.drawable.nestbox_logo), contentDescription = null, modifier = Modifier.size(40.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        state.name.ifEmpty { "Virtual phone" },
+                        state.name.ifEmpty { stringResource(R.string.menu_virtual_phone) },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Library.androidVersion(state.androidApi)?.let {
-                        Text("Android $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.home_android_version, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
             // The guest's own buttons, for apps that hide them.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                KeyButton(Icons.AutoMirrored.Filled.ArrowBack, "Back") { close(); actions.guestKey(GuestKeys.BACK) }
-                KeyButton(Icons.Filled.Home, "Home") { close(); actions.guestKey(GuestKeys.HOME) }
+                KeyButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.menu_back)) { close(); actions.guestKey(GuestKeys.BACK) }
+                KeyButton(Icons.Filled.Home, stringResource(R.string.menu_home)) { close(); actions.guestKey(GuestKeys.HOME) }
                 if (state.hasRecentsKey) {
-                    KeyButton(NbIcons.Recents, "Recent apps") { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
+                    KeyButton(NbIcons.Recents, stringResource(R.string.menu_recents)) { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
                 }
             }
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-            MenuItem(NbIcons.Download, "Install app…") { close(); actions.installApp() }
-            MenuItem(NbIcons.Screenshot, "Take screenshot") { close(); actions.screenshot() }
-            MenuItem(NbIcons.Stats, "Stats") { close(); actions.stats() }
-            MenuItem(Icons.Filled.Settings, "Settings") { close(); actions.openSettings() }
+            MenuItem(NbIcons.Download, stringResource(R.string.home_install_app)) { close(); actions.installApp() }
+            MenuItem(NbIcons.Screenshot, stringResource(R.string.menu_screenshot)) { close(); actions.screenshot() }
+            MenuItem(NbIcons.Stats, stringResource(R.string.menu_stats)) { close(); actions.stats() }
+            MenuItem(Icons.Filled.Settings, stringResource(R.string.action_settings)) { close(); actions.openSettings() }
             HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-            MenuItem(NbIcons.Leave, "Back to Nestbox", "The virtual phone keeps running") { close(); actions.backToNestbox() }
-            MenuItem(NbIcons.Stop, "Stop virtual phone", color = MaterialTheme.colorScheme.error, onClick = askStop)
+            MenuItem(NbIcons.Leave, stringResource(R.string.menu_back_to_nestbox), stringResource(R.string.menu_keeps_running)) { close(); actions.backToNestbox() }
+            MenuItem(NbIcons.Stop, stringResource(R.string.menu_stop), color = MaterialTheme.colorScheme.error, onClick = askStop)
         }
     }
 }
@@ -288,9 +289,9 @@ private fun MenuItem(
 fun InstallFailedDialog(reason: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Could not install the app") },
+        title = { Text(stringResource(R.string.menu_install_failed_title)) },
         text = { Text(reason, modifier = Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok)) } },
         modifier = Modifier.testTag("install-failed"),
     )
 }
