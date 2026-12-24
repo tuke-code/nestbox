@@ -647,13 +647,20 @@ def has_root() -> bool:
     return _has_root
 
 
+# The slots' services (VmSlots, card P5): a virtual phone runs in any of them.
+VM_SLOTS = [VM_SERVICE, f"{BASE_PKG}.VmService1", f"{BASE_PKG}.VmService2"]
+
+
 def vm_service(pkg: str, action: str, check=True) -> None:
-    """Sends START or STOP to the app's VmService. It is not exported: with
-    root directly, otherwise through the debug build's test runner activity,
-    which passes it on (phones without root)."""
+    """Sends START, STOP or SHOT to the app's VmService. It is not exported:
+    with root directly, otherwise through the debug build's test runner
+    activity, which passes it on (phones without root). START goes to slot
+    0; STOP and SHOT to every slot, and only the one running the container
+    acts on them."""
     if has_root():
-        root(f"am start-foreground-service -n {pkg}/{VM_SERVICE} -a {BASE_PKG}.{action} "
-             f"--es container {CONTAINER_ID}", check=check)
+        for service in (VM_SLOTS[:1] if action == "START" else VM_SLOTS):
+            root(f"am start-foreground-service -n {pkg}/{service} -a {BASE_PKG}.{action} "
+                 f"--es container {CONTAINER_ID}", check=check)
     else:
         sh(f"am start -W -n {pkg}/{BASE_PKG}.TestRunnerActivity --es vm {action} "
            f"--es container {CONTAINER_ID}", check=check)
@@ -1800,7 +1807,8 @@ def cmd_guest_sh(_args) -> int:
                 f"-- /system/bin/sh"], check=False).returncode
 
 
-A32_TESTS = ["t_files", "t_signals", "t_threads", "t_proc", "t_selfmod", "t_acqrel"]
+A32_TESTS = ["t_files", "t_signals", "t_threads", "t_proc", "t_selfmod", "t_acqrel", "t_cond", "t_fpmode",
+             "t_excl"]
 # Built for ARMv8 AArch32 (load-acquire, store-release); the others for ARMv7.
 A32_V8 = {"t_acqrel"}
 # Behaviour a real CPU does not define (code changed without cacheflush,
@@ -1876,17 +1884,18 @@ def cmd_a32_test(args) -> int:
 
 
 def cmd_a32_bench(args) -> int:
-    """Card Y9: the CPU benchmark (bench/bench.c) and the syscall one
-    (bench/syscall.c), each natively as 32-bit and under nb-a32 (inside its
+    """Card Y9: the CPU benchmarks (bench/bench.c, and bench/mix.c for what
+    apps spend time on) and the syscall one (bench/syscall.c), each natively as 32-bit and under nb-a32 (inside its
     zone filter, under tools/a32-guard.sh), side by side."""
     exe = ".exe" if os.name == "nt" else ""
     host = "windows-x86_64" if os.name == "nt" else "linux-x86_64"
     clang = ndk_root() / "toolchains" / "llvm" / "prebuilt" / host / "bin" / f"clang{exe}"
     out = ROOT / "build" / "a32-tests"
     out.mkdir(parents=True, exist_ok=True)
-    names = ["bench", "syscall", "pingpong"]
+    names = ["bench", "mix", "syscall", "pingpong"]
     for n in names:
-        run([str(clang), "--target=armv7a-linux-androideabi29", "-mthumb", "-O2", "-static", "-Wall",
+        flags = ["-ffast-math"] if n == "mix" else []  # NEON for its vector loop
+        run([str(clang), "--target=armv7a-linux-androideabi29", "-mthumb", "-O2", *flags, "-static", "-Wall",
              "-o", str(out / f"b_{n}"), str(A32_DIR / "bench" / f"{n}.c")], cwd=ROOT)
     a32 = build_a32()
     sh(f"mkdir -p {A32_DEV}")

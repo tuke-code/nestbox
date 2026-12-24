@@ -21,11 +21,15 @@ set(DYNARMIC_TESTS OFF CACHE BOOL "" FORCE)
 set(DYNARMIC_USE_BUNDLED_EXTERNALS ON CACHE BOOL "" FORCE)
 set(DYNARMIC_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
 set(DYNARMIC_USE_PRECOMPILED_HEADERS OFF CACHE BOOL "" FORCE)
+# Inlined across files: Dynarmic's IR accessors are small functions in files
+# of their own, called for every instruction it translates (spec section 9.8).
+add_compile_options(-flto=thin)
+add_link_options(-flto=thin)
 add_subdirectory(${NB_DYNARMIC_DIR} dynarmic EXCLUDE_FROM_ALL)
 
 # The program: static, not position independent, at its own zone (spec
 # section 3.7), so that a seccomp filter can allow syscalls from it alone.
-add_executable(nb-a32 src/main.cpp src/memory.cpp src/elf.cpp src/filter.cpp src/signals.cpp src/thread.cpp src/syscalls.cpp src/ahead.cpp src/quirks.cpp)
+add_executable(nb-a32 src/main.cpp src/memory.cpp src/elf.cpp src/filter.cpp src/signals.cpp src/thread.cpp src/syscalls.cpp src/ahead.cpp src/quirks.cpp src/no_systrace.cpp)
 target_link_libraries(nb-a32 PRIVATE dynarmic)
 target_compile_options(nb-a32 PRIVATE -O2 -fno-pic -Wall)
-target_link_options(nb-a32 PRIVATE -static -no-pie -Wl,--image-base=0x3000000000)
+target_link_options(nb-a32 PRIVATE -static -no-pie -Wl,--image-base=0x3000000000 -Wl,--wrap=__open_2)

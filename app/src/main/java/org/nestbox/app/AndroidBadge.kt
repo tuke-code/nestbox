@@ -34,7 +34,13 @@ private val ANDROID_GREEN = Color(0xFF3DDC84)
  * robot is Google's, shared under CC BY 3.0 (credited in the licences).
  */
 @Composable
-fun AndroidBadge(api: Int, modifier: Modifier = Modifier, size: Dp = 36.dp) {
+fun AndroidBadge(
+    api: Int,
+    modifier: Modifier = Modifier,
+    size: Dp = 36.dp,
+    /** On a dark picture whatever the theme: the version in light gray. */
+    darkBackground: Boolean = false,
+) {
     val version = Library.androidVersion(api)
     val description = version?.let { stringResource(R.string.android_badge_description, it) } ?: "Android"
     Column(
@@ -50,7 +56,7 @@ fun AndroidBadge(api: Int, modifier: Modifier = Modifier, size: Dp = 36.dp) {
             version ?: "?",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (darkBackground) Color(0xFFBEC9C6) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
