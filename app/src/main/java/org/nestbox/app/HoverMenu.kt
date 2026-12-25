@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -511,8 +512,10 @@ private fun HoverToolRow(icon: ImageVector, accent: Color, title: String, subtit
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
-            .padding(vertical = 4.dp, horizontal = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(17.dp), tint = accent)
@@ -562,6 +565,9 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
                 val text = readHoverDiagnostics(state.containerId, ctx)
                 withContext(Dispatchers.Main) { diag = text }
             }
+        }
+        HoverToolRow(Icons.Filled.Home, Color(0xFF93A0AD), "客户机主屏幕", "返回客户机桌面", "主页") {
+            close(); actions.guestKey(GuestKeys.HOME)
         }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
         diag?.let { text ->
