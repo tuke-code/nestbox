@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -304,6 +307,29 @@ private fun FileBadge(label: String, onClick: () -> Unit) {
     )
 }
 
+/** One file in the list; the whole row opens a folder, the badge copies a file. */
+@Composable
+private fun HoverFileRow(name: String, isDir: Boolean, sizeBytes: Long, onOpen: () -> Unit, onCopy: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
+            .clickable(enabled = isDir) { onOpen() }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        Text(if (isDir) "📁" else "📄", fontSize = 16.sp)
+        Column(Modifier.weight(1f)) {
+            Text(name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (isDir) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", sizeBytes / 1024.0),
+                color = HP_DIM, fontSize = 11.sp,
+            )
+        }
+        if (isDir) FileBadge("打开") { onOpen() } else FileBadge("复制") { onCopy() }
+    }
+}
+
 /** 0.8.5's two-way file manager: Host→Guest copies a phone file into the guest, Guest→Host pulls one out. */
 @Composable
 private fun HoverFilesTab(state: DisplayMenuState) {
@@ -320,8 +346,8 @@ private fun HoverFilesTab(state: DisplayMenuState) {
     var tick by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
-    // Directory listings are slow through FUSE (a second for /sdcard): keep what was read,
-    // a dir went to before comes back at once. tick++ (refresh) asks again.
+    // /sdcard has hundreds of entries: read on the IO thread and keep what was read; a folder
+    // seen before comes back at once. tick++ (refresh) asks again.
     val cache = remember { mutableMapOf<String, List<File>>() }
 
     fun guestRoot(): File = File(Vm.containerDir(ctx, state.containerId), "root/data/media/0")
@@ -425,77 +451,42 @@ private fun HoverFilesTab(state: DisplayMenuState) {
             }
         }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
-        Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState())) {
-            if (loading) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
+        // Lazy: /sdcard holds hundreds of entries; only the visible rows are composed.
+        LazyColumn(Modifier.fillMaxWidth().height(250.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (loading) item { Text("读取中…", color = HP_DIM, fontSize = 12.sp) }
             if (hostToGuest) {
-                if (hostEntries.isEmpty() && !loading) Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp)
-                hostEntries.forEach { f ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                            .clickable(enabled = f.isDirectory) { hostDir = f },
-                    ) {
-                        Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
-                        Column(Modifier.weight(1f)) {
-                            Text(f.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (f.isDirectory) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", f.length() / 1024.0), color = HP_DIM, fontSize = 11.sp)
-                        }
-                        if (f.isDirectory) {
-                            FileBadge("打开") { hostDir = f }
-                        } else {
-                            FileBadge("复制") {
-                                status = "正在复制 ${f.name} → $targetGuestDir…"
-                                scope.launch(Dispatchers.IO) {
-                                    val r = runCatching {
-                                        val dst = guestFile(targetGuestDir).apply { mkdirs() }
-                                        f.copyTo(File(dst, f.name), overwrite = true)
-                                    }
-                                    withContext(Dispatchers.Main) {
-                                        status = if (r.isSuccess) "已复制 → $targetGuestDir" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
-                                        tick++
-                                    }
-                                }
+                if (hostEntries.isEmpty() && !loading) item { Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp) }
+                items(hostEntries, key = { it.absolutePath }) { f ->
+                    HoverFileRow(f.name, f.isDirectory, f.length(), onOpen = { hostDir = f }, onCopy = {
+                        status = "正在复制 ${f.name} → $targetGuestDir…"
+                        scope.launch(Dispatchers.IO) {
+                            val r = runCatching {
+                                val dst = guestFile(targetGuestDir).apply { mkdirs() }
+                                f.copyTo(File(dst, f.name), overwrite = true)
+                            }
+                            withContext(Dispatchers.Main) {
+                                status = if (r.isSuccess) "已复制 → $targetGuestDir" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                tick++
                             }
                         }
-                    }
+                    })
                 }
             } else {
-                if (guestEntries.isEmpty() && !loading) Text("文件夹为空", color = HP_DIM, fontSize = 12.sp)
-                guestEntries.forEach { f ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-                            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                            .clickable(enabled = f.isDirectory) { guestDir = "/sdcard/" + f.name },
-                    ) {
-                        Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
-                        Column(Modifier.weight(1f)) {
-                            Text(f.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (f.isDirectory) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", f.length() / 1024.0), color = HP_DIM, fontSize = 11.sp)
-                        }
-                        if (f.isDirectory) {
-                            FileBadge("打开") { guestDir = "/sdcard/" + f.name }
-                        } else {
-                            FileBadge("复制") {
-                                status = "正在复制 ${f.name} → 手机 Download…"
-                                scope.launch(Dispatchers.IO) {
-                                    val r = runCatching {
-                                        targetHostDir.mkdirs()
-                                        f.copyTo(File(targetHostDir, f.name), overwrite = true)
-                                    }
-                                    withContext(Dispatchers.Main) {
-                                        status = if (r.isSuccess) "已保存 → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
-                                        tick++
-                                    }
-                                }
+                if (guestEntries.isEmpty() && !loading) item { Text("文件夹为空", color = HP_DIM, fontSize = 12.sp) }
+                items(guestEntries, key = { it.absolutePath }) { f ->
+                    HoverFileRow(f.name, f.isDirectory, f.length(), onOpen = { guestDir = "/sdcard/" + f.name }, onCopy = {
+                        status = "正在复制 ${f.name} → 手机 Download…"
+                        scope.launch(Dispatchers.IO) {
+                            val r = runCatching {
+                                targetHostDir.mkdirs()
+                                f.copyTo(File(targetHostDir, f.name), overwrite = true)
+                            }
+                            withContext(Dispatchers.Main) {
+                                status = if (r.isSuccess) "已保存 → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                tick++
                             }
                         }
-                    }
+                    })
                 }
             }
         }
