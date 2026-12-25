@@ -59,7 +59,8 @@ input keyevent 3; sleep 1
 mark "servers-before: $(servers | while read u p r; do echo -n "$p "; done)"
 mark "start"
 # In the background: it waits for ever for an app that shows no window.
-am start -W -n "$P/$A" > am.txt 2>&1 &
+# With a launcher's action: some apps crash without one.
+am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$P/$A" > am.txt 2>&1 &
 sleep 6; shot 0;
 mark "am: $(grep -E 'Status|TotalTime|Error|Exception' am.txt | while read l; do echo -n "$l; "; done)"; mark "focus-5s: $(focus)"
 sleep 8; shot 1
@@ -154,6 +155,9 @@ def boot(translate32: bool, cpu: bool) -> None:
             time.sleep(12)
             # No lock screen, and a screen that stays on.
             nb.guest_sh("mkdir -p /data/local/tmp; chmod 777 /data/local/tmp; input keyevent 82; input keyevent 3")
+            # The phone's motion sensors, which otherwise need the display:
+            # some games wait for a first reading.
+            nb.vm_service(nb.pkg_name(None), "SENSORS", check=False)
             return
         time.sleep(3)
     nb.die("the guest does not boot")
@@ -527,7 +531,8 @@ def cmd_run(args) -> int:
 MISBEHAVE = nb.ROOT / "testapps" / "misbehave" / "build" / "outputs" / "apk" / "release" / "misbehave-release.apk"
 SELFTEST = {"good": None, "crash": "java crash", "native": "native crash", "exit": "closed itself",
             "hang": "hang", "black": "blank screen", "leak": "processes left behind",
-            "gl1names": None, "gl2names": None, "gl1fbo": None, "gl2fbo": None}
+            "gl1names": None, "gl2names": None, "gl1fbo": None, "gl2fbo": None,
+            "gl1arrays": None, "gl2arrays": None}
 
 
 def cmd_selftest(args) -> int:
