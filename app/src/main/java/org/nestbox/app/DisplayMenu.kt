@@ -77,6 +77,14 @@ data class DisplayMenuState(
     val screen: Library.Screen? = null,
     /** Whether the Trinity FPS HUD is drawn over the guest. */
     val fpsHud: Boolean = false,
+    /** The guest's live frame rate (the HUD sampler), or -1. */
+    val fps: Int = -1,
+    /** The phone's GPU draws the guest (the GPU renderer, ANGLE on Mali). */
+    val gpu: Boolean = false,
+    /** The host renderer draws the guest (the GPU or SwiftShader). */
+    val rendered: Boolean = false,
+    /** The container, for the 应用 / 文件 tabs. */
+    val containerId: String = "",
 ) {
     /**
      * The guest's key layout maps a key to Recent apps: from Android 5.0;
@@ -141,7 +149,7 @@ fun DisplayMenu(
             enter = slideInHorizontally { -it },
             exit = slideOutHorizontally { -it },
         ) {
-            MenuPanel(state, actions, close = { onOpenChange(false) }, askStop = { stopping = true })
+            HoverMenuPanel(state, actions, close = { onOpenChange(false) }, askStop = { stopping = true })
         }
     }
     if (stopping) {

@@ -244,7 +244,14 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
                 setContent {
                     NestboxTheme {
                         if (hudEnabled && shown != null) TrinityFpsHudOverlay(hudFps, hudCpu)
-                        DisplayMenu(menuOpen, { menuOpen = it }, menuState, menuActions)
+                        DisplayMenu(
+                            menuOpen, { menuOpen = it },
+                            menuState.copy(
+                                fps = hudFps, gpu = shown?.gpu == true, rendered = shown?.rendered == true,
+                                containerId = containerId ?: "",
+                            ),
+                            menuActions,
+                        )
                         if (statsOpen) {
                             val s = shown
                             VmStatsDialog(
