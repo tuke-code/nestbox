@@ -59,7 +59,19 @@ import java.io.File
  * the quick buttons. The virtual phone's own menu (0.5.0) lives in the 工具
  * tab; 系统 is the info panel, 应用 and 文件 browse the guest.
  */
-private enum class HoverTab(val label: String) { Info(hs("系统", "System")), Apps(hs("应用", "Apps")), Files(hs("文件", "Files")), Tools(hs("工具", "Tools")) }
+private enum class HoverTab {
+    Info, Apps, Files, Tools;
+
+    // A computed label: an enum constructor would evaluate hs() once at class load and
+    // never follow a language change.
+    val label: String
+        get() = when (this) {
+            Info -> hs("系统", "System")
+            Apps -> hs("应用", "Apps")
+            Files -> hs("文件", "Files")
+            Tools -> hs("工具", "Tools")
+        }
+}
 
 private val HP_BG = Color(0xF2151922)
 private val HP_LINE = Color(0xFF2A3340)
