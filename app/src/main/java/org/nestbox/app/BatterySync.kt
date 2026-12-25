@@ -26,6 +26,10 @@ object BatterySync {
     /** Polls hardware.json while a guest runs, so a device-mapping change reaches it without a reboot. */
     private var poller: Thread? = null
     @Volatile private var polling = false
+    /** The context and container of the polling thread. */
+    @Volatile private var appContext: Context? = null
+    /** Last values sent to the guest's BatteryService (not just its sysfs files). */
+    @Volatile private var lastGuestKey: String? = null
 
     /** Writes the current values, then follows changes. Main thread. */
     fun connect(context: Context, containerDir: File) {
@@ -43,6 +47,10 @@ object BatterySync {
         lastIntent = now
         if (now != null) write(dir, containerDir, now)
         else write(dir, containerDir, null)
+        appContext = context.applicationContext
+        // Do not spawn a guest command on the first poll: before it has booted
+        // there is no BatteryService yet, and its healthd reads the files above.
+        lastGuestKey = guestKey(HardwareStore.load(containerDir), now)
         polling = true
         poller = Thread({
             while (polling) {
@@ -51,7 +59,14 @@ object BatterySync {
                 } catch (_: InterruptedException) {
                     break
                 }
-                if (polling) write(dir, containerDir, lastIntent)
+                if (!polling) break
+                write(dir, containerDir, lastIntent)
+                val ctx = appContext ?: break
+                val hw = HardwareStore.load(containerDir)
+                val key = guestKey(hw, lastIntent)
+                if (key != lastGuestKey) {
+                    if (pokeGuest(ctx, containerDir, hw, lastIntent)) lastGuestKey = key
+                }
             }
         }, "nb-battery").apply { isDaemon = true; start() }
     }
@@ -62,6 +77,8 @@ object BatterySync {
         poller?.interrupt()
         poller = null
         lastIntent = null
+        appContext = null
+        lastGuestKey = null
         val r = receiver ?: return
         receiver = null
         try {
@@ -85,6 +102,73 @@ object BatterySync {
             d.mkdirs()
             for ((name, value) in map) put(File(d, name), value)
         }
+    }
+
+    /** What the guest BatteryService should show; changes when the mapping or the phone's battery changes. */
+    private fun guestKey(hw: HardwareProfile, intent: Intent?): String {
+        return when (hw.batteryMode) {
+            "simulated" -> "simulated:${hw.batteryLevel}:${hw.batteryCharging}"
+            "off" -> "off"
+            else -> {
+                val (level, status) = hostLevelStatus(intent)
+                "host:$level:$status"
+            }
+        }
+    }
+
+    /** `cmd battery set` in the guest: sysfs alone is only read by healthd on its own schedule. */
+    private fun pokeGuest(context: Context, containerDir: File, hw: HardwareProfile, intent: Intent?): Boolean {
+        val level: Int
+        val status: Int
+        val present: Int
+        val charging: Boolean
+        when (hw.batteryMode) {
+            "simulated" -> {
+                level = hw.batteryLevel.coerceIn(0, 100)
+                charging = hw.batteryCharging
+                status = if (charging) 2 else 3
+                present = 1
+            }
+            "off" -> {
+                level = 0
+                charging = false
+                status = 1
+                present = 0
+            }
+            else -> {
+                if (intent == null) return false
+                val (hostLevel, hostStatus) = hostLevelStatus(intent)
+                level = hostLevel
+                status = hostStatus
+                charging = hostStatus == 2 || hostStatus == 5
+                present = 1
+            }
+        }
+        val cmd = "cmd battery set present $present; " +
+            "cmd battery set level $level; " +
+            "cmd battery set status $status; " +
+            "cmd battery set ac ${if (charging) 1 else 0}; " +
+            "cmd battery set usb 0"
+        val r = GuestShell.run(
+            context, listOf("/system/bin/sh", "-c", cmd), 15, containerDir.name,
+        )
+        return r.exitCode == 0
+    }
+
+    /** Level and Android BatteryManager status (2 charging, 3 discharging, 5 full). */
+    private fun hostLevelStatus(intent: Intent?): Pair<Int, Int> {
+        if (intent == null) return 100 to 3
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        val capacity = if (level >= 0 && scale > 0) (level * 100 / scale).coerceIn(0, 100) else 100
+        val status = when (intent.getIntExtra(BatteryManager.EXTRA_STATUS, 0)) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> 2
+            BatteryManager.BATTERY_STATUS_FULL -> 5
+            BatteryManager.BATTERY_STATUS_DISCHARGING,
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> 3
+            else -> 1
+        }
+        return capacity to status
     }
 
     private fun simulatedFiles(hw: HardwareProfile): Map<String, Map<String, String>> = mapOf(
