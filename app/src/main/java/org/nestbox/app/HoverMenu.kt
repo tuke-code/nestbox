@@ -208,29 +208,54 @@ private data class HostAppItem(
     val icon: androidx.compose.ui.graphics.ImageBitmap?,
 )
 
+private object HoverAppsCache {
+    var apps: List<HostAppItem>? = null
+    var icons: Map<String, androidx.compose.ui.graphics.ImageBitmap> = emptyMap()
+    var loadingIcons = false
+}
+
 @Composable
 private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit) {
     val ctx = LocalContext.current
-    var apps by remember { mutableStateOf<List<HostAppItem>?>(null) }
+    var apps by remember { mutableStateOf(HoverAppsCache.apps) }
+    var icons by remember { mutableStateOf(HoverAppsCache.icons) }
     var query by remember { mutableStateOf("") }
     var installing by remember { mutableStateOf<String?>(null) }
     var installed by remember { mutableStateOf(setOf<String>()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        apps = withContext(Dispatchers.IO) {
-            val pm = ctx.packageManager
-            val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
-                .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-            pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
-                .distinctBy { it.packageName }
-                .filter { it.packageName != ctx.packageName }
-                .map { ai ->
-                    HostAppItem(
-                        ai.packageName, pm.getApplicationLabel(ai).toString(),
-                        File(ai.sourceDir).length(),
-                        runCatching { drawableToBitmap(pm.getApplicationIcon(ai)).asImageBitmap() }.getOrNull(),
-                    )
-                }.sortedBy { it.name.lowercase() }
+        // Names and sizes first (fast): the list shows at once, the icons fill in after.
+        if (HoverAppsCache.apps == null) {
+            val l = withContext(Dispatchers.IO) {
+                val pm = ctx.packageManager
+                val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                    .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+                pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
+                    .distinctBy { it.packageName }
+                    .filter { it.packageName != ctx.packageName }
+                    .map { ai -> HostAppItem(ai.packageName, pm.getApplicationLabel(ai).toString(), File(ai.sourceDir).length(), null) }
+                    .sortedBy { it.name.lowercase() }
+            }
+            HoverAppsCache.apps = l
+            apps = l
+        }
+        if (HoverAppsCache.icons.isEmpty() && !HoverAppsCache.loadingIcons) {
+            HoverAppsCache.loadingIcons = true
+            withContext(Dispatchers.IO) {
+                val pm = ctx.packageManager
+                var acc = HoverAppsCache.icons
+                var n = 0
+                for (a in HoverAppsCache.apps.orEmpty()) {
+                    if (acc[a.pkg] == null) {
+                        val b = runCatching { drawableToBitmap(pm.getApplicationIcon(a.pkg)).asImageBitmap() }.getOrNull()
+                        if (b != null) acc = acc + (a.pkg to b)
+                    }
+                    n++
+                    if (n % 8 == 0) withContext(Dispatchers.Main) { HoverAppsCache.icons = acc; icons = acc }
+                }
+                withContext(Dispatchers.Main) { HoverAppsCache.icons = acc; icons = acc }
+            }
+            HoverAppsCache.loadingIcons = false
         }
     }
     val shown = remember(apps, query) {
@@ -268,7 +293,8 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                         .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-                    if (a.icon != null) Image(a.icon, null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
+                    val ico = icons[a.pkg]
+                    if (ico != null) Image(ico, null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
                     else Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(HP_CHIP))
                     Column(Modifier.weight(1f)) {
                         Text(a.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
