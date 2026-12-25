@@ -22,20 +22,29 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.nestbox.app.adb.PairState
 
 /** Everything the phone check shows (card K6). */
 data class ChecksState(
@@ -49,6 +58,10 @@ data class ChecksState(
     val message: String? = null,
     /** Opened by itself on the app's first start. */
     val firstRun: Boolean = false,
+    /** Wireless-debugging pairing progress (background process limit). */
+    val pair: org.nestbox.app.adb.PairState = org.nestbox.app.adb.PairState.Idle,
+    /** The pairing dialog is open. */
+    val pairing: Boolean = false,
 )
 
 enum class Via { ROOT, SHIZUKU }
@@ -58,6 +71,11 @@ interface ChecksActions {
     /** Read the setting behind [check] through [via]; also change it when [fix]. */
     fun shell(check: DeviceChecks.Id, via: Via, fix: Boolean)
     fun copyCommands(text: String)
+    /** Opens Wireless debugging and starts looking for its pairing dialog. */
+    fun startPairing()
+    /** Pairs with the 6-digit code shown by Settings. */
+    fun submitPairingCode(code: String)
+    fun cancelPairing()
     fun requestBatteryExemption()
     fun recheck()
     fun done()
@@ -117,6 +135,7 @@ fun ChecksScreen(state: ChecksState, actions: ChecksActions, modifier: Modifier 
                 }
             }
         }
+        if (state.pairing) PairingDialog(state, actions)
     }
 }
 
@@ -165,6 +184,9 @@ private fun ShellFix(c: DeviceChecks.Check, state: ChecksState, actions: ChecksA
     val fix = c.state == DeviceChecks.State.FAIL
     val verb = stringResource(if (fix) R.string.common_fix else R.string.common_check)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = actions::startPairing, enabled = !state.busy) {
+            Text(stringResource(R.string.checks_with_wireless, verb))
+        }
         if (state.root) {
             Button(onClick = { actions.shell(c.id, Via.ROOT, fix) }, enabled = !state.busy) { Text(stringResource(R.string.checks_with_root, verb)) }
         }
@@ -187,4 +209,67 @@ private fun ShellFix(c: DeviceChecks.Check, state: ChecksState, actions: ChecksA
         )
     }
     TextButton(onClick = { actions.copyCommands(adb) }) { Text(stringResource(R.string.checks_copy_commands)) }
+}
+
+/** Wireless debugging pairing: the code is typed here (split screen) or in the notification. */
+@Composable
+private fun PairingDialog(state: ChecksState, actions: ChecksActions) {
+    var code by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = actions::cancelPairing,
+        title = { Text(stringResource(R.string.setup_pairing_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.setup_pairing_body))
+                listOf(
+                    stringResource(R.string.setup_step_wifi),
+                    stringResource(R.string.setup_step_pair),
+                    stringResource(R.string.setup_step_code),
+                ).forEachIndexed { i, step ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("${i + 1}", fontWeight = FontWeight.Bold)
+                        Text(step)
+                    }
+                }
+                val status = when (val s = state.pair) {
+                    PairState.Idle -> null
+                    PairState.Searching -> stringResource(R.string.setup_waiting)
+                    is PairState.Ready -> stringResource(R.string.setup_pairing_found, s.port)
+                    is PairState.Working -> s.step
+                    PairState.Done -> stringResource(R.string.setup_pairing_done)
+                    is PairState.Failed -> s.message
+                }
+                status?.let { Text(it, color = if (state.pair is PairState.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
+                when (state.pair) {
+                    PairState.Done -> {}
+                    is PairState.Ready, is PairState.Failed -> {
+                        OutlinedTextField(
+                            value = code,
+                            onValueChange = { code = it.filter(Char::isDigit).take(6) },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.setup_pairing_code)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        )
+                    }
+                    else -> {}
+                }
+            }
+        },
+        confirmButton = {
+            when (state.pair) {
+                PairState.Done -> TextButton(onClick = actions::cancelPairing) { Text(stringResource(R.string.action_close)) }
+                is PairState.Ready, is PairState.Failed -> Button(
+                    onClick = { if (code.length == 6) actions.submitPairingCode(code) },
+                    enabled = code.length == 6,
+                ) { Text(stringResource(R.string.setup_pair)) }
+                is PairState.Working -> {}
+                else -> Button(onClick = actions::startPairing) { Text(stringResource(R.string.setup_open_wireless)) }
+            }
+        },
+        dismissButton = {
+            if (state.pair !is PairState.Done) {
+                TextButton(onClick = actions::cancelPairing) { Text(stringResource(R.string.action_cancel)) }
+            }
+        },
+    )
 }

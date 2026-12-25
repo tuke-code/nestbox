@@ -187,8 +187,8 @@ object DeviceChecks {
                 text(
                     language,
                     "Android stops an app's background processes beyond a limit (32 by default), " +
-                        "and a guest needs about 80. Reading the setting needs root or Shizuku.",
-                    "Android 会在超过限制后停止应用的后台进程（默认 32 个），而一台虚拟机需要约 80 个。读取该设置需要 root 或 Shizuku。",
+                        "and a guest needs about 80. Reading the setting needs root, Shizuku or Wireless debugging.",
+                    "Android 会在超过限制后停止应用的后台进程（默认 32 个），而一台虚拟机需要约 80 个。读取该设置需要 root、Shizuku 或用无线调试配对。",
                 ),
                 Fix.SHELL, commands,
             )
@@ -207,8 +207,8 @@ object DeviceChecks {
                 text(
                     language,
                     "Limit: $limit${if (p.limit == null) " (Android's default)" else ""}. " +
-                        "A guest needs about 80 processes, so Android would stop it.",
-                    "限制：$limit${if (p.limit == null) "（Android 默认）" else ""}。一台虚拟机需要约 80 个进程，Android 会停止它。",
+                        "A guest needs about 80 processes, so Android would stop it. Use Wireless debugging below to turn it off with no computer.",
+                    "限制：$limit${if (p.limit == null) "（Android 默认）" else ""}。一台虚拟机需要约 80 个进程，Android 会停止它。可用下方无线调试在手机上关闭。",
                 ),
                 Fix.SHELL, commands,
             )
