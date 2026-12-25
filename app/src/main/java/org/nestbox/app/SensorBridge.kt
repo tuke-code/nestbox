@@ -31,6 +31,8 @@ import kotlin.concurrent.thread
  * section 11).
  */
 class SensorBridge private constructor(context: Context, private val socketFile: File) : SensorEventListener {
+    private val containerDir: File = socketFile.parentFile?.parentFile ?: socketFile.parentFile
+    private var simRun: Runnable? = null
     private val manager = context.getSystemService(SensorManager::class.java)
     private val events = HandlerThread("nb-sensors").apply { start() }
     private val handler = Handler(events.looper)
@@ -105,12 +107,32 @@ class SensorBridge private constructor(context: Context, private val socketFile:
     /** On [events]: listens to the sensors in [mask] only. */
     private fun subscribe(mask: Int, periodUs: Int) {
         manager.unregisterListener(this)
+        simRun?.let { handler.removeCallbacks(it); simRun = null }
         listening.clear()
         if (closed || mask == 0) {
             Log.i(TAG, "guest sensors off")
             return
         }
         val period = periodUs.coerceIn(MIN_PERIOD_US, MAX_PERIOD_US)
+        if (HardwareStore.load(containerDir).sensorMode == "simulated") {
+            // Device mapping → 传感器 · 虚拟数据: fixed readings, no phone sensors.
+            simRun?.let { handler.removeCallbacks(it) }
+            val every = (period / 1000).coerceAtLeast(5).toLong()
+            val r = object : Runnable {
+                override fun run() {
+                    if (closed) return
+                    for (kind in TYPES.keys) {
+                        if (mask and (1 shl kind) == 0) continue
+                        sendFixed(kind)
+                    }
+                    handler.postDelayed(this, every)
+                }
+            }
+            simRun = r
+            handler.post(r)
+            Log.i(TAG, "guest sensors simulated every $period us")
+            return
+        }
         for ((kind, type) in TYPES) {
             if (mask and (1 shl kind) == 0) continue
             val sensor = manager.getDefaultSensor(type) ?: continue
@@ -131,6 +153,20 @@ class SensorBridge private constructor(context: Context, private val socketFile:
         } catch (_: IOException) {
             // The guest stopped; the reader ends and turns the sensors off.
         }
+    }
+
+    /** One fixed reading for the simulated sensor mode. */
+    private fun sendFixed(kind: Int) {
+        val out = socket ?: return
+        packet.clear()
+        packet.putInt(kind)
+        when (kind) {
+            0 -> { packet.putFloat(0f); packet.putFloat(0f); packet.putFloat(9.81f) }
+            1 -> { packet.putFloat(0f); packet.putFloat(0f); packet.putFloat(0f) }
+            else -> { packet.putFloat(0f); packet.putFloat(42f); packet.putFloat(0f) }
+        }
+        packet.putLong(System.nanoTime())
+        try { out.outputStream.write(packet.array()) } catch (_: IOException) {}
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
