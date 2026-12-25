@@ -355,4 +355,7 @@
     <string name="pair_connect_failed">Could not connect. Keep Wireless debugging on and try again.</string>
     <string name="pair_blocked">HyperOS blocked the change. Turn on "USB debugging (Security settings)" in Developer options, then try again.</string>
     <string name="pair_not_changed">The setting did not change: %1$s</string>
+    <string name="storage_permission_title">Allow file access</string>
+    <string name="storage_permission_body">The Files tab lists the phone\'s shared storage and copies files into virtual phones. Grant “All files access” to Nestbox so it can show your folders and files.</string>
+    <string name="storage_permission_grant">Allow</string>
 </resources>

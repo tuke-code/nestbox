@@ -355,4 +355,7 @@
     <string name="pair_connect_failed">无法连接。请保持无线调试开启后重试。</string>
     <string name="pair_blocked">HyperOS 阻止了此更改。请在开发者选项中开启“USB 调试（安全设置）”，然后重试。</string>
     <string name="pair_not_changed">设置未更改：%1$s</string>
+    <string name="storage_permission_title">允许访问文件</string>
+    <string name="storage_permission_body">文件页要列出手机的共享存储、把文件复制进虚拟机。请给 Nestbox 授予“所有文件访问权限”，才能看到你的文件夹和文件。</string>
+    <string name="storage_permission_grant">允许</string>
 </resources>
