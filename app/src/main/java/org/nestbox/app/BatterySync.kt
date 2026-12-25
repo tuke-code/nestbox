@@ -21,23 +21,47 @@ object BatterySync {
     private const val TAG = "NestboxBattery"
 
     private var receiver: BroadcastReceiver? = null
+    /** The last host battery broadcast; also the value used while the mapping is "host". */
+    @Volatile private var lastIntent: Intent? = null
+    /** Polls hardware.json while a guest runs, so a device-mapping change reaches it without a reboot. */
+    private var poller: Thread? = null
+    @Volatile private var polling = false
 
     /** Writes the current values, then follows changes. Main thread. */
     fun connect(context: Context, containerDir: File) {
         disconnect(context)
         val dir = File(containerDir, "power_supply")
         val r = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, intent: Intent) = write(dir, containerDir, intent)
+            override fun onReceive(c: Context, intent: Intent) {
+                lastIntent = intent
+                write(dir, containerDir, intent)
+            }
         }
         // The broadcast is sticky: the current state comes back at once.
         val now = context.applicationContext.registerReceiver(r, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         receiver = r
+        lastIntent = now
         if (now != null) write(dir, containerDir, now)
         else write(dir, containerDir, null)
+        polling = true
+        poller = Thread({
+            while (polling) {
+                try {
+                    Thread.sleep(2_000)
+                } catch (_: InterruptedException) {
+                    break
+                }
+                if (polling) write(dir, containerDir, lastIntent)
+            }
+        }, "nb-battery").apply { isDaemon = true; start() }
     }
 
     /** Main thread. The files keep the last values. */
     fun disconnect(context: Context) {
+        polling = false
+        poller?.interrupt()
+        poller = null
+        lastIntent = null
         val r = receiver ?: return
         receiver = null
         try {
@@ -46,6 +70,7 @@ object BatterySync {
         }
     }
 
+    @Synchronized
     private fun write(dir: File, containerDir: File, intent: Intent?) {
         // The device mapping (设备映射 → 电量与电池状态): host = the phone's battery,
         // simulated = the fixed level/charging from hardware.json, off = no battery.
