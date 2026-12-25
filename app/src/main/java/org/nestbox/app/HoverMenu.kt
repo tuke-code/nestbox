@@ -319,6 +319,10 @@ private fun HoverFilesTab(state: DisplayMenuState) {
     var guestEntries by remember { mutableStateOf<List<File>>(emptyList()) }
     var tick by remember { mutableStateOf(0) }
     var status by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    // Directory listings are slow through FUSE (a second for /sdcard): keep what was read,
+    // a dir went to before comes back at once. tick++ (refresh) asks again.
+    val cache = remember { mutableMapOf<String, List<File>>() }
 
     fun guestRoot(): File = File(Vm.containerDir(ctx, state.containerId), "root/data/media/0")
     fun guestFile(path: String): File {
@@ -328,14 +332,30 @@ private fun HoverFilesTab(state: DisplayMenuState) {
 
     LaunchedEffect(hostToGuest, hostDir, guestDir, tick) {
         if (hostToGuest) {
-            hostEntries = withContext(Dispatchers.IO) {
-                hostDir.listFiles()?.filter { !it.name.startsWith(".") }
-                    ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+            val key = "h:" + hostDir.absolutePath + ":" + tick
+            val c = cache[key]
+            if (c != null) hostEntries = c else {
+                loading = true
+                val l = withContext(Dispatchers.IO) {
+                    hostDir.listFiles()?.filter { !it.name.startsWith(".") }
+                        ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+                }
+                hostEntries = l
+                cache[key] = l
+                loading = false
             }
         } else {
-            guestEntries = withContext(Dispatchers.IO) {
-                guestFile(guestDir).listFiles()?.filter { !it.name.startsWith(".") && it.name != "Android" }
-                    ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+            val key = "g:" + guestDir + ":" + tick
+            val c = cache[key]
+            if (c != null) guestEntries = c else {
+                loading = true
+                val l = withContext(Dispatchers.IO) {
+                    guestFile(guestDir).listFiles()?.filter { !it.name.startsWith(".") && it.name != "Android" }
+                        ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+                }
+                guestEntries = l
+                cache[key] = l
+                loading = false
             }
         }
     }
@@ -406,8 +426,9 @@ private fun HoverFilesTab(state: DisplayMenuState) {
         }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
         Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState())) {
+            if (loading) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
             if (hostToGuest) {
-                if (hostEntries.isEmpty()) Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp)
+                if (hostEntries.isEmpty() && !loading) Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp)
                 hostEntries.forEach { f ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -442,7 +463,7 @@ private fun HoverFilesTab(state: DisplayMenuState) {
                     }
                 }
             } else {
-                if (guestEntries.isEmpty()) Text("文件夹为空", color = HP_DIM, fontSize = 12.sp)
+                if (guestEntries.isEmpty() && !loading) Text("文件夹为空", color = HP_DIM, fontSize = 12.sp)
                 guestEntries.forEach { f ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
