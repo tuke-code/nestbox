@@ -24,6 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +66,14 @@ private val HP_ACCENT = Color(0xFF7FD6C2)
 private val HP_TEXT = Color(0xFFE8EDF2)
 private val HP_DIM = Color(0xFF93A0AD)
 private val HP_CHIP = Color(0xFF232D3A)
+
+private fun hoverIcon(name: String, path: String): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+        .addPath(addPathNodes(path), fill = SolidColor(Color.Black)).build()
+private val HoverCopyIcon = hoverIcon("Copy",
+    "M16,1H4C2.9,1 2,1.9 2,3v14h2V3h12V1zM19,5H8C6.9,5 6,5.9 6,7v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2V7c0,-1.1 -0.9,-2 -2,-2zM19,21H8V7h11v14z")
+private val HoverBugIcon = hoverIcon("Bug",
+    "M20,8h-2.81c-0.45,-0.78 -1.07,-1.45 -1.82,-1.96L17,4.41 15.59,3l-2.17,2.17C12.96,5.06 12.49,5 12,5s-0.96,0.06 -1.42,0.17L8.41,3 7,4.41l1.62,1.63C7.88,6.55 7.26,7.22 6.81,8H4v2h2.09c-0.05,0.33 -0.09,0.66 -0.09,1v1H4v2h2v1c0,0.34 0.04,0.67 0.09,1H4v2h2.81c1.04,1.79 2.97,3 5.19,3s4.15,-1.21 5.19,-3H20v-2h-2.09c0.05,-0.33 0.09,-0.66 0.09,-1v-1h2v-2h-2v-1c0,-0.34 -0.04,-0.67 -0.09,-1H20V8zM14,14h-4v-2h4v2zM14,18h-4v-2h4v2z")
 
 @Composable
 fun HoverMenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
@@ -494,15 +507,15 @@ private fun HoverFilesTab(state: DisplayMenuState) {
 }
 
 @Composable
-private fun HoverToolRow(emoji: String, iconBg: Color, title: String, subtitle: String, action: String, onClick: () -> Unit) {
+private fun HoverToolRow(icon: ImageVector, accent: Color, title: String, subtitle: String, action: String, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
             .padding(vertical = 4.dp, horizontal = 4.dp),
     ) {
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(iconBg), contentAlignment = Alignment.Center) {
-            Text(emoji, fontSize = 15.sp)
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(17.dp), tint = accent)
         }
         Column(Modifier.weight(1f)) {
             Text(title, color = HP_TEXT, fontSize = 13.sp)
@@ -532,11 +545,11 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
     var status by remember { mutableStateOf<String?>(null) }
     var diag by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        HoverToolRow("📷", Color(0x33FFC107), "截屏", "截取客户机画面 → PNG", "截图") { close(); actions.screenshot() }
-        HoverToolRow("📊", Color(0x337FD6C2), "统计", "内存、处理器与存储", "查看") { close(); actions.stats() }
-        HoverToolRow("⚡", Color(0x337FD6C2), "Trinity FPS HUD", "覆盖层可见", if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
-        HoverToolRow("⚙", Color(0x3393A0AD), "设置", "虚拟机设置", "打开") { close(); actions.openSettings() }
-        HoverToolRow("📋", Color(0x337FD6C2), "剪贴板同步", "主机 → 客户机 文本", "发送") {
+        HoverToolRow(NbIcons.Screenshot, Color(0xFFFFB74D), "截取画面", "截取客户机画面 → PNG", "截图") { close(); actions.screenshot() }
+        HoverToolRow(NbIcons.Stats, Color(0xFF7FD6C2), "统计", "内存、处理器与存储", "查看") { close(); actions.stats() }
+        HoverToolRow(NbIcons.Speed, Color(0xFF7FD6C2), "Trinity FPS HUD", "覆盖层可见", if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
+        HoverToolRow(Icons.Filled.Settings, Color(0xFF93A0AD), "设置", "虚拟机设置", "打开") { close(); actions.openSettings() }
+        HoverToolRow(HoverCopyIcon, Color(0xFF7FD6C2), "剪贴板同步", "主机 → 客户机 文本", "发送") {
             val clip = ClipSync.newPhoneClip(ctx, state.containerId)
             if (clip == null) status = "手机剪贴板是空的"
             else {
@@ -544,7 +557,7 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
                 status = "已把手机剪贴板发到虚拟机"
             }
         }
-        HoverToolRow("🐞", Color(0x338AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") {
+        HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") {
             scope.launch(Dispatchers.IO) {
                 val text = readHoverDiagnostics(state.containerId, ctx)
                 withContext(Dispatchers.Main) { diag = text }
