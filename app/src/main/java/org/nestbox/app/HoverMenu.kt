@@ -354,6 +354,18 @@ private fun HoverFilesTab(state: DisplayMenuState) {
                 ) { Text(label, color = if (on) Color(0xFF10231E) else HP_DIM, fontSize = 12.sp) }
             }
         }
+        if (hostToGuest && !android.os.Environment.isExternalStorageManager()) {
+            Text(
+                "需要“所有文件访问权限”才能列出文件 — 点此授权",
+                color = HP_ACCENT, fontSize = 12.sp,
+                modifier = Modifier.clickable {
+                    ctx.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            android.net.Uri.parse("package:" + ctx.packageName))
+                    )
+                }.padding(2.dp),
+            )
+        }
         // up + quick folders
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -402,7 +414,8 @@ private fun HoverFilesTab(state: DisplayMenuState) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                             .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                            .clickable(enabled = f.isDirectory) { hostDir = f },
                     ) {
                         Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
                         Column(Modifier.weight(1f)) {
@@ -436,7 +449,8 @@ private fun HoverFilesTab(state: DisplayMenuState) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                             .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                            .clickable(enabled = f.isDirectory) { guestDir = "/sdcard/" + f.name },
                     ) {
                         Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
                         Column(Modifier.weight(1f)) {

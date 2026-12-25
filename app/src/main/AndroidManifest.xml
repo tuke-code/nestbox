@@ -16,6 +16,9 @@
 
     <!-- The 应用 tab lists the phone's launcher apps (also the ones installed later). -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- 文件 tab 浏览手机的 /sdcard：Android 10 及以下用 READ_EXTERNAL_STORAGE，11+ 用所有文件访问 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <queries>
         <!-- Shizuku, for the phone check's fixes. -->
