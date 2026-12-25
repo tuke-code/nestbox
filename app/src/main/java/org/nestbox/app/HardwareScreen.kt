@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -239,19 +240,34 @@ fun DeviceMappingSummary(hw: HardwareProfile, onClick: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chunk.forEach { cap ->
                     val mode = cap.current(hw)
-                    Text(
-                        "${cap.title} · ${modeLabel(mode)}", fontSize = 11.sp, maxLines = 1,
-                        color = modeLabelColor(mode),
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surface)
+                    Row(
+                        Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        androidx.compose.material3.Icon(
+                            cap.icon, null, Modifier.size(14.dp), tint = modeLabelColor(mode),
+                        )
+                        Text("${cap.title} · ${modeLabel(mode)}", fontSize = 11.sp, maxLines = 1)
+                    }
                 }
             }
         }
         Row(
             Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    Icons.Rounded.Tune, null, Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Column(Modifier.weight(1f)) {
                 Text("配置设备映射", fontSize = 14.sp)
                 Text("摄像头、麦克风、GPS、Wi-Fi、蓝牙、基站、传感器、震动与电量", fontSize = 11.sp,
