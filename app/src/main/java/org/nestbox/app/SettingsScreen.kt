@@ -71,11 +71,14 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
     )
     val changed = name.trim() != c.name || settings != c.settings || screen != c.screen
     var showHardware by remember(c.id) { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val cdir = remember(c.id) { Vm.containerDir(ctx, c.id) }
+    var hw by remember(c.id) { mutableStateOf(HardwareStore.load(cdir)) }
 
     if (showHardware) {
-        DeviceMappingScreen(
-            microphone = microphone, sensors = sensors, clipboard = clipboard,
-            onMicrophone = { microphone = it }, onSensors = { sensors = it }, onClipboard = { clipboard = it },
+        HardwareScreen(
+            hw = hw, machineName = c.name,
+            onChange = { hw = it; HardwareStore.save(cdir, it) },
             onBack = { showHardware = false },
         )
         return
@@ -122,7 +125,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
             ScreenChoice(screen, state.hostScreen) { screen = it }
 
             SectionHeading("设备映射")
-            DeviceMappingSummary(microphone, sensors, clipboard) { showHardware = true }
+            DeviceMappingSummary(hw) { showHardware = true }
 
             SectionHeading(stringResource(R.string.settings_shared))
             SwitchRow(
