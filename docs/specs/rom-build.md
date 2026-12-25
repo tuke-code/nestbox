@@ -538,3 +538,34 @@ side, `--translate32`) in about 40 s, `m4` 11 of 17.
 Android 13's ROM gives `m4` 10 of 17: one check more than Google's
 image fails, "its keys use the generic layout" (as both Android 11
 images do; open).
+
+Since 2026-12-25 the emulated storage works on all three (syscalls.md
+section 16.2; the missing OMX service of 12 and 13: container-layout.md
+section 2.2), and `m4` checks the same facts in the newer versions'
+output: 22 of 22 on 11, 12 and 13, `installtest` 6 of 6, `keytest` 5 of
+5. Settings,
+SystemUI and the launcher no longer crash on 11: the renderer reported
+more vertex arrays than the guest's library has room for
+(renderer/README.md, `GLESv2Decoder`).
+
+Video plays on 11, 12 and 13 since the same day (H.264, HEVC, VP9 and
+MPEG-4, in the gallery's player). Their graphics mapper keeps a video
+buffer as planar YUV in the guest's memory and hands it to the host by
+address, which the renderer cannot read. `nb-run` therefore patches the
+guest's renderControl encoder (`PATCHES` in `nb-run.rs`, one entry per build
+of the library; it replaces the patch of the mapper): the pixels go through
+the pipe, and two calls that would only wait for the host return at once.
+The renderer converts them (renderer/README.md, `ColorBuffer`). A ROM whose
+library is another build is not patched, and `nb-run` says so. On the F3,
+locked, 720p H.264 shows 30 fps on all three; 1080p shows 30 on 11 and
+about 5 on 12 and 13, whose codec service decodes and hands over frames on
+one thread and drops those that are late. Android 12's MPEG-4 decoder
+refuses 640x480 itself.
+
+`screenrecord` works on all three. On 11 it recorded but did not return,
+since the broadcast it sends at the end waited for all those before it, and
+`BOOT_COMPLETED` waited for com.android.phone, which was stuck in its
+`onCreate`: no app got a background broadcast for minutes after a boot. The
+ROM's radio daemon reads `rild.libpath`, the ROM sets
+`vendor.rild.libpath`, and without a library it registered no `IRadio`.
+`nb-run` sets both (`write_vendor_build_prop`).
