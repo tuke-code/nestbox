@@ -444,11 +444,11 @@ fn gps_stream(fd: RawFd, fix: GpsFix) {
     let ns = if fix.lat >= 0.0 { "N" } else { "S" };
     let ew = if fix.lng >= 0.0 { "E" } else { "W" };
     let gga = format!(
-        "GPGGA,120000.00,{:02}{:06.3},{},{:03}{:06.3},{},1,04,{:.1},{:.1},M,0.0,M,,",
+        "GPGGA,120000,{:02}{:06.3},{},{:03}{:06.3},{},1,04,{:.1},{:.1},M,0.0,M,,",
         la_d, la_m, ns, lo_d, lo_m, ew, fix.acc.max(1.0), fix.alt
     );
     let rmc = format!(
-        "GPRMC,120000.00,A,{:02}{:06.3},{},{:03}{:06.3},{},0.0,0.0,251225,,,A",
+        "GPRMC,120000,A,{:02}{:06.3},{},{:03}{:06.3},{},0.0,0.0,251225,0.0,W",
         la_d, la_m, ns, lo_d, lo_m, ew
     );
     let mut buf: Vec<u8> = Vec::new();
