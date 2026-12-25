@@ -124,6 +124,15 @@ fun HoverMenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, close: 
 }
 
 @Composable
+private fun HoverDeviceChip(label: String) {
+    Text(
+        label, color = HP_TEXT, fontSize = 10.sp, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF273140))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
 private fun InfoRow(k: String, v: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(k, color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f))
@@ -169,6 +178,33 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
         InfoRow("主机温度", if (tempC >= 0) "${tempC}°C" else "—")
         InfoRow("手机", "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
         InfoRow("引擎", "Nestbox 0.5.0")
+        val hwSettings = remember(state.containerId) {
+            runCatching { Library.settings(Vm.containerDir(ctx, state.containerId)) }.getOrNull()
+        }
+        if (hwSettings != null) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230)).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text("设备映射", color = HP_TEXT, fontSize = 13.sp)
+                Text("此虚拟机使用独立的设备映射", color = HP_DIM, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HoverDeviceChip("麦克风 · " + if (hwSettings.microphone) "宿主真实" else "虚拟数据")
+                    HoverDeviceChip("传感器 · " + if (hwSettings.sensors) "宿主真实" else "虚拟数据")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HoverDeviceChip("电量 · 宿主真实")
+                    HoverDeviceChip("剪贴板 · " + if (hwSettings.clipboard) "宿主真实" else "虚拟数据")
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable { close(); actions.openSettings() }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("配置设备映射", color = HP_TEXT, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text("›", color = HP_DIM, fontSize = 16.sp)
+                }
+            }
+        }
         Spacer(Modifier.size(2.dp))
         // Order asked for: 返回控制台(返回 NestBox)、返回、主屏幕、最近任务、停止虚拟机，
         // then 音量+、音量−、电源.
