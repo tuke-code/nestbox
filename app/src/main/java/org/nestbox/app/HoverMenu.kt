@@ -155,7 +155,7 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
             if (state.hasRecentsKey) {
                 ActionChip("最近任务") { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
             }
-            ActionChip("停止虚拟机", fg = Color(0xFFFF8A80)) { askStop() }
+            ActionChip("停止虚拟机", fg = Color(0xFFFF8A80)) { close(); actions.stop() }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ActionChip("音量 ＋", Modifier.weight(1f)) { actions.guestKey(115) }
@@ -261,7 +261,7 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
         ToolRow(if (state.fpsHud) "Trinity FPS HUD（覆盖层可见）" else "Trinity FPS HUD") { actions.toggleFpsHud() }
         ToolRow("设置") { close(); actions.openSettings() }
         ToolRow("返回 Nestbox") { close(); actions.backToNestbox() }
-        ToolRow("停止虚拟机", fg = Color(0xFFFF8A80)) { askStop() }
+        ToolRow("停止虚拟机", fg = Color(0xFFFF8A80)) { close(); actions.stop() }
     }
 }
 
