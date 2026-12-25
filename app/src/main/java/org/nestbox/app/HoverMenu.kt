@@ -110,6 +110,24 @@ private fun InfoRow(k: String, v: String) {
 @Composable
 private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
     val scr = state.screen
+    val ctx = LocalContext.current
+    var memGb by remember { mutableStateOf(-1.0) }
+    var tempC by remember { mutableStateOf(-1) }
+    LaunchedEffect(state.containerId) {
+        while (true) {
+            runCatching {
+                val s = VmStats.sample(ctx, VmClient.slotOf(state.containerId) ?: 0)
+                memGb = s.guestMemKb / 1024.0 / 1024.0
+            }
+            runCatching {
+                val f = File("/sys/class/thermal/thermal_zone0/temp")
+                if (f.exists()) tempC = f.readText().trim().toInt() / 1000
+            }
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+    val am = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+    val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         InfoRow("系统", listOfNotNull(
             if (state.androidApi > 0) "Android ${state.androidApi}" else null,
@@ -121,7 +139,10 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
             state.rendered -> "SwiftShader（CPU）"
             else -> "系统软件渲染"
         })
+        InfoRow("CPU · 内存上限", "${Runtime.getRuntime().availableProcessors()} 核 · ${mi.totalMem / 1024 / 1024 / 1024} GB")
         InfoRow("实时 FPS", if (state.fps >= 0) "${state.fps}" else "—")
+        InfoRow("虚拟机内存", if (memGb >= 0) String.format(java.util.Locale.US, "%.2f GB", memGb) else "—")
+        InfoRow("主机温度", if (tempC >= 0) "${tempC}°C" else "—")
         InfoRow("手机", "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
         InfoRow("引擎", "Nestbox 0.5.0")
         Spacer(Modifier.size(2.dp))
@@ -157,25 +178,37 @@ private fun RowScope.ActionChip(
 @Composable
 private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit) {
     val ctx = LocalContext.current
-    var list by remember { mutableStateOf<List<String>?>(null) }
-    LaunchedEffect(state.containerId) {
-        list = withContext(Dispatchers.IO) {
-            val r = GuestShell.run(ctx, listOf("/system/bin/pm", "list", "packages", "-3"), 20, state.containerId)
-            r.output.lineSequence().filter { it.startsWith("package:") }
-                .map { it.removePrefix("package:") }.sorted().toList()
+    var apps by remember { mutableStateOf<List<Triple<String, String, Long>>?>(null) }
+    LaunchedEffect(Unit) {
+        apps = withContext(Dispatchers.IO) {
+            val pm = ctx.packageManager
+            val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+            pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
+                .distinctBy { it.packageName }
+                .map { Triple(it.loadLabel(pm).toString(), it.packageName, File(it.sourceDir).length()) }
+                .sortedBy { it.first.lowercase() }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("已安装的应用 ${list?.size ?: ""}", color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f))
-            Text("安装应用…", color = HP_ACCENT, fontSize = 12.sp,
-                modifier = Modifier.clickable { close(); actions.installApp() }.padding(4.dp))
-        }
-        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-            val l = list
+        Text("手机上的应用 · 点“安装”装进虚拟机", color = HP_DIM, fontSize = 12.sp)
+        Column(Modifier.heightIn(max = 310.dp).verticalScroll(rememberScrollState())) {
+            val l = apps
             if (l == null) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
-            else if (l.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
-            else l.forEach { Text(it, color = HP_TEXT, fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+            else l.forEach { (label, pkg, size) ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(label, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(String.format(java.util.Locale.US, "%.1f MB", size / 1024.0 / 1024.0), color = HP_DIM, fontSize = 11.sp)
+                    }
+                    Text("安装", color = HP_ACCENT, fontSize = 12.sp, modifier = Modifier
+                        .clickable {
+                            val ai = ctx.packageManager.getApplicationInfo(pkg, 0)
+                            val o = ApkInstaller.install(ctx, android.net.Uri.fromFile(File(ai.sourceDir)), state.containerId)
+                            android.widget.Toast.makeText(ctx, if (o is ApkInstaller.Outcome.Installed) "已安装 " + o.label else "安装失败", android.widget.Toast.LENGTH_SHORT).show()
+                        }.padding(6.dp))
+                }
+            }
         }
     }
 }
