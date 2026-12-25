@@ -70,6 +70,16 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
         translate32 = translate32,
     )
     val changed = name.trim() != c.name || settings != c.settings || screen != c.screen
+    var showHardware by remember(c.id) { mutableStateOf(false) }
+
+    if (showHardware) {
+        DeviceMappingScreen(
+            microphone = microphone, sensors = sensors, clipboard = clipboard,
+            onMicrophone = { microphone = it }, onSensors = { sensors = it }, onClipboard = { clipboard = it },
+            onBack = { showHardware = false },
+        )
+        return
+    }
 
     Scaffold(
         modifier = modifier,
@@ -110,6 +120,9 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
             ) { gpu = it }
             // Android lays its apps out again for a new size; nothing is lost.
             ScreenChoice(screen, state.hostScreen) { screen = it }
+
+            SectionHeading("设备映射")
+            DeviceMappingSummary(microphone, sensors, clipboard) { showHardware = true }
 
             SectionHeading(stringResource(R.string.settings_shared))
             SwitchRow(
