@@ -1,6 +1,7 @@
 package org.nestbox.app
 
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -179,10 +183,16 @@ private fun RowScope.ActionChip(
     ) { Text(label, color = fg, fontSize = 12.sp, maxLines = 1) }
 }
 
+private data class HostAppItem(
+    val pkg: String, val name: String, val sizeBytes: Long,
+    val icon: androidx.compose.ui.graphics.ImageBitmap?,
+)
+
 @Composable
 private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit) {
     val ctx = LocalContext.current
-    var apps by remember { mutableStateOf<List<Triple<String, String, Long>>?>(null) }
+    var apps by remember { mutableStateOf<List<HostAppItem>?>(null) }
+    var query by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
             val pm = ctx.packageManager
@@ -190,26 +200,62 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                 .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
             pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
                 .distinctBy { it.packageName }
-                .map { Triple(it.loadLabel(pm).toString(), it.packageName, File(it.sourceDir).length()) }
-                .sortedBy { it.first.lowercase() }
+                .filter { it.packageName != ctx.packageName }
+                .map { ai ->
+                    HostAppItem(
+                        ai.packageName, pm.getApplicationLabel(ai).toString(),
+                        File(ai.sourceDir).length(),
+                        runCatching { drawableToBitmap(pm.getApplicationIcon(ai)).asImageBitmap() }.getOrNull(),
+                    )
+                }.sortedBy { it.name.lowercase() }
         }
     }
+    val shown = remember(apps, query) {
+        val l = apps.orEmpty()
+        if (query.isBlank()) l else l.filter { it.name.contains(query, true) || it.pkg.contains(query, true) }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("手机上的应用 · 点“安装”装进虚拟机", color = HP_DIM, fontSize = 12.sp)
-        Column(Modifier.heightIn(max = 310.dp).verticalScroll(rememberScrollState())) {
-            val l = apps
-            if (l == null) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
-            else l.forEach { (label, pkg, size) ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+        // search box, like 0.8.5's 搜索手机应用…
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(color = HP_TEXT, fontSize = 12.sp),
+            cursorBrush = SolidColor(HP_ACCENT),
+            modifier = Modifier.fillMaxWidth(),
+            decorationBox = { inner ->
+                Box(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HP_CHIP)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (query.isEmpty()) Text("搜索手机应用…", color = HP_DIM, fontSize = 12.sp)
+                    inner()
+                }
+            },
+        )
+        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+            if (apps == null) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
+            else if (shown.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
+            shown.forEach { a ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                ) {
+                    if (a.icon != null) Image(a.icon, null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
+                    else Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(HP_CHIP))
                     Column(Modifier.weight(1f)) {
-                        Text(label, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(String.format(java.util.Locale.US, "%.1f MB", size / 1024.0 / 1024.0), color = HP_DIM, fontSize = 11.sp)
+                        Text(a.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(String.format(java.util.Locale.US, "%.1f MB", a.sizeBytes / 1024.0 / 1024.0), color = HP_DIM, fontSize = 11.sp)
                     }
                     Text("安装", color = HP_ACCENT, fontSize = 12.sp, modifier = Modifier
                         .clickable {
-                            val ai = ctx.packageManager.getApplicationInfo(pkg, 0)
+                            val ai = ctx.packageManager.getApplicationInfo(a.pkg, 0)
                             val o = ApkInstaller.install(ctx, android.net.Uri.fromFile(File(ai.sourceDir)), state.containerId)
-                            android.widget.Toast.makeText(ctx, if (o is ApkInstaller.Outcome.Installed) "已安装 " + o.label else "安装失败", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(ctx,
+                                if (o is ApkInstaller.Outcome.Installed) "已安装 " + o.label else "安装失败",
+                                android.widget.Toast.LENGTH_SHORT).show()
                         }.padding(6.dp))
                 }
             }
@@ -271,4 +317,13 @@ private fun ToolRow(label: String, fg: Color = HP_TEXT, onClick: () -> Unit) {
         label, color = fg, fontSize = 13.sp,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
     )
+}
+
+private fun drawableToBitmap(d: android.graphics.drawable.Drawable): android.graphics.Bitmap {
+    val size = 96
+    val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(bmp)
+    d.setBounds(0, 0, size, size)
+    d.draw(c)
+    return bmp
 }
