@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -294,35 +295,173 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
 }
 
 @Composable
+private fun FileBadge(label: String, onClick: () -> Unit) {
+    Text(
+        label, color = HP_TEXT, fontSize = 11.sp,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(HP_CHIP)
+            .clickable(onClick = onClick).padding(horizontal = 9.dp, vertical = 5.dp),
+        maxLines = 1,
+    )
+}
+
+/** 0.8.5's two-way file manager: Host→Guest copies a phone file into the guest, Guest→Host pulls one out. */
+@Composable
 private fun HoverFilesTab(state: DisplayMenuState) {
     val ctx = LocalContext.current
-    var rel by remember { mutableStateOf("") }
-    val root = remember(state.containerId) {
-        File(Vm.containerDir(ctx, state.containerId), "root/data/media/0")
+    val scope = rememberCoroutineScope()
+    val extRoot = remember { android.os.Environment.getExternalStorageDirectory() }
+    var hostToGuest by remember { mutableStateOf(true) }
+    var hostDir by remember { mutableStateOf(File(extRoot, "Download").takeIf { it.isDirectory } ?: extRoot) }
+    var guestDir by remember { mutableStateOf("/sdcard") }
+    var targetGuestDir by remember { mutableStateOf("/sdcard/Download") }
+    var targetHostDir by remember { mutableStateOf(File(extRoot, "Download")) }
+    var hostEntries by remember { mutableStateOf<List<File>>(emptyList()) }
+    var guestEntries by remember { mutableStateOf<List<File>>(emptyList()) }
+    var tick by remember { mutableStateOf(0) }
+    var status by remember { mutableStateOf<String?>(null) }
+
+    fun guestRoot(): File = File(Vm.containerDir(ctx, state.containerId), "root/data/media/0")
+    fun guestFile(path: String): File {
+        val rel = path.removePrefix("/sdcard").trimStart('/')
+        return if (rel.isEmpty()) guestRoot() else File(guestRoot(), rel)
     }
-    val entries = remember(rel) {
-        File(root, rel).listFiles()?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })) ?: emptyList()
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("/sdcard/${rel}", color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (rel.isNotEmpty()) Text("上一级", color = HP_ACCENT, fontSize = 12.sp,
-                modifier = Modifier.clickable { rel = rel.substringBeforeLast('/', "") }.padding(4.dp))
+
+    LaunchedEffect(hostToGuest, hostDir, guestDir, tick) {
+        if (hostToGuest) {
+            hostEntries = withContext(Dispatchers.IO) {
+                hostDir.listFiles()?.filter { !it.name.startsWith(".") }
+                    ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+            }
+        } else {
+            guestEntries = withContext(Dispatchers.IO) {
+                guestFile(guestDir).listFiles()?.filter { !it.name.startsWith(".") && it.name != "Android" }
+                    ?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) ?: emptyList()
+            }
         }
-        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-            if (entries.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
-            entries.forEach { f ->
-                Text(
-                    (if (f.isDirectory) "[目录] " else "") + f.name +
-                        (if (f.isDirectory) "" else "  ${f.length() / 1024} KB"),
-                    color = HP_TEXT, fontSize = 12.sp,
-                    modifier = Modifier.fillMaxWidth()
-                        .clickable(enabled = f.isDirectory) {
-                            rel = (if (rel.isEmpty()) f.name else "$rel/${f.name}")
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Host → Guest | Guest → Host
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(0xFF1B2230)).padding(3.dp)) {
+            listOf(true to "Host → Guest", false to "Guest → Host").forEach { (flag, label) ->
+                val on = hostToGuest == flag
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(50))
+                        .background(if (on) HP_ACCENT else Color.Transparent)
+                        .clickable { hostToGuest = flag; status = null }
+                        .padding(vertical = 7.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(label, color = if (on) Color(0xFF10231E) else HP_DIM, fontSize = 12.sp) }
+            }
+        }
+        // up + quick folders
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FileBadge("↑ 上级") {
+                if (hostToGuest) hostDir.parentFile?.takeIf { it.path.startsWith(extRoot.path) }?.let { hostDir = it }
+                else {
+                    val trimmed = guestDir.trimEnd('/')
+                    val p = trimmed.substringBeforeLast('/', "")
+                    guestDir = if (trimmed.isEmpty() || p.isEmpty()) "/sdcard" else p
+                }
+            }
+            if (hostToGuest) {
+                listOf("Download" to File(extRoot, "Download"), "Pictures" to File(extRoot, "Pictures"),
+                    "DCIM" to File(extRoot, "DCIM"), "/sdcard" to extRoot)
+                    .forEach { (lbl, dir) -> if (dir.isDirectory) FileBadge(lbl) { hostDir = dir } }
+            } else {
+                listOf("Download" to "/sdcard/Download", "Pictures" to "/sdcard/Pictures", "/sdcard" to "/sdcard")
+                    .forEach { (lbl, path) -> FileBadge(lbl) { guestDir = path } }
+            }
+            FileBadge("↻") { tick++ }
+        }
+        // from / to
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                if (hostToGuest) "来自: ${hostDir.path.replace(extRoot.path, "/sdcard")}" else "来自: $guestDir",
+                color = HP_DIM, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (hostToGuest) {
+                val alt = if (targetGuestDir == "/sdcard/Download") "/sdcard/Host" else "/sdcard/Download"
+                FileBadge("到: ${targetGuestDir.substringAfterLast('/')}") { targetGuestDir = alt }
+            } else {
+                FileBadge("到: ${targetHostDir.name}") { targetHostDir = File(extRoot, "Download") }
+            }
+        }
+        status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
+        Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState())) {
+            if (hostToGuest) {
+                if (hostEntries.isEmpty()) Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp)
+                hostEntries.forEach { f ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(f.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (f.isDirectory) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", f.length() / 1024.0), color = HP_DIM, fontSize = 11.sp)
                         }
-                        .padding(vertical = 3.dp),
-                )
+                        if (f.isDirectory) {
+                            FileBadge("打开") { hostDir = f }
+                        } else {
+                            FileBadge("复制") {
+                                status = "正在复制 ${f.name} → $targetGuestDir…"
+                                scope.launch(Dispatchers.IO) {
+                                    val r = runCatching {
+                                        val dst = guestFile(targetGuestDir).apply { mkdirs() }
+                                        f.copyTo(File(dst, f.name), overwrite = true)
+                                    }
+                                    withContext(Dispatchers.Main) {
+                                        status = if (r.isSuccess) "已复制 → $targetGuestDir" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                        tick++
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (guestEntries.isEmpty()) Text("文件夹为空", color = HP_DIM, fontSize = 12.sp)
+                guestEntries.forEach { f ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Text(if (f.isDirectory) "📁" else "📄", fontSize = 16.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(f.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (f.isDirectory) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", f.length() / 1024.0), color = HP_DIM, fontSize = 11.sp)
+                        }
+                        if (f.isDirectory) {
+                            FileBadge("打开") { guestDir = "/sdcard/" + f.name }
+                        } else {
+                            FileBadge("复制") {
+                                status = "正在复制 ${f.name} → 手机 Download…"
+                                scope.launch(Dispatchers.IO) {
+                                    val r = runCatching {
+                                        targetHostDir.mkdirs()
+                                        f.copyTo(File(targetHostDir, f.name), overwrite = true)
+                                    }
+                                    withContext(Dispatchers.Main) {
+                                        status = if (r.isSuccess) "已保存 → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                        tick++
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
