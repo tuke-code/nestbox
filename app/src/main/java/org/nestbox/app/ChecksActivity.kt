@@ -19,6 +19,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.nestbox.app.adb.PairState
+import org.nestbox.app.adb.PairingService
+import org.nestbox.app.adb.ProcessLimit
 import kotlin.concurrent.thread
 
 /**
@@ -45,6 +50,15 @@ class ChecksActivity : ComponentActivity() {
             NestboxTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     ChecksScreen(state, actions)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            ProcessLimit.state.collect { pair ->
+                state = state.copy(pair = pair)
+                if (pair is PairState.Done) {
+                    state = state.copy(message = appString(R.string.checks_limit_lifted))
+                    recheck()
                 }
             }
         }
@@ -97,6 +111,34 @@ class ChecksActivity : ComponentActivity() {
         override fun copyCommands(text: String) {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("adb commands", text))
             Toast.makeText(this@ChecksActivity, appString(R.string.checks_copied), Toast.LENGTH_SHORT).show()
+        }
+
+        override fun startPairing() {
+            if (ProcessLimit.state.value !is PairState.Working) ProcessLimit.reset()
+            PairingService.start(this@ChecksActivity)
+            state = state.copy(pairing = true)
+            // HyperOS: Developer options, pointed at the Wireless debugging switch
+            // (same deep link as the 0.8.5 reference's XiaomiIntents.wirelessDebugging).
+            val key = "toggle_adb_wireless"
+            val wireless = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                .putExtra(":settings:fragment_args_key", key)
+                .putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", key) })
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(wireless)
+            } catch (_: Exception) {
+                try { startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) } catch (_: Exception) {}
+            }
+        }
+
+        override fun submitPairingCode(code: String) {
+            lifecycleScope.launch { ProcessLimit.pairAndFix(this@ChecksActivity, code) }
+        }
+
+        override fun cancelPairing() {
+            PairingService.stop(this@ChecksActivity)
+            ProcessLimit.reset()
+            state = state.copy(pairing = false)
         }
 
         @SuppressLint("BatteryLife") // The guest is a long-running service the user started.
