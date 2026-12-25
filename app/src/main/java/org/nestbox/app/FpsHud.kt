@@ -43,7 +43,7 @@ object FpsHud {
     /**
      * Turns successive [VmStats.Sample]s into a CPU percentage for the
      * whole virtual phone (its guest processes and Nestbox's services),
-     * as one core's share: 100 is one core busy, 800 all eight.
+     * the same number the stats dialog shows: percent of all cores.
      */
     class CpuSampler {
         private var before: VmStats.Sample? = null
@@ -54,7 +54,7 @@ object FpsHud {
             before = s
             if (b == null) return -1
             val share = VmStats.cpuPercent(b, s) ?: return -1
-            return (share * VmStats.cpus).toInt().coerceIn(0, 999)
+            return Math.round(share).toInt().coerceIn(0, 100)
         }
     }
 }
