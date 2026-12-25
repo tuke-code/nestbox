@@ -494,24 +494,73 @@ private fun HoverFilesTab(state: DisplayMenuState) {
 }
 
 @Composable
-private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ToolRow("安装应用…") { close(); actions.installApp() }
-        ToolRow("截屏") { close(); actions.screenshot() }
-        ToolRow("统计") { close(); actions.stats() }
-        ToolRow(if (state.fpsHud) "Trinity FPS HUD（覆盖层可见）" else "Trinity FPS HUD") { actions.toggleFpsHud() }
-        ToolRow("设置") { close(); actions.openSettings() }
-        ToolRow("返回 Nestbox") { close(); actions.backToNestbox() }
-        ToolRow("停止", fg = Color(0xFFFF8A80)) { askStop() }
+private fun HoverToolRow(emoji: String, iconBg: Color, title: String, subtitle: String, action: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
+            .padding(vertical = 4.dp, horizontal = 4.dp),
+    ) {
+        Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(iconBg), contentAlignment = Alignment.Center) {
+            Text(emoji, fontSize = 15.sp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = HP_TEXT, fontSize = 13.sp)
+            Text(subtitle, color = HP_DIM, fontSize = 11.sp)
+        }
+        Text(action, color = HP_ACCENT, fontSize = 12.sp)
+    }
+}
+
+private fun readHoverDiagnostics(containerId: String, ctx: android.content.Context): String {
+    val dir = Vm.containerDir(ctx, containerId)
+    fun tail(f: java.io.File, n: Int): String =
+        if (!f.exists()) "（无）" else f.readText().lines().takeLast(n).joinToString("\n")
+    return buildString {
+        appendLine("=== 引擎日志 (supervisor.log) ===")
+        appendLine(tail(java.io.File(dir, "log/supervisor.log"), 60))
+        appendLine()
+        appendLine("=== 内核日志 (kmsg.log) ===")
+        appendLine(tail(java.io.File(dir, "log/kmsg.log"), 60))
     }
 }
 
 @Composable
-private fun ToolRow(label: String, fg: Color = HP_TEXT, onClick: () -> Unit) {
-    Text(
-        label, color = fg, fontSize = 13.sp,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
-    )
+private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<String?>(null) }
+    var diag by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        HoverToolRow("📷", Color(0x33FFC107), "截屏", "截取客户机画面 → PNG", "截图") { close(); actions.screenshot() }
+        HoverToolRow("📊", Color(0x337FD6C2), "统计", "内存、处理器与存储", "查看") { close(); actions.stats() }
+        HoverToolRow("⚡", Color(0x337FD6C2), "Trinity FPS HUD", "覆盖层可见", if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
+        HoverToolRow("⚙", Color(0x3393A0AD), "设置", "虚拟机设置", "打开") { close(); actions.openSettings() }
+        HoverToolRow("📋", Color(0x337FD6C2), "剪贴板同步", "主机 → 客户机 文本", "发送") {
+            val clip = ClipSync.newPhoneClip(ctx, state.containerId)
+            if (clip == null) status = "手机剪贴板是空的"
+            else {
+                VmClient.offerClipboard(state.containerId, clip)
+                status = "已把手机剪贴板发到虚拟机"
+            }
+        }
+        HoverToolRow("🐞", Color(0x338AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") {
+            scope.launch(Dispatchers.IO) {
+                val text = readHoverDiagnostics(state.containerId, ctx)
+                withContext(Dispatchers.Main) { diag = text }
+            }
+        }
+        status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
+        diag?.let { text ->
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF151A22)).padding(8.dp),
+            ) {
+                Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
+                    Text(text, color = HP_TEXT, fontSize = 10.sp)
+                }
+            }
+        }
+    }
 }
 
 private fun drawableToBitmap(d: android.graphics.drawable.Drawable): android.graphics.Bitmap {
