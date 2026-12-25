@@ -27,12 +27,13 @@ object BatterySync {
         disconnect(context)
         val dir = File(containerDir, "power_supply")
         val r = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, intent: Intent) = write(dir, intent)
+            override fun onReceive(c: Context, intent: Intent) = write(dir, containerDir, intent)
         }
         // The broadcast is sticky: the current state comes back at once.
         val now = context.applicationContext.registerReceiver(r, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         receiver = r
-        if (now != null) write(dir, now)
+        if (now != null) write(dir, containerDir, now)
+        else write(dir, containerDir, null)
     }
 
     /** Main thread. The files keep the last values. */
@@ -45,13 +46,42 @@ object BatterySync {
         }
     }
 
-    private fun write(dir: File, intent: Intent) {
-        for ((supply, files) in files(intent)) {
+    private fun write(dir: File, containerDir: File, intent: Intent?) {
+        // The device mapping (设备映射 → 电量与电池状态): host = the phone's battery,
+        // simulated = the fixed level/charging from hardware.json, off = no battery.
+        val hw = HardwareStore.load(containerDir)
+        val files = when (hw.batteryMode) {
+            "simulated" -> simulatedFiles(hw)
+            "off" -> offFiles()
+            else -> if (intent != null) files(intent) else return
+        }
+        for ((supply, map) in files) {
             val d = File(dir, supply)
             d.mkdirs()
-            for ((name, value) in files) put(File(d, name), value)
+            for ((name, value) in map) put(File(d, name), value)
         }
     }
+
+    private fun simulatedFiles(hw: HardwareProfile): Map<String, Map<String, String>> = mapOf(
+        "ac" to mapOf("type" to "Mains", "online" to "1"),
+        "usb" to mapOf("type" to "USB", "online" to "0"),
+        "battery" to mapOf(
+            "type" to "Battery", "present" to "1",
+            "status" to if (hw.batteryCharging) "Charging" else "Discharging",
+            "health" to "Good", "capacity" to hw.batteryLevel.toString(),
+            "technology" to "Li-ion", "voltage_now" to "3800000", "temp" to "250",
+        ),
+    )
+
+    private fun offFiles(): Map<String, Map<String, String>> = mapOf(
+        "ac" to mapOf("type" to "Mains", "online" to "1"),
+        "usb" to mapOf("type" to "USB", "online" to "0"),
+        "battery" to mapOf(
+            "type" to "Battery", "present" to "0",
+            "status" to "Unknown", "health" to "Unknown", "capacity" to "0",
+            "technology" to "Li-ion", "voltage_now" to "0", "temp" to "250",
+        ),
+    )
 
     /** The kernel's power supply files for the phone's state [intent]. */
     internal fun files(intent: Intent): Map<String, Map<String, String>> {
