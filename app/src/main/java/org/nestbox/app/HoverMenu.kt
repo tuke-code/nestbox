@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -193,6 +195,9 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
     val ctx = LocalContext.current
     var apps by remember { mutableStateOf<List<HostAppItem>?>(null) }
     var query by remember { mutableStateOf("") }
+    var installing by remember { mutableStateOf<String?>(null) }
+    var installed by remember { mutableStateOf(setOf<String>()) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
             val pm = ctx.packageManager
@@ -249,14 +254,31 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                         Text(a.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(String.format(java.util.Locale.US, "%.1f MB", a.sizeBytes / 1024.0 / 1024.0), color = HP_DIM, fontSize = 11.sp)
                     }
-                    Text("安装", color = HP_ACCENT, fontSize = 12.sp, modifier = Modifier
-                        .clickable {
-                            val ai = ctx.packageManager.getApplicationInfo(a.pkg, 0)
-                            val o = ApkInstaller.install(ctx, android.net.Uri.fromFile(File(ai.sourceDir)), state.containerId)
-                            android.widget.Toast.makeText(ctx,
-                                if (o is ApkInstaller.Outcome.Installed) "已安装 " + o.label else "安装失败",
-                                android.widget.Toast.LENGTH_SHORT).show()
-                        }.padding(6.dp))
+                    Text(
+                        when {
+                            installing == a.pkg -> "安装中…"
+                            a.pkg in installed -> "已安装"
+                            else -> "安装"
+                        },
+                        color = HP_ACCENT, fontSize = 12.sp, modifier = Modifier
+                            .clickable(enabled = installing == null && a.pkg !in installed) {
+                                installing = a.pkg
+                                // installing is blocking (guest shell, pm): never on the main thread
+                                scope.launch(Dispatchers.IO) {
+                                    val ai = ctx.packageManager.getApplicationInfo(a.pkg, 0)
+                                    val o = ApkInstaller.install(ctx, android.net.Uri.fromFile(File(ai.sourceDir)), state.containerId)
+                                    withContext(Dispatchers.Main) {
+                                        installing = null
+                                        if (o is ApkInstaller.Outcome.Installed) {
+                                            installed = installed + a.pkg
+                                            android.widget.Toast.makeText(ctx, "已安装 " + o.label, android.widget.Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            android.widget.Toast.makeText(ctx, "安装失败", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            }.padding(6.dp),
+                    )
                 }
             }
         }
