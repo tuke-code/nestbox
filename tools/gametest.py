@@ -463,6 +463,8 @@ def run_app(app: dict, apk: Path, out: Path, api: int, dog: Watchdog) -> dict:
             for p in mine:
                 nb.sh(f"run-as {nb.pkg_name(None)} pkill -9 -f {shlex.quote(' ' + re.escape(p))}", check=False)
     if dog.low:
+        # It did not close itself: the watchdog stopped it.
+        res["found"] = [f for f in res["found"] if f[0] != "closed itself"]
         res["found"].append(("phone memory low", f"{dog.min_free >> 10} MB free: the app was stopped"))
     dog.pkg = ""
     res["min_free_mb"] = dog.min_free >> 10
@@ -532,7 +534,8 @@ MISBEHAVE = nb.ROOT / "testapps" / "misbehave" / "build" / "outputs" / "apk" / "
 SELFTEST = {"good": None, "crash": "java crash", "native": "native crash", "exit": "closed itself",
             "hang": "hang", "black": "blank screen", "leak": "processes left behind",
             "gl1names": None, "gl2names": None, "gl1fbo": None, "gl2fbo": None,
-            "gl1arrays": None, "gl2arrays": None}
+            "gl1arrays": None, "gl2arrays": None,
+            "gl1empty": None, "gl2empty": None}
 
 
 def cmd_selftest(args) -> int:
