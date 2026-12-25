@@ -73,6 +73,16 @@ pub struct Hub {
     pub clip: crate::clip::Clip,
     pub sensors: crate::sensors::Sensors,
     pub trace: bool,
+    /// The virtual GPS fix (`设备映射 → GPS 位置 · 虚拟数据`), None: no GPS events.
+    pub gps: Option<GpsFix>,
+}
+
+#[derive(Clone, Copy)]
+pub struct GpsFix {
+    pub lat: f64,
+    pub lng: f64,
+    pub alt: f64,
+    pub acc: f32,
 }
 
 /// What to do with a connection once its service is known.
@@ -130,6 +140,7 @@ impl Hub {
             clip: crate::clip::Clip::new(clip_listener, ep),
             sensors,
             trace: false,
+            gps: None,
         };
         h.watch(listener);
         if gl_listener >= 0 {
@@ -365,6 +376,17 @@ impl Hub {
                     self.sensors.attach_guest(fd);
                     break;
                 }
+                if service == b"qemud:gps" {
+                    // Device mapping → GPS 位置 · 虚拟数据: feed the GNSS HAL its
+                    // NMEA sentences from the fix in hardware.json.
+                    if let Some(fix) = self.gps {
+                        // SAFETY: dup of our own descriptor.
+                        let f2 = unsafe { libc::dup(fd) };
+                        if f2 >= 0 {
+                            std::thread::spawn(move || gps_stream(f2, fix));
+                        }
+                    }
+                }
                 if !hold {
                     // SAFETY: half-close of our own socket.
                     unsafe { libc::shutdown(fd, libc::SHUT_WR) };
@@ -409,4 +431,38 @@ impl Hub {
         }
         true
     }
+}
+
+/// Sends NMEA position sentences to the GNSS HAL (qemud:gps) once a second.
+fn gps_stream(fd: RawFd, fix: GpsFix) {
+    let lat = fix.lat.abs();
+    let lng = fix.lng.abs();
+    let la_d = lat.trunc() as i32;
+    let lo_d = lng.trunc() as i32;
+    let la_m = (lat - la_d as f64) * 60.0;
+    let lo_m = (lng - lo_d as f64) * 60.0;
+    let ns = if fix.lat >= 0.0 { "N" } else { "S" };
+    let ew = if fix.lng >= 0.0 { "E" } else { "W" };
+    let gga = format!(
+        "GPGGA,120000.00,{:02}{:06.3},{},{:03}{:06.3},{},1,04,{:.1},{:.1},M,0.0,M,,",
+        la_d, la_m, ns, lo_d, lo_m, ew, fix.acc.max(1.0), fix.alt
+    );
+    let rmc = format!(
+        "GPRMC,120000.00,A,{:02}{:06.3},{},{:03}{:06.3},{},0.0,0.0,251225,,,A",
+        la_d, la_m, ns, lo_d, lo_m, ew
+    );
+    let mut buf: Vec<u8> = Vec::new();
+    for body in [gga, rmc] {
+        let mut cs = 0u8;
+        for b in body.bytes() { cs ^= b; }
+        buf.extend_from_slice(format!("${}*{:02X}\r\n", body, cs).as_bytes());
+    }
+    loop {
+        // SAFETY: our own descriptor, valid buffer.
+        let n = unsafe { libc::send(fd, buf.as_ptr().cast(), buf.len(), libc::MSG_NOSIGNAL) };
+        if n < 0 { break; }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+    // SAFETY: closing our dup.
+    unsafe { libc::close(fd) };
 }

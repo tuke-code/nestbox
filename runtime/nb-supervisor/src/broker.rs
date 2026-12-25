@@ -1160,6 +1160,16 @@ pub fn supervise(
     b.watch(sfd);
     let motion = crate::sensors::Sensors::new(sensors_listener, sensors, sensor_layout, ep);
     let mut pipes = crate::gfpipe::Hub::new(pipe_listener, gl_listener, clip_listener, motion, ep);
+    pipes.gps = std::fs::read_to_string(dir.join("hardware.json")).ok().and_then(|s| {
+        let j: serde_json::Value = serde_json::from_str(&s).ok()?;
+        if j.get("locationMode").and_then(|v| v.as_str()) != Some("spoof") { return None; }
+        Some(crate::gfpipe::GpsFix {
+            lat: j.get("gpsLat").and_then(|v| v.as_f64()).unwrap_or(39.9042),
+            lng: j.get("gpsLng").and_then(|v| v.as_f64()).unwrap_or(116.4074),
+            alt: j.get("gpsAlt").and_then(|v| v.as_f64()).unwrap_or(43.5),
+            acc: j.get("gpsAccuracy").and_then(|v| v.as_f64()).unwrap_or(5.0) as f32,
+        })
+    });
     pipes.trace = trace_binder;
     pipes.clip.trace = trace_binder;
     pipes.sensors.trace = trace_binder;
