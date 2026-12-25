@@ -17,6 +17,8 @@ use nb_abi::nr;
 
 const AF_UNIX: usize = 1;
 const SOCK_STREAM: usize = 1;
+const SOL_SOCKET: usize = 1;
+const SO_SNDBUF: usize = 7;
 const O_NONBLOCK: u32 = 0o4000;
 
 /// File name of the supervisor's socket in the container's `run` directory.
@@ -56,6 +58,16 @@ pub fn open(flags: u32) -> isize {
     }
 }
 
+/// [`open`], then names the service (`pipe:<name>\0`).
+pub fn open_service(flags: u32, name: &[u8]) -> isize {
+    let fd = open(flags);
+    if fd >= 0 {
+        // SAFETY: valid buffer; a new connection has room for it.
+        unsafe { sys!(nr::WRITE, fd, name.as_ptr(), name.len()) };
+    }
+    fd
+}
+
 /// Connects the unix stream socket `fd` to the supervisor's pipe service;
 /// `-ENOENT` without one.
 pub fn connect(fd: isize) -> isize {
@@ -71,6 +83,21 @@ pub fn connect(fd: isize) -> isize {
     addr.path[..dir.len()].copy_from_slice(dir);
     addr.path[dir.len()] = b'/';
     addr.path[dir.len() + 1..n].copy_from_slice(SOCK_NAME);
+    // A whole video frame fits (a 1080p one is 3 MB), so that its sender does
+    // not wait for the renderer to read it in pieces. The kernel doubles the
+    // value and caps it at net.core.wmem_max.
+    let size = 4u32 << 20;
+    // SAFETY: plain syscalls on local data.
+    unsafe {
+        sys!(
+            nr::SETSOCKOPT,
+            fd,
+            SOL_SOCKET,
+            SO_SNDBUF,
+            &size as *const u32,
+            4
+        )
+    };
     // SAFETY: a plain syscall on local data.
     let r = unsafe { sys!(nr::CONNECT, fd, &addr as *const SockaddrUn, 2 + n + 1) };
     if r < 0 { -(ENOENT as isize) } else { 0 }

@@ -787,6 +787,12 @@ mod android {
     /// the image's `on boot` action, which races surfaceflinger's start: in
     /// one boot of seven surfaceflinger found it unset, loaded ANGLE and
     /// crashed (card E11).
+    ///
+    /// Nestbox's Android 11 ROM sets `vendor.rild.libpath`, but its radio
+    /// daemon is built to read `rild.libpath`. It gets that one too:
+    /// without a library the daemon registers no `IRadio`, com.android.phone
+    /// waits for it in its `onCreate` until it is killed, again and again,
+    /// and the broadcasts for it (`BOOT_COMPLETED`) hold up everyone's.
     fn write_vendor_build_prop(
         dir: &Path,
         d: &Display,
@@ -821,8 +827,21 @@ mod android {
             .iter()
             .filter(|(k, _)| (all || !k.starts_with("ro.")) && !seen.contains(k))
             .collect();
-        if !changed && late.is_empty() && !all {
+        let image_value = |k: &str| {
+            let of = |l: &'_ str| l.strip_prefix(k)?.strip_prefix('=').map(str::to_string);
+            image.lines().find_map(of)
+        };
+        let ril = match image_value("rild.libpath") {
+            None => image_value("vendor.rild.libpath"),
+            Some(_) => None,
+        };
+        if !changed && late.is_empty() && ril.is_none() && !all {
             return Ok(());
+        }
+        if let Some(lib) = ril {
+            text.push_str(&format!(
+                "# Nestbox: for a radio daemon built without the vendor prefix\nrild.libpath={lib}\n"
+            ));
         }
         if !late.is_empty() {
             text.push_str("# Nestbox: the ROM's boot properties\n");
@@ -839,71 +858,268 @@ mod android {
         ctx(fs::write(&path, text), "write", &path)
     }
 
-    /// A change to one of the image's own binaries: at `offset` in the
-    /// guest file `guest`, the bytes `old` become `new`.
+    /// Writes a file the guest is shown, at boot. A command that joins the
+    /// running guest comes the same way, and leaves the file as it is: a
+    /// rewrite empties it for a moment, for whoever reads it just then, and
+    /// undoes what the guest wrote.
+    fn put(boot: bool, path: &Path, contents: impl AsRef<[u8]>) -> Res<()> {
+        if !boot && path.exists() {
+            return Ok(());
+        }
+        ctx(fs::write(path, contents), "write", path)
+    }
+
+    /// Changes to one build of one of the image's own binaries, the guest
+    /// file `guest`. The changed copy is `<dir>/patched/<name>`.
     struct Patch {
         guest: &'static str,
+        name: &'static str,
+        edits: &'static [Edit],
+    }
+
+    /// At `offset` in the file the bytes `old` become `new` (as many).
+    struct Edit {
         offset: usize,
         old: &'static [u8],
         new: &'static [u8],
-        name: &'static str,
     }
 
-    const PATCHES_30: &[Patch] = &[
-        // Android 11's ranchu mapper sends a buffer's pixels to the host as
-        // a guest physical address (rcUpdateColorBufferDMA after
-        // bindDmaDirectly), for the host to read the guest's memory. The
-        // renderer cannot: the memory is a memfd in the guest process
-        // (/dev/goldfish_address_space, card E11). The call takes the
-        // function pointer of rcUpdateColorBuffer instead (0xc8 in the
-        // encoder, not 0x118), which has the same arguments but the last
-        // and sends the pixels in the stream. The image's YUV buffers then
-        // get the wrong size; the renderer has no YUV formats either.
+    const ENCODER64: &str = "/vendor/lib64/lib_renderControl_enc.so";
+
+    /// `ret`, for a function to return at once.
+    const RET64: [u8; 8] = [0xc0, 0x03, 0x5f, 0xd6, 0x1f, 0x20, 0x03, 0xd5];
+    /// `mov w0, #0; ret`.
+    const ZERO64: [u8; 8] = [0x00, 0x00, 0x80, 0x52, 0xc0, 0x03, 0x5f, 0xd6];
+
+    /// Android 11 to 13's graphics mapper sends a buffer's pixels to the
+    /// host as a guest physical address (rcUpdateColorBufferDMA after
+    /// bindDmaDirectly), for the host to read the guest's memory. The
+    /// renderer cannot: the memory is a memfd in the guest process
+    /// (/dev/goldfish_address_space, card E11), and stopped at the call.
+    ///
+    /// The function that encodes that call becomes one that calls the
+    /// encoder of rcUpdateColorBuffer, which sends the pixels in the stream,
+    /// as a picture of `pixels_size` pixels of one byte: the exact size,
+    /// also for YUV buffers. The renderer finds the pixels' format and type
+    /// in x and y, which are otherwise 0 (`rcUpdateColorBuffer` there).
+    ///
+    /// The function that encodes rcReadColorBufferYUV returns at once. The
+    /// mapper calls it before the CPU uses a YUV buffer, but only the CPU
+    /// ever writes those, in memory every process has mapped, so what it
+    /// would fetch is there already. It took more of a video decoder's time
+    /// than decoding: 720p video stood still. So does the one that encodes
+    /// rcColorBufferCacheFlush, called at each lock: the renderer has
+    /// nothing to do for it and answers 0, but the wait took a tenth of the
+    /// decoder's time.
+    ///
+    /// Each entry is one build of the library; the addresses are what its
+    /// renderControl_encoder_context_t constructor stores at 0x118, 0xc8,
+    /// 0x178 and 0xb8 (32-bit: 0x8c, 0x64, 0xbc and 0x5c).
+    const PATCHES: &[Patch] = &[
+        // Android 11, the emulator's image.
         Patch {
-            guest: "/vendor/lib64/hw/android.hardware.graphics.mapper@3.0-impl-ranchu.so",
-            offset: 0x4ea8,
-            old: &[0x0a, 0x8c, 0x40, 0xf9],
-            new: &[0x0a, 0x64, 0x40, 0xf9],
-            name: "mapper@3.0-impl-ranchu.so",
+            guest: ENCODER64,
+            name: "lib_renderControl_enc.so",
+            edits: &[
+                Edit {
+                    offset: 0x6660,
+                    old: &[0xff, 0xc3, 0x01, 0xd1, 0xfd, 0x7b, 0x03, 0xa9],
+                    new: &ZERO64,
+                },
+                Edit {
+                    offset: 0x7a44,
+                    old: &[
+                        0xff, 0x83, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9, 0xfb, 0x2b, 0x00, 0xf9,
+                        0xfa, 0x67, 0x06, 0xa9, 0xf8, 0x5f, 0x07, 0xa9, 0xf6, 0x57, 0x08, 0xa9,
+                        0xf4, 0x4f, 0x09, 0xa9,
+                    ],
+                    new: &[
+                        0xe2, 0x03, 0x06, 0x2a, // mov w2, w6: x = format
+                        0xe3, 0x03, 0x07, 0x2a, // mov w3, w7: y = type
+                        0xe4, 0x0b, 0x40, 0xb9, // ldr w4, [sp, #8]: width = pixels_size
+                        0x25, 0x00, 0x80, 0x52, // mov w5, #1: height
+                        0x26, 0x21, 0x83, 0x52, // mov w6, #0x1909: format = GL_LUMINANCE
+                        0x27, 0x80, 0x82, 0x52, // mov w7, #0x1401: type = GL_UNSIGNED_BYTE
+                        0xfd, 0xfb, 0xff, 0x17, // b rcUpdateColorBuffer's encoder
+                    ],
+                },
+                Edit {
+                    offset: 0x922c,
+                    old: &[0xff, 0x03, 0x02, 0xd1, 0xfd, 0x7b, 0x03, 0xa9],
+                    new: &RET64,
+                },
+            ],
+        },
+        // Android 11, Nestbox's ROM.
+        Patch {
+            guest: ENCODER64,
+            name: "lib_renderControl_enc.so",
+            edits: &[
+                Edit {
+                    offset: 0x6600,
+                    old: &[0xff, 0xc3, 0x01, 0xd1, 0xfd, 0x7b, 0x03, 0xa9],
+                    new: &ZERO64,
+                },
+                Edit {
+                    offset: 0x79e4,
+                    old: &[
+                        0xff, 0x83, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9, 0xfb, 0x2b, 0x00, 0xf9,
+                        0xfa, 0x67, 0x06, 0xa9, 0xf8, 0x5f, 0x07, 0xa9, 0xf6, 0x57, 0x08, 0xa9,
+                        0xf4, 0x4f, 0x09, 0xa9,
+                    ],
+                    new: &[
+                        0xe2, 0x03, 0x06, 0x2a, // mov w2, w6: x = format
+                        0xe3, 0x03, 0x07, 0x2a, // mov w3, w7: y = type
+                        0xe4, 0x0b, 0x40, 0xb9, // ldr w4, [sp, #8]: width = pixels_size
+                        0x25, 0x00, 0x80, 0x52, // mov w5, #1: height
+                        0x26, 0x21, 0x83, 0x52, // mov w6, #0x1909: format = GL_LUMINANCE
+                        0x27, 0x80, 0x82, 0x52, // mov w7, #0x1401: type = GL_UNSIGNED_BYTE
+                        0xfd, 0xfb, 0xff, 0x17, // b rcUpdateColorBuffer's encoder
+                    ],
+                },
+                Edit {
+                    offset: 0x91cc,
+                    old: &[0xff, 0x03, 0x02, 0xd1, 0xfd, 0x7b, 0x03, 0xa9],
+                    new: &RET64,
+                },
+            ],
+        },
+        // Android 12.
+        Patch {
+            guest: ENCODER64,
+            name: "lib_renderControl_enc.so",
+            edits: &[
+                Edit {
+                    offset: 0x7dac,
+                    old: &[0xff, 0x03, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9],
+                    new: &ZERO64,
+                },
+                Edit {
+                    offset: 0x945c,
+                    old: &[
+                        0xff, 0xc3, 0x02, 0xd1, 0xfd, 0x7b, 0x05, 0xa9, 0xfb, 0x33, 0x00, 0xf9,
+                        0xfa, 0x67, 0x07, 0xa9, 0xf8, 0x5f, 0x08, 0xa9, 0xf6, 0x57, 0x09, 0xa9,
+                        0xf4, 0x4f, 0x0a, 0xa9,
+                    ],
+                    new: &[
+                        0xe2, 0x03, 0x06, 0x2a, // mov w2, w6: x = format
+                        0xe3, 0x03, 0x07, 0x2a, // mov w3, w7: y = type
+                        0xe4, 0x0b, 0x40, 0xb9, // ldr w4, [sp, #8]: width = pixels_size
+                        0x25, 0x00, 0x80, 0x52, // mov w5, #1: height
+                        0x26, 0x21, 0x83, 0x52, // mov w6, #0x1909: format = GL_LUMINANCE
+                        0x27, 0x80, 0x82, 0x52, // mov w7, #0x1401: type = GL_UNSIGNED_BYTE
+                        0x74, 0xfb, 0xff, 0x17, // b rcUpdateColorBuffer's encoder
+                    ],
+                },
+                Edit {
+                    offset: 0xae80,
+                    old: &[0xff, 0x03, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9],
+                    new: &RET64,
+                },
+            ],
+        },
+        // Android 13.
+        Patch {
+            guest: ENCODER64,
+            name: "lib_renderControl_enc.so",
+            edits: &[
+                Edit {
+                    offset: 0x7db8,
+                    old: &[0xff, 0x03, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9],
+                    new: &ZERO64,
+                },
+                Edit {
+                    offset: 0x9438,
+                    old: &[
+                        0xff, 0xc3, 0x02, 0xd1, 0xfd, 0x7b, 0x05, 0xa9, 0xfd, 0x43, 0x01, 0x91,
+                        0xfb, 0x33, 0x00, 0xf9, 0xfa, 0x67, 0x07, 0xa9, 0xf8, 0x5f, 0x08, 0xa9,
+                        0xf6, 0x57, 0x09, 0xa9,
+                    ],
+                    new: &[
+                        0xe2, 0x03, 0x06, 0x2a, // mov w2, w6: x = format
+                        0xe3, 0x03, 0x07, 0x2a, // mov w3, w7: y = type
+                        0xe4, 0x0b, 0x40, 0xb9, // ldr w4, [sp, #8]: width = pixels_size
+                        0x25, 0x00, 0x80, 0x52, // mov w5, #1: height
+                        0x26, 0x21, 0x83, 0x52, // mov w6, #0x1909: format = GL_LUMINANCE
+                        0x27, 0x80, 0x82, 0x52, // mov w7, #0x1401: type = GL_UNSIGNED_BYTE
+                        0x7a, 0xfb, 0xff, 0x17, // b rcUpdateColorBuffer's encoder
+                    ],
+                },
+                Edit {
+                    offset: 0xae20,
+                    old: &[0xff, 0x43, 0x02, 0xd1, 0xfd, 0x7b, 0x04, 0xa9],
+                    new: &RET64,
+                },
+            ],
+        },
+        // Android 11, Nestbox's ROM, 32-bit (Thumb): the codecs use it. The
+        // same, but only x and y are in registers.
+        Patch {
+            guest: "/vendor/lib/lib_renderControl_enc.so",
+            name: "lib_renderControl_enc-32.so",
+            edits: &[
+                Edit {
+                    offset: 0x3564,
+                    old: &[0x2d, 0xe9, 0xf0, 0x43],
+                    new: &[0x00, 0x20, 0x70, 0x47], // movs r0, #0; bx lr
+                },
+                Edit {
+                    offset: 0x3f00,
+                    old: &[
+                        0x2d, 0xe9, 0xf0, 0x4f, 0x89, 0xb0, 0x07, 0x46, 0x3d, 0x48, 0x78, 0x44,
+                        0xd0, 0xf8, 0x00, 0xa0, 0xda, 0xf8, 0x00, 0x00, 0xdd, 0xf8, 0x5c, 0x80,
+                        0x08, 0x90, 0xd7, 0xe9, 0x31, 0x94, 0xcd, 0xe9, 0x02, 0x21, 0x20, 0x46,
+                        0xd4, 0xf8, 0x00, 0xb0,
+                    ],
+                    new: &[
+                        0x02, 0x9a, // ldr r2, [sp, #8]: x = format
+                        0x03, 0x9b, // ldr r3, [sp, #12]: y = type
+                        0xdd, 0xf8, 0x14, 0xc0, // ldr ip, [sp, #20]
+                        0xcd, 0xf8, 0x00, 0xc0, // str ip, [sp]: width = pixels_size
+                        0x4f, 0xf0, 0x01, 0x0c, // mov ip, #1
+                        0xcd, 0xf8, 0x04, 0xc0, // str ip, [sp, #4]: height
+                        0x41, 0xf6, 0x09, 0x1c, // movw ip, #0x1909
+                        0xcd, 0xf8, 0x08, 0xc0, // str ip, [sp, #8]: format
+                        0x41, 0xf2, 0x01, 0x4c, // movw ip, #0x1401
+                        0xcd, 0xf8, 0x0c, 0xc0, // str ip, [sp, #12]: type
+                        0xff, 0xf7, 0x14, 0xbc, // b.w rcUpdateColorBuffer's encoder
+                    ],
+                },
+                Edit {
+                    offset: 0x49c0,
+                    old: &[0x2d, 0xe9],
+                    new: &[0x70, 0x47], // bx lr
+                },
+            ],
         },
     ];
 
-    /// Android 12's mapper: the same call, now through x24 (the encoder)
-    /// with x and y passed as 0.
-    const PATCHES_31: &[Patch] = &[Patch {
-        guest: "/vendor/lib64/hw/android.hardware.graphics.mapper@3.0-impl-ranchu.so",
-        offset: 0x4edc,
-        old: &[0x08, 0x8f, 0x40, 0xf9],
-        new: &[0x08, 0x67, 0x40, 0xf9],
-        name: "mapper@3.0-impl-ranchu.so",
-    }];
-
-    /// Android 13's mapper: the same call through x23.
-    const PATCHES_33: &[Patch] = &[Patch {
-        guest: "/vendor/lib64/hw/android.hardware.graphics.mapper@3.0-impl-ranchu.so",
-        offset: 0x4f4c,
-        old: &[0xe8, 0x8e, 0x40, 0xf9],
-        new: &[0xe8, 0x66, 0x40, 0xf9],
-        name: "mapper@3.0-impl-ranchu.so",
-    }];
-
     /// Writes the patched copy of each binary whose bytes are the expected
     /// ones to `<dir>/patched` and returns the bindings for them. A binary
-    /// that differs (another build of the image) is left alone.
+    /// for which that holds for none of its patches (another build of the
+    /// image) is left alone.
     fn patched_binaries(dir: &Path, patches: &[Patch]) -> Res<Vec<(String, PathBuf)>> {
         let out = dir.join("patched");
         let mut bound = Vec::new();
-        for p in patches {
+        for (i, p) in patches.iter().enumerate() {
+            let done = |b: &(String, PathBuf)| b.0 == p.guest;
+            if bound.iter().any(done) {
+                continue;
+            }
             let src = guest_to_host(&dir.join("root"), p.guest.as_bytes());
             let Ok(mut data) = fs::read(&src) else {
                 continue;
             };
-            let end = p.offset + p.old.len();
-            if data.get(p.offset..end) != Some(p.old) {
-                eprintln!("nb-run: {} is not the expected build; not patched", p.guest);
+            let expected = |e: &Edit| data.get(e.offset..e.offset + e.old.len()) == Some(e.old);
+            if !p.edits.iter().all(expected) {
+                if !patches[i + 1..].iter().any(|q| q.guest == p.guest) {
+                    eprintln!("nb-run: {} is not an expected build; not patched", p.guest);
+                }
                 continue;
             }
-            data[p.offset..end].copy_from_slice(p.new);
+            for e in p.edits {
+                data[e.offset..e.offset + e.new.len()].copy_from_slice(e.new);
+            }
             ctx(fs::create_dir_all(&out), "create", &out)?;
             let dst = out.join(p.name);
             if fs::read(&dst).ok().as_deref() != Some(&data[..]) {
@@ -1038,8 +1254,21 @@ mod android {
                 .split_whitespace()
                 .any(|w| w == "androidboot.nestbox.su=1");
         }
-        let prof = rom.boot(nb_supervisor::profile::Options { gpu, su, trace })?;
+        let mut prof = rom.boot(nb_supervisor::profile::Options { gpu, su, trace })?;
         let goldfish = prof.bits & PROFILE_GOLDFISH != 0;
+        // An image without the OMX codecs it lists (vintf.rs): Codec2 has
+        // them all, which the ROM's boot properties turn off, and an
+        // encoder's input surface is made in its own process (-1).
+        let vintf_files = nb_supervisor::vintf::without_missing_omx(&dir.join("root"));
+        if !vintf_files.is_empty() {
+            for (k, v) in [
+                ("debug.stagefright.ccodec", "4"),
+                ("debug.stagefright.c2inputsurface", "-1"),
+            ] {
+                prof.props.retain(|(o, _)| o != k);
+                prof.props.push((k.into(), v.into()));
+            }
+        }
         // The running guest's mode is kept next to init.pid, for commands
         // that join it.
         let display_file = dir.join("display");
@@ -1275,7 +1504,7 @@ mod android {
 ",
             ),
         ] {
-            ctx(fs::write(vm.join(name), value), "write", &vm.join(name))?;
+            put(boot, &vm.join(name), value)?;
         }
         // Android 9's init writes the highest value it can and reads it
         // back; one it cannot read is a security failure (it reboots).
@@ -1306,22 +1535,19 @@ mod android {
         // one harmless entry: an empty fstab counts as an error, and init only
         // continues to the later boot stages after a successful mount_all.
         let fstab = dir.join("fstab");
-        ctx(
-            fs::write(
-                &fstab,
-                "tmpfs /mnt/nbox tmpfs defaults defaults
-",
-            ),
-            "write",
+        put(
+            boot,
             &fstab,
+            "tmpfs /mnt/nbox tmpfs defaults defaults
+",
         )?;
         // The guest's view of mounts and filesystems (static until the
         // virtual mount table of card C4 exists).
         let mounts = dir.join("mounts");
-        ctx(
-            fs::write(
-                &mounts,
-                "rootfs / rootfs ro,seclabel 0 0\n\
+        put(
+            boot,
+            &mounts,
+            "rootfs / rootfs ro,seclabel 0 0\n\
                  tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,mode=755 0 0\n\
                  devpts /dev/pts devpts rw,seclabel,relatime,mode=600 0 0\n\
                  proc /proc proc rw,relatime 0 0\n\
@@ -1329,36 +1555,27 @@ mod android {
                  /dev/block/vda /system ext4 ro,seclabel,relatime,data=ordered 0 0\n\
                  /dev/block/vdb /cache ext4 rw,seclabel,nosuid,nodev,noatime,data=ordered 0 0\n\
                  /dev/block/vdc /data ext4 rw,seclabel,nosuid,nodev,noatime,data=ordered 0 0\n",
-            ),
-            "write",
-            &mounts,
         )?;
         let filesystems = dir.join("filesystems");
-        ctx(
-            fs::write(
-                &filesystems,
-                "nodev\tsysfs\nnodev\trootfs\nnodev\ttmpfs\nnodev\tproc\nnodev\tdevpts\n\
-                 \text4\n\tvfat\nnodev\tselinuxfs\nnodev\tfuse\nnodev\tsdcardfs\n",
-            ),
-            "write",
+        put(
+            boot,
             &filesystems,
+            "nodev\tsysfs\nnodev\trootfs\nnodev\ttmpfs\nnodev\tproc\nnodev\tdevpts\n\
+                 \text4\n\tvfat\nnodev\tselinuxfs\nnodev\tfuse\nnodev\tsdcardfs\n",
         )?;
         // The kernel's wakeup sources, which BatteryStats reads: one with some
         // time. Without the file, or with only zero times, system_server
         // reports a "terrible failure", which kills it this early in its
         // start (Log.wtf before the activity manager is registered).
         let wakeup = dir.join("wakeup_sources");
-        ctx(
-            fs::write(
-                &wakeup,
-                concat!(
-                    "name\t\tactive_count\tevent_count\twakeup_count\texpire_count\t",
-                    "active_since\ttotal_time\tmax_time\tlast_change\tprevent_suspend_time\n",
-                    "nestbox\t\t1\t1\t0\t0\t0\t1\t1\t1\t0\n",
-                ),
-            ),
-            "write",
+        put(
+            boot,
             &wakeup,
+            concat!(
+                "name\t\tactive_count\tevent_count\twakeup_count\texpire_count\t",
+                "active_since\ttotal_time\tmax_time\tlast_change\tprevent_suspend_time\n",
+                "nestbox\t\t1\t1\t0\t0\t0\t1\t1\t1\t0\n",
+            ),
         )?;
         let disabled = dir.join("disabled");
         let devtree = dir.join("devicetree");
@@ -1423,21 +1640,14 @@ mod android {
                 ("operstate", "up".to_string()),
                 ("carrier", "1".to_string()),
             ] {
-                ctx(
-                    fs::write(d.join(file), format!("{value}\n")),
-                    "write",
-                    &d.join(file),
-                )?;
+                put(boot, &d.join(file), format!("{value}\n"))?;
             }
         }
         let if_inet6 = dir.join("if_inet6");
-        ctx(
-            fs::write(
-                &if_inet6,
-                "00000000000000000000000000000001 01 80 10 80       lo\n",
-            ),
-            "write",
+        put(
+            boot,
             &if_inet6,
+            "00000000000000000000000000000001 01 80 10 80       lo\n",
         )?;
         let hw = &prof.hardware;
         let mut bound: Vec<(String, PathBuf)> = vec![
@@ -1473,10 +1683,14 @@ mod android {
                 // What bpfloader would have pinned, for the shim's stand-in
                 // maps: Android 13's users check each map's sizes.
                 let maps = dir.join("run/bpf");
-                match nb_supervisor::bpfmaps::write_all(&dir.join("root"), &maps) {
-                    Ok(n) if trace => eprintln!("nb-run: {n} BPF map records"),
-                    Ok(_) => {}
-                    Err(e) => eprintln!("nb-run: BPF map records: {e}"),
+                // At boot only (`put`): Android 13's system_server aborted
+                // when it opened a map while a command joined the guest.
+                if boot || !maps.exists() {
+                    match nb_supervisor::bpfmaps::write_all(&dir.join("root"), &maps) {
+                        Ok(n) if trace => eprintln!("nb-run: {n} BPF map records"),
+                        Ok(_) => {}
+                        Err(e) => eprintln!("nb-run: BPF map records: {e}"),
+                    }
                 }
                 // netd attaches its programs (the shim's stand-in, ebpf.rs)
                 // to the cgroup v2 root, which it looks up in init's
@@ -1499,7 +1713,7 @@ mod android {
                 rc.extend_from_slice(&name);
                 rc.extend_from_slice(&path);
                 let rc_path = dir.join("cgroup.rc");
-                ctx(fs::write(&rc_path, rc), "write", &rc_path)?;
+                put(boot, &rc_path, rc)?;
                 bound.push(("/dev/cgroup_info/cgroup.rc".into(), rc_path));
                 // Android 12's emulator image has a real Bluetooth HAL
                 // (btlinux), which needs an HCI device an app cannot open:
@@ -1509,16 +1723,13 @@ mod android {
                 // handheld_core_hardware.xml; unavailable-feature removes
                 // them wherever they come from.
                 let no_bt = dir.join("no-bluetooth.xml");
-                ctx(
-                    fs::write(
-                        &no_bt,
-                        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    \
+                put(
+                    boot,
+                    &no_bt,
+                    "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    \
                          <unavailable-feature name=\"android.hardware.bluetooth\" />\n    \
                          <unavailable-feature name=\"android.hardware.bluetooth_le\" />\n\
                          </permissions>\n",
-                    ),
-                    "write",
-                    &no_bt,
                 )?;
                 for f in [
                     "android.hardware.bluetooth.xml",
@@ -1539,10 +1750,10 @@ mod android {
                     // of an empty chain: system_server fails to start when
                     // netd cannot parse them.
                     let ipt = dir.join("iptables-restore");
-                    ctx(
-                        fs::write(
-                            &ipt,
-                            r##"#!/system/bin/sh
+                    put(
+                        boot,
+                        &ipt,
+                        r##"#!/system/bin/sh
 # Nestbox: accepts every rule batch, applies none.
 while IFS= read -r line; do
     case "$line" in
@@ -1556,9 +1767,6 @@ while IFS= read -r line; do
     esac
 done
 "##,
-                        ),
-                        "write",
-                        &ipt,
                     )?;
                     ctx(
                         fs::set_permissions(&ipt, fs::Permissions::from_mode(0o755)),
@@ -1604,12 +1812,7 @@ done
                 bound.push((format!("/linkerconfig/{sub}"), d));
             }
             bound.push(("/linkerconfig".into(), lc.join("bootstrap")));
-            let patches = match rom.android_api {
-                33.. => PATCHES_33,
-                31..=32 => PATCHES_31,
-                _ => PATCHES_30,
-            };
-            bound.extend(patched_binaries(&dir, patches)?);
+            bound.extend(patched_binaries(&dir, PATCHES)?);
         }
         if goldfish {
             // Android 9's emulator network script starts a DHCP client on
@@ -1625,7 +1828,7 @@ done
             // converts.
             if rom.android_api < 21 {
                 let conf = dir.join("audio_policy.conf");
-                ctx(fs::write(&conf, crate::AUDIO_POLICY_4), "write", &conf)?;
+                put(boot, &conf, crate::AUDIO_POLICY_4)?;
                 bound.push(("/system/etc/audio_policy.conf".into(), conf));
             }
         }
@@ -1670,6 +1873,15 @@ done
             ] {
                 bound.push((g.into(), s.clone()));
             }
+        }
+        for (guest, text) in &vintf_files {
+            // vendor-manifest.xml and compatibility_matrix.N.xml.
+            let name = guest.rsplit('/').next().unwrap_or(guest);
+            let path = dir.join(name.replace("manifest", "vendor-manifest"));
+            if boot || !path.exists() {
+                ctx(fs::write(&path, text), "write", &path)?;
+            }
+            bound.push((format!("/{guest}"), path));
         }
         if dir.join("vendor-build.prop").exists() {
             bound.push(("/vendor/build.prop".into(), dir.join("vendor-build.prop")));
@@ -1937,7 +2149,13 @@ done
         // shell would; never in place of Nestbox's own variables.
         let mut joined: Vec<(String, String)> = Vec::new();
         if !boot {
-            for rc in ["init.rc", "init.environ.rc"] {
+            // The last one is Android 12's and later: derive_classpath
+            // writes the class paths there at boot.
+            for rc in [
+                "init.rc",
+                "init.environ.rc",
+                "data/system/environ/classpath",
+            ] {
                 if let Ok(text) = fs::read_to_string(dir.join("root").join(rc)) {
                     for (k, v) in nb_supervisor::profile::init_exports(&text) {
                         joined.retain(|(o, _)| *o != k);
