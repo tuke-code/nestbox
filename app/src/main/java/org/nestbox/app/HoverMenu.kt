@@ -622,9 +622,6 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
             }
         }
         HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") { reloadDiag() }
-        HoverToolRow(Icons.Filled.Home, Color(0xFF93A0AD), "客户机主屏幕", "返回客户机桌面", "主页") {
-            close(); actions.guestKey(GuestKeys.HOME)
-        }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
     }
 }
