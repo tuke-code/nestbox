@@ -498,7 +498,7 @@ open class VmService : Service() {
         // The guest's microphone: the phone's if the user turned it on and
         // allowed it, else silence; a test tone in debuggable builds' tests.
         val tone = if (debuggable) Vm.micTestTone(dir) else 0
-        val useMic = tone == 0 && Library.settings(dir).microphone && Vm.mayRecord(this) &&
+        val useMic = tone == 0 && Library.settings(dir).microphone && HardwareStore.load(dir).micMode == "host" && Vm.mayRecord(this) &&
             goForeground(microphone = true)
         AudioIn.connect(File(dir, "run/mic"), useMic = useMic, toneHz = tone, logLevels = debuggable)
         // Off (card K7): the guest and the phone keep separate clipboards.
