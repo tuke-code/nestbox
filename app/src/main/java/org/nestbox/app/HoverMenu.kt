@@ -250,18 +250,19 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
     var installed by remember { mutableStateOf(setOf<String>()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        // Names and sizes first (fast): the list shows at once, the icons fill in after.
-        if (HoverAppsCache.apps == null) {
-            val l = withContext(Dispatchers.IO) {
-                val pm = ctx.packageManager
-                val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
-                    .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-                pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
-                    .distinctBy { it.packageName }
-                    .filter { it.packageName != ctx.packageName }
-                    .map { ai -> HostAppItem(ai.packageName, pm.getApplicationLabel(ai).toString(), File(ai.sourceDir).length(), null) }
-                    .sortedBy { it.name.lowercase() }
-            }
+        // Names and sizes first (fast): the cached list is on screen at once, then a
+        // fresh query (the phone may have installed an app since) replaces it.
+        val l = withContext(Dispatchers.IO) {
+            val pm = ctx.packageManager
+            val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+            pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
+                .distinctBy { it.packageName }
+                .filter { it.packageName != ctx.packageName }
+                .map { ai -> HostAppItem(ai.packageName, pm.getApplicationLabel(ai).toString(), File(ai.sourceDir).length(), null) }
+                .sortedBy { it.name.lowercase() }
+        }
+        if (l != HoverAppsCache.apps) {
             HoverAppsCache.apps = l
             apps = l
         }
