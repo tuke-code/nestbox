@@ -1,0 +1,237 @@
+package org.nestbox.app
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * The 0.8.5-style floating card: a header, the 系统 / 应用 / 文件 / 工具 tabs and
+ * the quick buttons. The virtual phone's own menu (0.5.0) lives in the 工具
+ * tab; 系统 is the info panel, 应用 and 文件 browse the guest.
+ */
+private enum class HoverTab(val label: String) { Info("系统"), Apps("应用"), Files("文件"), Tools("工具") }
+
+private val HP_BG = Color(0xF2151922)
+private val HP_LINE = Color(0xFF2A3340)
+private val HP_ACCENT = Color(0xFF7FD6C2)
+private val HP_TEXT = Color(0xFFE8EDF2)
+private val HP_DIM = Color(0xFF93A0AD)
+private val HP_CHIP = Color(0xFF232D3A)
+
+@Composable
+fun HoverMenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
+    var tab by remember { mutableStateOf(HoverTab.Info) }
+    Box(
+        Modifier
+            .width(340.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(HP_BG)
+            .border(1.dp, HP_LINE, RoundedCornerShape(24.dp))
+            .padding(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(HP_ACCENT))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    state.name.ifEmpty { "虚拟机" },
+                    color = HP_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text("›", color = HP_DIM, fontSize = 20.sp,
+                    modifier = Modifier.clickable { close() }.padding(horizontal = 6.dp))
+            }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(0xFF1B2230)).padding(3.dp),
+            ) {
+                HoverTab.entries.forEach { t ->
+                    Box(
+                        Modifier.weight(1f).clip(RoundedCornerShape(50))
+                            .background(if (tab == t) Color(0xFF2C3644) else Color.Transparent)
+                            .clickable { tab = t }
+                            .padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(t.label, color = if (tab == t) HP_TEXT else HP_DIM, fontSize = 12.sp) }
+                }
+            }
+            when (tab) {
+                HoverTab.Info -> HoverInfoTab(state, actions, close, askStop)
+                HoverTab.Apps -> HoverAppsTab(state, actions, close)
+                HoverTab.Files -> HoverFilesTab(state)
+                HoverTab.Tools -> HoverToolsTab(state, actions, close, askStop)
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(k: String, v: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(k, color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(v, color = HP_TEXT, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
+    val scr = state.screen
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        InfoRow("系统", listOfNotNull(
+            if (state.androidApi > 0) "Android ${state.androidApi}" else null,
+            state.name.ifEmpty { null },
+        ).joinToString(" · ").ifEmpty { "—" })
+        InfoRow("显示", if (scr != null) "${scr.width}×${scr.height} · ${scr.dpi} dpi" else "—")
+        InfoRow("渲染", when {
+            state.gpu -> "手机 GPU"
+            state.rendered -> "SwiftShader（CPU）"
+            else -> "系统软件渲染"
+        })
+        InfoRow("实时 FPS", if (state.fps >= 0) "${state.fps}" else "—")
+        InfoRow("手机", "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
+        InfoRow("引擎", "Nestbox 0.5.0")
+        Spacer(Modifier.size(2.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ActionChip("进入") { close() }
+            ActionChip("统计") { close(); actions.stats() }
+            ActionChip("主页") { close(); actions.guestKey(GuestKeys.HOME) }
+            ActionChip("返回") { close(); actions.guestKey(GuestKeys.BACK) }
+            ActionChip("停止", fg = Color(0xFFFF8A80)) { askStop() }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ActionChip("音量 −", Modifier.weight(1f)) { actions.guestKey(114) }
+            ActionChip("音量 ＋", Modifier.weight(1f)) { actions.guestKey(115) }
+            ActionChip("电源", Modifier.weight(1f)) { actions.guestKey(116) }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ActionChip(
+    label: String,
+    modifier: Modifier = Modifier.weight(1f),
+    fg: Color = HP_TEXT,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier.clip(RoundedCornerShape(10.dp)).background(HP_CHIP).clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = fg, fontSize = 12.sp, maxLines = 1) }
+}
+
+@Composable
+private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit) {
+    val ctx = LocalContext.current
+    var list by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(state.containerId) {
+        list = withContext(Dispatchers.IO) {
+            val r = GuestShell.run(ctx, listOf("/system/bin/pm", "list", "packages", "-3"), 20, state.containerId)
+            r.output.lineSequence().filter { it.startsWith("package:") }
+                .map { it.removePrefix("package:") }.sorted().toList()
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("已安装的应用 ${list?.size ?: ""}", color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text("安装应用…", color = HP_ACCENT, fontSize = 12.sp,
+                modifier = Modifier.clickable { close(); actions.installApp() }.padding(4.dp))
+        }
+        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+            val l = list
+            if (l == null) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
+            else if (l.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
+            else l.forEach { Text(it, color = HP_TEXT, fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun HoverFilesTab(state: DisplayMenuState) {
+    val ctx = LocalContext.current
+    var rel by remember { mutableStateOf("") }
+    val root = remember(state.containerId) {
+        File(Vm.containerDir(ctx, state.containerId), "root/data/media/0")
+    }
+    val entries = remember(rel) {
+        File(root, rel).listFiles()?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })) ?: emptyList()
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("/sdcard/${rel}", color = HP_DIM, fontSize = 12.sp, modifier = Modifier.weight(1f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (rel.isNotEmpty()) Text("上一级", color = HP_ACCENT, fontSize = 12.sp,
+                modifier = Modifier.clickable { rel = rel.substringBeforeLast('/', "") }.padding(4.dp))
+        }
+        Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+            if (entries.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
+            entries.forEach { f ->
+                Text(
+                    (if (f.isDirectory) "[目录] " else "") + f.name +
+                        (if (f.isDirectory) "" else "  ${f.length() / 1024} KB"),
+                    color = HP_TEXT, fontSize = 12.sp,
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(enabled = f.isDirectory) {
+                            rel = (if (rel.isEmpty()) f.name else "$rel/${f.name}")
+                        }
+                        .padding(vertical = 3.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, close: () -> Unit, askStop: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ToolRow("安装应用…") { close(); actions.installApp() }
+        ToolRow("截屏") { close(); actions.screenshot() }
+        ToolRow("统计") { close(); actions.stats() }
+        ToolRow(if (state.fpsHud) "Trinity FPS HUD（覆盖层可见）" else "Trinity FPS HUD") { actions.toggleFpsHud() }
+        ToolRow("设置") { close(); actions.openSettings() }
+        ToolRow("返回 Nestbox") { close(); actions.backToNestbox() }
+        ToolRow("停止虚拟机", fg = Color(0xFFFF8A80)) { askStop() }
+    }
+}
+
+@Composable
+private fun ToolRow(label: String, fg: Color = HP_TEXT, onClick: () -> Unit) {
+    Text(
+        label, color = fg, fontSize = 13.sp,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+    )
+}
