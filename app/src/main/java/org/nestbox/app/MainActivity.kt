@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -52,15 +53,46 @@ class MainActivity : ComponentActivity() {
 
     /** The first problem the phone check finds (card K6). */
     private var checkProblem by mutableStateOf<String?>(null)
+    /** The "allow file access" dialog is shown once on a start without the permission. */
+    private var askStorage by mutableStateOf(false)
+    private var storagePrompted = false
 
     override fun onResume() {
         super.onResume()
         if (recreateIfLanguageChanged()) return
+        // The 文件 tab lists the phone's /sdcard: ask for all-files access as
+        // soon as the app opens, instead of waiting for the tab to be opened.
+        if (!hasStorageAccess() && !storagePrompted) {
+            storagePrompted = true
+            askStorage = true
+        }
         // Cheap: no root or Shizuku here, only what the app may read.
         thread(name = "nb-checks") {
             val failing = DeviceChecks.evaluate(DeviceProbe.facts(this), AppLanguageStore.effective(this))
                 .firstOrNull { it.state == DeviceChecks.State.FAIL }
             runOnUiThread { checkProblem = failing?.let { "${it.title}: ${it.detail}" } }
+        }
+    }
+
+    private fun hasStorageAccess(): Boolean =
+        if (Build.VERSION.SDK_INT >= 30) android.os.Environment.isExternalStorageManager()
+        else checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+
+    /** Opens the system screen that grants "All files access" (Android 11+) or asks the runtime permission. */
+    private fun requestStorageAccess() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                startActivity(
+                    Intent(
+                        android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:$packageName"),
+                    )
+                )
+            } catch (_: Exception) {
+                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), 2)
         }
     }
 
@@ -242,6 +274,24 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                     )
+                    if (askStorage) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { askStorage = false },
+                            title = { androidx.compose.material3.Text(stringResource(R.string.storage_permission_title)) },
+                            text = { androidx.compose.material3.Text(stringResource(R.string.storage_permission_body)) },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    askStorage = false
+                                    requestStorageAccess()
+                                }) { androidx.compose.material3.Text(stringResource(R.string.storage_permission_grant)) }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { askStorage = false }) {
+                                    androidx.compose.material3.Text(stringResource(R.string.action_cancel))
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
