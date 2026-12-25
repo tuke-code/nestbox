@@ -59,7 +59,7 @@ import java.io.File
  * the quick buttons. The virtual phone's own menu (0.5.0) lives in the 工具
  * tab; 系统 is the info panel, 应用 and 文件 browse the guest.
  */
-private enum class HoverTab(val label: String) { Info("系统"), Apps("应用"), Files("文件"), Tools("工具") }
+private enum class HoverTab(val label: String) { Info(hs("系统", "System")), Apps(hs("应用", "Apps")), Files(hs("文件", "Files")), Tools(hs("工具", "Tools")) }
 
 private val HP_BG = Color(0xF2151922)
 private val HP_LINE = Color(0xFF2A3340)
@@ -92,7 +92,7 @@ fun HoverMenuPanel(state: DisplayMenuState, actions: DisplayMenuActions, close: 
                 Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(HP_ACCENT))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    state.name.ifEmpty { "虚拟机" },
+                    state.name.ifEmpty { hs("虚拟机", "Virtual phone") },
                     color = HP_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -153,38 +153,38 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
     val am = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
     val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        InfoRow("系统", listOfNotNull(
+        InfoRow(hs("系统", "System"), listOfNotNull(
             if (state.androidApi > 0) "Android ${state.androidApi}" else null,
             state.name.ifEmpty { null },
         ).joinToString(" · ").ifEmpty { "—" })
-        InfoRow("显示", if (scr != null) "${scr.width}×${scr.height} · ${scr.dpi} dpi" else "—")
-        InfoRow("渲染", when {
-            state.gpu -> "手机 GPU"
+        InfoRow(hs("显示", "Display"), if (scr != null) "${scr.width}×${scr.height} · ${scr.dpi} dpi" else "—")
+        InfoRow(hs("渲染", "Rendering"), when {
+            state.gpu -> hs("手机 GPU", "Phone GPU")
             state.rendered -> "SwiftShader（CPU）"
-            else -> "系统软件渲染"
+            else -> hs("系统软件渲染", "Guest software rendering")
         })
-        InfoRow("CPU · 内存上限", "${Runtime.getRuntime().availableProcessors()} 核 · ${mi.totalMem / 1024 / 1024 / 1024} GB")
-        InfoRow("实时 FPS", if (state.fps >= 0) "${state.fps}" else "—")
-        InfoRow("虚拟机内存", if (memGb >= 0) String.format(java.util.Locale.US, "%.2f GB", memGb) else "—")
-        InfoRow("主机温度", if (tempC >= 0) "${tempC}°C" else "—")
-        InfoRow("手机", "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
-        InfoRow("引擎", "Nestbox 0.5.0")
+        InfoRow(hs("CPU · 内存上限", "CPU · Memory limit"), hs("${Runtime.getRuntime().availableProcessors()} 核 · ${mi.totalMem / 1024 / 1024 / 1024} GB", "${Runtime.getRuntime().availableProcessors()} cores · ${mi.totalMem / 1024 / 1024 / 1024} GB"))
+        InfoRow(hs("实时 FPS", "Live FPS"), if (state.fps >= 0) "${state.fps}" else "—")
+        InfoRow(hs("虚拟机内存", "Guest memory"), if (memGb >= 0) String.format(java.util.Locale.US, "%.2f GB", memGb) else "—")
+        InfoRow(hs("主机温度", "Phone temperature"), if (tempC >= 0) "${tempC}°C" else "—")
+        InfoRow(hs("手机", "Phone"), "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
+        InfoRow(hs("引擎", "Engine"), "Nestbox 0.5.0")
         Spacer(Modifier.size(2.dp))
         // Order asked for: 返回控制台(返回 NestBox)、返回、主屏幕、最近任务、停止虚拟机，
         // then 音量+、音量−、电源.
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ActionChip("控制台") { close(); actions.backToNestbox() }
-            ActionChip("返回") { close(); actions.guestKey(GuestKeys.BACK) }
-            ActionChip("主屏幕") { close(); actions.guestKey(GuestKeys.HOME) }
+            ActionChip(hs("控制台", "Console")) { close(); actions.backToNestbox() }
+            ActionChip(hs("返回", "Back")) { close(); actions.guestKey(GuestKeys.BACK) }
+            ActionChip(hs("主屏幕", "Home")) { close(); actions.guestKey(GuestKeys.HOME) }
             if (state.hasRecentsKey) {
-                ActionChip("最近任务") { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
+                ActionChip(hs("最近任务", "Recents")) { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
             }
-            ActionChip("停止", fg = Color(0xFFFF8A80)) { askStop() }
+            ActionChip(hs("停止", "Stop"), fg = Color(0xFFFF8A80)) { askStop() }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ActionChip("音量 ＋", Modifier.weight(1f)) { actions.guestKey(115) }
-            ActionChip("音量 −", Modifier.weight(1f)) { actions.guestKey(114) }
-            ActionChip("电源", Modifier.weight(1f)) { actions.guestKey(116) }
+            ActionChip(hs("音量 ＋", "Volume +"), Modifier.weight(1f)) { actions.guestKey(115) }
+            ActionChip(hs("音量 −", "Volume −"), Modifier.weight(1f)) { actions.guestKey(114) }
+            ActionChip(hs("电源", "Power"), Modifier.weight(1f)) { actions.guestKey(116) }
         }
     }
 }
@@ -277,14 +277,14 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (query.isEmpty()) Text("搜索手机应用…", color = HP_DIM, fontSize = 12.sp)
+                    if (query.isEmpty()) Text(hs("搜索手机应用…", "Search phone apps…"), color = HP_DIM, fontSize = 12.sp)
                     inner()
                 }
             },
         )
         Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
-            if (apps == null) Text("读取中…", color = HP_DIM, fontSize = 12.sp)
-            else if (shown.isEmpty()) Text("（空）", color = HP_DIM, fontSize = 12.sp)
+            if (apps == null) Text(hs("读取中…", "Loading…"), color = HP_DIM, fontSize = 12.sp)
+            else if (shown.isEmpty()) Text(hs("（空）", "(empty)"), color = HP_DIM, fontSize = 12.sp)
             shown.forEach { a ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -312,9 +312,9 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                                         installing = null
                                         if (o is ApkInstaller.Outcome.Installed) {
                                             installed = installed + a.pkg
-                                            android.widget.Toast.makeText(ctx, "已安装 " + o.label, android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(ctx, hs("已安装 ", "Installed ") + o.label, android.widget.Toast.LENGTH_SHORT).show()
                                         } else {
-                                            android.widget.Toast.makeText(ctx, "安装失败", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(ctx, hs("安装失败", "Install failed"), android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
@@ -324,9 +324,9 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                     ) {
                         Text(
                         when {
-                            installing == a.pkg -> "安装中…"
-                            a.pkg in installed -> "已安装"
-                            else -> "安装"
+                            installing == a.pkg -> hs("安装中…", "Installing…")
+                            a.pkg in installed -> hs("已安装", "Installed")
+                            else -> hs("安装", "Install")
                         },
                             color = HP_ACCENT, fontSize = 12.sp,
                         )
@@ -362,11 +362,11 @@ private fun HoverFileRow(name: String, isDir: Boolean, sizeBytes: Long, onOpen: 
         Column(Modifier.weight(1f)) {
             Text(name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (isDir) "文件夹" else String.format(java.util.Locale.US, "%.0f KB", sizeBytes / 1024.0),
+                if (isDir) hs("文件夹", "Folder") else String.format(java.util.Locale.US, "%.0f KB", sizeBytes / 1024.0),
                 color = HP_DIM, fontSize = 11.sp,
             )
         }
-        if (isDir) FileBadge("打开") { onOpen() } else FileBadge("复制") { onCopy() }
+        if (isDir) FileBadge(hs("打开", "Open")) { onOpen() } else FileBadge(hs("复制", "Copy")) { onCopy() }
     }
 }
 
@@ -442,7 +442,7 @@ private fun HoverFilesTab(state: DisplayMenuState) {
         }
         if (hostToGuest && !android.os.Environment.isExternalStorageManager()) {
             Text(
-                "需要“所有文件访问权限”才能列出文件 — 点此授权",
+                hs("需要“所有文件访问权限”才能列出文件 — 点此授权", "Needs “All files access” to list files — tap to grant"),
                 color = HP_ACCENT, fontSize = 12.sp,
                 modifier = Modifier.clickable {
                     ctx.startActivity(
@@ -458,7 +458,7 @@ private fun HoverFilesTab(state: DisplayMenuState) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FileBadge("↑ 上级") {
+            FileBadge(hs("↑ 上级", "↑ Up")) {
                 if (hostToGuest) hostDir.parentFile?.takeIf { it.path.startsWith(extRoot.path) }?.let { hostDir = it }
                 else {
                     val trimmed = guestDir.trimEnd('/')
@@ -479,50 +479,50 @@ private fun HoverFilesTab(state: DisplayMenuState) {
         // from / to
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                if (hostToGuest) "来自: ${hostDir.path.replace(extRoot.path, "/sdcard")}" else "来自: $guestDir",
+                if (hostToGuest) hs("来自: ${hostDir.path.replace(extRoot.path, "/sdcard")}", "From: ${hostDir.path.replace(extRoot.path, "/sdcard")}") else hs("来自: $guestDir", "From: $guestDir"),
                 color = HP_DIM, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (hostToGuest) {
                 val alt = if (targetGuestDir == "/sdcard/Download") "/sdcard/Host" else "/sdcard/Download"
-                FileBadge("到: ${targetGuestDir.substringAfterLast('/')}") { targetGuestDir = alt }
+                FileBadge(hs("到: ${targetGuestDir.substringAfterLast('/')}", "To: ${targetGuestDir.substringAfterLast('/')}")) { targetGuestDir = alt }
             } else {
-                FileBadge("到: ${targetHostDir.name}") { targetHostDir = File(extRoot, "Download") }
+                FileBadge(hs("到: ${targetHostDir.name}", "To: ${targetHostDir.name}")) { targetHostDir = File(extRoot, "Download") }
             }
         }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
         // Lazy: /sdcard holds hundreds of entries; only the visible rows are composed.
         LazyColumn(Modifier.fillMaxWidth().height(250.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            if (loading) item { Text("读取中…", color = HP_DIM, fontSize = 12.sp) }
+            if (loading) item { Text(hs("读取中…", "Loading…"), color = HP_DIM, fontSize = 12.sp) }
             if (hostToGuest) {
-                if (hostEntries.isEmpty() && !loading) item { Text("文件夹为空（或无存储权限）", color = HP_DIM, fontSize = 12.sp) }
+                if (hostEntries.isEmpty() && !loading) item { Text(hs("文件夹为空（或无存储权限）", "Folder is empty (or no storage access)"), color = HP_DIM, fontSize = 12.sp) }
                 items(hostEntries, key = { it.absolutePath }) { f ->
                     HoverFileRow(f.name, f.isDirectory, f.length(), onOpen = { hostDir = f }, onCopy = {
-                        status = "正在复制 ${f.name} → $targetGuestDir…"
+                        status = hs("正在复制 ${f.name} → $targetGuestDir…", "Copying ${f.name} → $targetGuestDir…")
                         scope.launch(Dispatchers.IO) {
                             val r = runCatching {
                                 val dst = guestFile(targetGuestDir).apply { mkdirs() }
                                 f.copyTo(File(dst, f.name), overwrite = true)
                             }
                             withContext(Dispatchers.Main) {
-                                status = if (r.isSuccess) "已复制 → $targetGuestDir" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                status = if (r.isSuccess) hs("已复制 → $targetGuestDir", "Copied → $targetGuestDir") else hs("复制失败：${r.exceptionOrNull()?.message?.take(60)}", "Copy failed: ${r.exceptionOrNull()?.message?.take(60)}")
                                 tick++
                             }
                         }
                     })
                 }
             } else {
-                if (guestEntries.isEmpty() && !loading) item { Text("文件夹为空", color = HP_DIM, fontSize = 12.sp) }
+                if (guestEntries.isEmpty() && !loading) item { Text(hs("文件夹为空", "Folder is empty"), color = HP_DIM, fontSize = 12.sp) }
                 items(guestEntries, key = { it.absolutePath }) { f ->
                     HoverFileRow(f.name, f.isDirectory, f.length(), onOpen = { guestDir = "/sdcard/" + f.name }, onCopy = {
-                        status = "正在复制 ${f.name} → 手机 Download…"
+                        status = hs("正在复制 ${f.name} → 手机 Download…", "Copying ${f.name} → phone Download…")
                         scope.launch(Dispatchers.IO) {
                             val r = runCatching {
                                 targetHostDir.mkdirs()
                                 f.copyTo(File(targetHostDir, f.name), overwrite = true)
                             }
                             withContext(Dispatchers.Main) {
-                                status = if (r.isSuccess) "已保存 → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}" else "复制失败：${r.exceptionOrNull()?.message?.take(60)}"
+                                status = if (r.isSuccess) hs("已保存 → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}", "Saved → ${targetHostDir.path.replace(extRoot.path, "/sdcard")}") else hs("复制失败：${r.exceptionOrNull()?.message?.take(60)}", "Copy failed: ${r.exceptionOrNull()?.message?.take(60)}")
                                 tick++
                             }
                         }
@@ -557,21 +557,21 @@ private fun HoverToolRow(icon: ImageVector, accent: Color, title: String, subtit
 private fun readHoverDiagnostics(containerId: String, ctx: android.content.Context): String {
     val dir = Vm.containerDir(ctx, containerId)
     fun tail(f: File, n: Int): String =
-        if (!f.exists()) "（无）" else f.readText().lines().takeLast(n).joinToString("\n")
+        if (!f.exists()) hs("（无）", "(none)") else f.readText().lines().takeLast(n).joinToString("\n")
     fun proc(p: String): String = runCatching { File(p).readText().trim() }.getOrDefault("?")
     val c = Library.containers(ctx.filesDir).firstOrNull { it.id == containerId }
     return buildString {
-        appendLine("== Nestbox 诊断 ==")
+        appendLine(hs("== Nestbox 诊断 ==", "== Nestbox diagnostics =="))
         appendLine("Android ${c?.androidApi ?: "?"} · ${c?.name ?: containerId}")
         val upMs = android.os.SystemClock.elapsedRealtime()
         appendLine("uptime: ${upMs / 3600000}h ${(upMs % 3600000) / 60000}m")
         appendLine("load: ${proc("/proc/loadavg").let { if (it == "?") "n/a" else it }}")
         appendLine()
-        appendLine("== 引擎日志 ==")
+        appendLine(hs("== 引擎日志 ==", "== Engine logs =="))
         appendLine("== supervisor.log ==")
         appendLine(tail(File(dir, "log/supervisor.log"), 40))
         appendLine()
-        appendLine("== 内核日志 (kmsg.log) ==")
+        appendLine(hs("== 内核日志 (kmsg.log) ==", "== Kernel log (kmsg.log) =="))
         appendLine(tail(File(dir, "log/kmsg.log"), 80))
     }
 }
@@ -583,9 +583,9 @@ private fun DiagView(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("客户机诊断", color = HP_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            Text(hs("客户机诊断", "Guest diagnostics"), color = HP_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f))
-            FileBadge("关闭") { onClose() }
+            FileBadge(hs("关闭", "Close")) { onClose() }
         }
         Box(
             Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(12.dp))
@@ -600,15 +600,15 @@ private fun DiagView(
                 Modifier.weight(1f).clip(RoundedCornerShape(50)).background(Color(0xFF3D6AE0))
                     .clickable {
                         ctx.getSystemService(android.content.ClipboardManager::class.java)
-                            ?.setPrimaryClip(android.content.ClipData.newPlainText("Nestbox 诊断", text))
+                            ?.setPrimaryClip(android.content.ClipData.newPlainText(hs("Nestbox 诊断", "Nestbox diagnostics"), text))
                     }.padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("复制", color = Color.White, fontSize = 13.sp) }
+            ) { Text(hs("复制", "Copy"), color = Color.White, fontSize = 13.sp) }
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(50)).background(HP_CHIP)
                     .clickable(onClick = onReload).padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("重新加载", color = HP_TEXT, fontSize = 13.sp) }
+            ) { Text(hs("重新加载", "Reload"), color = HP_TEXT, fontSize = 13.sp) }
         }
     }
 }
@@ -633,21 +633,21 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        HoverToolRow(NbIcons.Screenshot, Color(0xFFFFB74D), "截取画面", "截取客户机画面 → PNG", "截图") { close(); actions.screenshot() }
-        HoverToolRow(NbIcons.Stats, Color(0xFF7FD6C2), "统计", "内存、处理器与存储", "查看") { close(); actions.stats() }
-        HoverToolRow(NbIcons.Speed, Color(0xFF7FD6C2), "Trinity FPS HUD", "覆盖层可见", if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
-        HoverToolRow(Icons.Filled.Settings, Color(0xFF93A0AD), "设置", "虚拟机设置", "打开") { close(); actions.openSettings() }
-        HoverToolRow(HoverCopyIcon, Color(0xFF7FD6C2), "剪贴板同步", "主机 → 客户机 文本", "发送") {
+        HoverToolRow(NbIcons.Screenshot, Color(0xFFFFB74D), hs("截取画面", "Capture screen"), hs("截取客户机画面 → PNG", "Capture the guest screen → PNG"), hs("截图", "Capture")) { close(); actions.screenshot() }
+        HoverToolRow(NbIcons.Stats, Color(0xFF7FD6C2), hs("统计", "Stats"), hs("内存、处理器与存储", "Memory, CPU and storage"), hs("查看", "View")) { close(); actions.stats() }
+        HoverToolRow(NbIcons.Speed, Color(0xFF7FD6C2), "Trinity FPS HUD", hs("覆盖层可见", "Overlay visible"), if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
+        HoverToolRow(Icons.Filled.Settings, Color(0xFF93A0AD), hs("设置", "Settings"), hs("虚拟机设置", "Virtual phone settings"), hs("打开", "Open")) { close(); actions.openSettings() }
+        HoverToolRow(HoverCopyIcon, Color(0xFF7FD6C2), hs("剪贴板同步", "Clipboard sync"), hs("主机 → 客户机 文本", "Phone → guest text"), hs("发送", "Send")) {
             val text = ctx.getSystemService(android.content.ClipboardManager::class.java)
                 ?.primaryClip?.takeIf { it.itemCount > 0 }
                 ?.getItemAt(0)?.coerceToText(ctx)?.toString()
-            if (text.isNullOrEmpty()) status = "手机剪贴板是空的"
+            if (text.isNullOrEmpty()) status = hs("手机剪贴板是空的", "Phone clipboard is empty")
             else {
                 VmClient.offerClipboard(state.containerId, text)
-                status = "已发送到客户机剪贴板"
+                status = hs("已发送到客户机剪贴板", "Sent to the guest clipboard")
             }
         }
-        HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") { reloadDiag() }
+        HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), hs("客户机诊断", "Guest diagnostics"), hs("引擎日志与内核日志", "Engine log and kernel log"), hs("查看", "View")) { reloadDiag() }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
     }
 }
