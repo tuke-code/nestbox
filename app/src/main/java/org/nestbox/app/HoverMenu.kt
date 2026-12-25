@@ -246,7 +246,9 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2230))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     if (a.icon != null) Image(a.icon, null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
                     else Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(HP_CHIP))
@@ -254,13 +256,8 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                         Text(a.name, color = HP_TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(String.format(java.util.Locale.US, "%.1f MB", a.sizeBytes / 1024.0 / 1024.0), color = HP_DIM, fontSize = 11.sp)
                     }
-                    Text(
-                        when {
-                            installing == a.pkg -> "安装中…"
-                            a.pkg in installed -> "已安装"
-                            else -> "安装"
-                        },
-                        color = HP_ACCENT, fontSize = 12.sp, modifier = Modifier
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50)).background(HP_CHIP)
                             .clickable(enabled = installing == null && a.pkg !in installed) {
                                 installing = a.pkg
                                 // installing is blocking (guest shell, pm): never on the main thread
@@ -277,8 +274,19 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                                         }
                                     }
                                 }
-                            }.padding(6.dp),
-                    )
+                            }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                        when {
+                            installing == a.pkg -> "安装中…"
+                            a.pkg in installed -> "已安装"
+                            else -> "安装"
+                        },
+                            color = HP_ACCENT, fontSize = 12.sp,
+                        )
+                    }
                 }
             }
         }
