@@ -167,6 +167,13 @@ open class VmService : Service() {
             return true
         }
 
+        override fun rendererFits(containerId: String, gpu: Boolean): Boolean {
+            val dir = Vm.containerDir(this@VmService, containerId)
+            // Before Android 8 a guest without the GPU draws by itself.
+            if (!gpu && Library.containerApi(dir) < 26) return true
+            return Renderer.fits(cpu = !gpu || wantsCpu(dir))
+        }
+
         override fun stop() {
             main.post { stopGuest() }
         }
@@ -427,12 +434,11 @@ open class VmService : Service() {
         // guests without the GPU draw into the framebuffer themselves.
         val libDir = applicationInfo.nativeLibraryDir
         val api = Library.containerApi(dir)
-        val wantCpu = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
-            File(dir, "renderer-cpu").exists()
+        val wantCpu = wantsCpu(dir)
         // MediaTek and Exynos phones run Mali, whose GLES driver composes SurfaceFlinger's
         // layers wrongly (striped layers, wallpaper hidden). The phone's ANGLE (on Vulkan)
         // draws them correctly, so the GPU renderer uses it there.
-        val soc = Build.SOC_MANUFACTURER ?: ""
+        val soc = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MANUFACTURER ?: "" else ""
         val useAngle = soc.contains("MediaTek", ignoreCase = true) ||
             soc.contains("Exynos", ignoreCase = true)
         val onGpu = s.gpu && !wantCpu &&
@@ -625,6 +631,10 @@ open class VmService : Service() {
             }
         }, STOP_GRACE_MS)
     }
+
+    /** Debuggable builds: SwiftShader even with the GPU on (`nb.py guest boot --cpu-renderer`). */
+    private fun wantsCpu(dir: File) = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+        File(dir, "renderer-cpu").exists()
 
     /** Nothing runs: leave the foreground; stay bound for the UI. */
     private fun finish() {
