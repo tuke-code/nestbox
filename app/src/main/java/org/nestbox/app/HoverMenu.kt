@@ -530,14 +530,60 @@ private fun HoverToolRow(icon: ImageVector, accent: Color, title: String, subtit
 
 private fun readHoverDiagnostics(containerId: String, ctx: android.content.Context): String {
     val dir = Vm.containerDir(ctx, containerId)
-    fun tail(f: java.io.File, n: Int): String =
+    fun tail(f: File, n: Int): String =
         if (!f.exists()) "（无）" else f.readText().lines().takeLast(n).joinToString("\n")
+    fun proc(p: String): String = runCatching { File(p).readText().trim() }.getOrDefault("?")
+    val c = Library.containers(ctx.filesDir).firstOrNull { it.id == containerId }
     return buildString {
-        appendLine("=== 引擎日志 (supervisor.log) ===")
-        appendLine(tail(java.io.File(dir, "log/supervisor.log"), 60))
+        appendLine("== Nestbox 诊断 ==")
+        appendLine("Android ${c?.androidApi ?: "?"} · ${c?.name ?: containerId}")
+        val upMs = android.os.SystemClock.elapsedRealtime()
+        appendLine("uptime: ${upMs / 3600000}h ${(upMs % 3600000) / 60000}m")
+        appendLine("load: ${proc("/proc/loadavg").let { if (it == "?") "n/a" else it }}")
         appendLine()
-        appendLine("=== 内核日志 (kmsg.log) ===")
-        appendLine(tail(java.io.File(dir, "log/kmsg.log"), 60))
+        appendLine("== 引擎日志 ==")
+        appendLine("== supervisor.log ==")
+        appendLine(tail(File(dir, "log/supervisor.log"), 40))
+        appendLine()
+        appendLine("== 内核日志 (kmsg.log) ==")
+        appendLine(tail(File(dir, "log/kmsg.log"), 80))
+    }
+}
+
+@Composable
+private fun DiagView(
+    text: String, ctx: android.content.Context,
+    onClose: () -> Unit, onReload: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("客户机诊断", color = HP_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f))
+            FileBadge("关闭") { onClose() }
+        }
+        Box(
+            Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF151A22)).padding(8.dp),
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(text, color = HP_TEXT, fontSize = 10.sp)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(50)).background(Color(0xFF3D6AE0))
+                    .clickable {
+                        ctx.getSystemService(android.content.ClipboardManager::class.java)
+                            ?.setPrimaryClip(android.content.ClipData.newPlainText("Nestbox 诊断", text))
+                    }.padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("复制", color = Color.White, fontSize = 13.sp) }
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(50)).background(HP_CHIP)
+                    .clickable(onClick = onReload).padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("重新加载", color = HP_TEXT, fontSize = 13.sp) }
+        }
     }
 }
 
@@ -547,38 +593,39 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<String?>(null) }
     var diag by remember { mutableStateOf<String?>(null) }
+
+    fun reloadDiag() {
+        scope.launch(Dispatchers.IO) {
+            val t = readHoverDiagnostics(state.containerId, ctx)
+            withContext(Dispatchers.Main) { diag = t }
+        }
+    }
+
+    if (diag != null) {
+        DiagView(diag!!, ctx, onClose = { diag = null }, onReload = { reloadDiag() })
+        return
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         HoverToolRow(NbIcons.Screenshot, Color(0xFFFFB74D), "截取画面", "截取客户机画面 → PNG", "截图") { close(); actions.screenshot() }
         HoverToolRow(NbIcons.Stats, Color(0xFF7FD6C2), "统计", "内存、处理器与存储", "查看") { close(); actions.stats() }
         HoverToolRow(NbIcons.Speed, Color(0xFF7FD6C2), "Trinity FPS HUD", "覆盖层可见", if (state.fpsHud) "ON" else "OFF") { actions.toggleFpsHud() }
         HoverToolRow(Icons.Filled.Settings, Color(0xFF93A0AD), "设置", "虚拟机设置", "打开") { close(); actions.openSettings() }
         HoverToolRow(HoverCopyIcon, Color(0xFF7FD6C2), "剪贴板同步", "主机 → 客户机 文本", "发送") {
-            val clip = ClipSync.newPhoneClip(ctx, state.containerId)
-            if (clip == null) status = "手机剪贴板是空的"
+            val text = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                ?.primaryClip?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)?.coerceToText(ctx)?.toString()
+            if (text.isNullOrEmpty()) status = "手机剪贴板是空的"
             else {
-                VmClient.offerClipboard(state.containerId, clip)
-                status = "已把手机剪贴板发到虚拟机"
+                VmClient.offerClipboard(state.containerId, text)
+                status = "已发送到客户机剪贴板"
             }
         }
-        HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") {
-            scope.launch(Dispatchers.IO) {
-                val text = readHoverDiagnostics(state.containerId, ctx)
-                withContext(Dispatchers.Main) { diag = text }
-            }
-        }
+        HoverToolRow(HoverBugIcon, Color(0xFF8AB4FF), "客户机诊断", "引擎日志与内核日志", "查看") { reloadDiag() }
         HoverToolRow(Icons.Filled.Home, Color(0xFF93A0AD), "客户机主屏幕", "返回客户机桌面", "主页") {
             close(); actions.guestKey(GuestKeys.HOME)
         }
         status?.let { Text(it, color = HP_ACCENT, fontSize = 11.sp) }
-        diag?.let { text ->
-            Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF151A22)).padding(8.dp),
-            ) {
-                Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
-                    Text(text, color = HP_TEXT, fontSize = 10.sp)
-                }
-            }
-        }
     }
 }
 
