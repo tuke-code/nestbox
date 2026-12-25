@@ -130,7 +130,8 @@ fun DisplayMenu(
     actions: DisplayMenuActions,
 ) {
     var stopping by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize()) {
+    // The card sits in the middle of the screen, not at the top.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
         if (!open) MenuHandle(onOpen = { onOpenChange(true) })
 
         AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) {
