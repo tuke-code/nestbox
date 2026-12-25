@@ -146,16 +146,20 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
         InfoRow("手机", "${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SOC_MODEL}")
         InfoRow("引擎", "Nestbox 0.5.0")
         Spacer(Modifier.size(2.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ActionChip("进入") { close() }
-            ActionChip("统计") { close(); actions.stats() }
-            ActionChip("主页") { close(); actions.guestKey(GuestKeys.HOME) }
+        // Order asked for: 返回控制台(返回 NestBox)、返回、主屏幕、最近任务、停止虚拟机，
+        // then 音量+、音量−、电源.
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            ActionChip("返回控制台") { close(); actions.backToNestbox() }
             ActionChip("返回") { close(); actions.guestKey(GuestKeys.BACK) }
-            ActionChip("停止", fg = Color(0xFFFF8A80)) { askStop() }
+            ActionChip("主屏幕") { close(); actions.guestKey(GuestKeys.HOME) }
+            if (state.hasRecentsKey) {
+                ActionChip("最近任务") { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
+            }
+            ActionChip("停止虚拟机", fg = Color(0xFFFF8A80)) { askStop() }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ActionChip("音量 −", Modifier.weight(1f)) { actions.guestKey(114) }
             ActionChip("音量 ＋", Modifier.weight(1f)) { actions.guestKey(115) }
+            ActionChip("音量 −", Modifier.weight(1f)) { actions.guestKey(114) }
             ActionChip("电源", Modifier.weight(1f)) { actions.guestKey(116) }
         }
     }
