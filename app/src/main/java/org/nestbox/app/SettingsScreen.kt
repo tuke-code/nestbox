@@ -124,7 +124,7 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
             // Android lays its apps out again for a new size; nothing is lost.
             ScreenChoice(screen, state.hostScreen) { screen = it }
 
-            SectionHeading("设备映射")
+            SectionHeading(hs("设备映射", "Device mapping"))
             DeviceMappingSummary(hw) { showHardware = true }
 
             SectionHeading(stringResource(R.string.settings_shared))

@@ -171,49 +171,49 @@ val HW_MODES = listOf("host", "simulated", "off")
 
 @Composable
 fun hwCaps(): List<HwCap> = listOf(
-    HwCap("camera", Icons.Rounded.PhotoCamera, "摄像头",
+    HwCap("camera", Icons.Rounded.PhotoCamera, hs("摄像头", "Camera"),
         { it.modeOf("camera") }, { h, m -> h.withMode("camera", m) },
-        "宿主模式使用手机真实摄像头的画面；虚拟模式提供测试画面。切换后需重启虚拟机，以更新应用识别到的相机能力。",
-        "虚拟机应用可使用宿主摄像头。", "虚拟模式由 Nestbox 提供测试画面，无需额外设置。"),
-    HwCap("mic", Icons.Rounded.Mic, "麦克风",
+        hs("宿主模式使用手机真实摄像头的画面；虚拟模式提供测试画面。切换后需重启虚拟机，以更新应用识别到的相机能力。", "Host mode uses the phone’s real camera; simulated mode provides a test pattern. Restart the machine after switching so apps refresh the camera capabilities."),
+        hs("虚拟机应用可使用宿主摄像头。", "Guest apps can use the host camera."), hs("虚拟模式由 Nestbox 提供测试画面，无需额外设置。", "Simulated mode provides a test pattern from Nestbox; no extra setup.")),
+    HwCap("mic", Icons.Rounded.Mic, hs("麦克风", "Microphone"),
         { it.modeOf("mic") }, { h, m -> h.withMode("mic", m) },
-        "宿主模式使用手机真实麦克风；虚拟模式提供确定的静音 PCM，均通过客户机音频服务提供。",
-        "宿主模式使用 Android 公开 API 采集本机麦克风。", "虚拟模式提供静音音频，不需要宿主麦克风。"),
-    HwCap("gps", Icons.Rounded.LocationOn, "GPS 位置",
+        hs("宿主模式使用手机真实麦克风；虚拟模式提供确定的静音 PCM，均通过客户机音频服务提供。", "Host mode uses the phone’s real microphone; simulated mode provides silent PCM, both through the guest audio service."),
+        hs("宿主模式使用 Android 公开 API 采集本机麦克风。", "Host mode captures the phone microphone through public Android APIs."), hs("虚拟模式提供静音音频，不需要宿主麦克风。", "Simulated mode provides silent audio; no host microphone is used.")),
+    HwCap("gps", Icons.Rounded.LocationOn, hs("GPS 位置", "GPS location"),
         { it.modeOf("gps") }, { h, m -> h.withMode("gps", m) },
-        "宿主模式使用手机真实定位；虚拟模式使用伪装配置中的位置。",
-        "虚拟机应用可使用本机的 GPS 定位。", "虚拟模式使用「伪装」页面中选定的位置。"),
+        hs("宿主模式使用手机真实定位；虚拟模式使用伪装配置中的位置。", "Host mode uses the phone’s real location; simulated mode uses the location from the spoof profile."),
+        hs("虚拟机应用可使用本机的 GPS 定位。", "Guest apps can use this phone’s GPS location."), hs("虚拟模式使用「伪装」页面中选定的位置。", "Simulated mode uses the place selected on the Spoof page.")),
     HwCap("wifi", Icons.Rounded.Wifi, "Wi-Fi",
         { it.modeOf("wifi") }, { h, m -> h.withMode("wifi", m) },
-        "宿主模式镜像手机的 Wi-Fi 连接与热点列表；虚拟模式提供虚拟的热点数据。",
-        "虚拟机应用看到本机当前的 Wi-Fi 连接。", "虚拟模式由 Nestbox 提供虚拟热点数据。"),
-    HwCap("bluetooth", Icons.Rounded.Bluetooth, "蓝牙",
+        hs("宿主模式镜像手机的 Wi-Fi 连接与热点列表；虚拟模式提供虚拟的热点数据。", "Host mode mirrors the phone’s Wi-Fi connection and scan list; simulated mode provides virtual access points."),
+        hs("虚拟机应用看到本机当前的 Wi-Fi 连接。", "Guest apps see the phone’s current Wi-Fi connection."), hs("虚拟模式由 Nestbox 提供虚拟热点数据。", "Simulated mode provides virtual access point data from Nestbox.")),
+    HwCap("bluetooth", Icons.Rounded.Bluetooth, hs("蓝牙", "Bluetooth"),
         { it.modeOf("bluetooth") }, { h, m -> h.withMode("bluetooth", m) },
-        "宿主模式把本机蓝牙状态与数据转发给虚拟机；虚拟模式提供模拟的蓝牙适配器。",
-        "虚拟机应用可使用本机的蓝牙。", "虚拟模式提供模拟的蓝牙适配器。"),
-    HwCap("cell", Icons.Rounded.CellTower, "基站",
+        hs("宿主模式把本机蓝牙状态与数据转发给虚拟机；虚拟模式提供模拟的蓝牙适配器。", "Host mode forwards the phone’s Bluetooth state and data; simulated mode provides a simulated adapter."),
+        hs("虚拟机应用可使用本机的蓝牙。", "Guest apps can use this phone’s Bluetooth."), hs("虚拟模式提供模拟的蓝牙适配器。", "Simulated mode provides a simulated Bluetooth adapter.")),
+    HwCap("cell", Icons.Rounded.CellTower, hs("基站", "Cellular"),
         { it.modeOf("cell") }, { h, m -> h.withMode("cell", m) },
-        "宿主模式读取本机的 SIM 与运营商信息；虚拟模式使用虚拟的 SIM、运营商与信号数据。",
-        "虚拟机应用看到本机真实的 SIM 与信号。", "虚拟模式使用虚拟 SIM、运营商与信号数据。"),
-    HwCap("sensors", Icons.Rounded.Sensors, "传感器",
+        hs("宿主模式读取本机的 SIM 与运营商信息；虚拟模式使用虚拟的 SIM、运营商与信号数据。", "Host mode reads the phone’s SIM and carrier details; simulated mode uses virtual SIM, carrier and signal data."),
+        hs("虚拟机应用看到本机真实的 SIM 与信号。", "Guest apps see the phone’s real SIM and signal."), hs("虚拟模式使用虚拟 SIM、运营商与信号数据。", "Simulated mode uses virtual SIM, carrier and signal data.")),
+    HwCap("sensors", Icons.Rounded.Sensors, hs("传感器", "Sensors"),
         { it.modeOf("sensors") }, { h, m -> h.withMode("sensors", m) },
-        "宿主模式转发手机真实的加速度、陀螺仪与磁力计数据；虚拟模式提供固定的传感器数据。",
-        "虚拟机应用可使用本机传感器。", "虚拟模式提供固定的传感器数据。"),
-    HwCap("vibrate", Icons.Rounded.Vibration, "震动",
+        hs("宿主模式转发手机真实的加速度、陀螺仪与磁力计数据；虚拟模式提供固定的传感器数据。", "Host mode forwards the phone’s accelerometer, gyroscope and magnetometer; simulated mode provides fixed sensor data."),
+        hs("虚拟机应用可使用本机传感器。", "Guest apps can use this phone’s sensors."), hs("虚拟模式提供固定的传感器数据。", "Simulated mode provides fixed sensor data.")),
+    HwCap("vibrate", Icons.Rounded.Vibration, hs("震动", "Vibration"),
         { it.modeOf("vibrate") }, { h, m -> h.withMode("vibrate", m) },
-        "宿主模式把虚拟机的震动请求转发到手机；虚拟模式只在虚拟机内部模拟震动。",
-        "虚拟机内的震动会传到这台手机。", "虚拟模式只在虚拟机内部模拟震动，不震动手机。"),
-    HwCap("battery", Icons.Rounded.BatteryStd, "电量与电池状态",
+        hs("宿主模式把虚拟机的震动请求转发到手机；虚拟模式只在虚拟机内部模拟震动。", "Host mode forwards vibration requests from the guest to the phone; simulated mode only simulates vibration inside the guest."),
+        hs("虚拟机内的震动会传到这台手机。", "Vibration in the guest reaches this phone."), hs("虚拟模式只在虚拟机内部模拟震动，不震动手机。", "Simulated mode only simulates vibration inside the guest.")),
+    HwCap("battery", Icons.Rounded.BatteryStd, hs("电量与电池状态", "Battery"),
         { it.modeOf("battery") }, { h, m -> h.withMode("battery", m) },
-        "宿主模式同步手机真实电量、温度与充电状态；虚拟模式提供固定的电池数据。",
-        "虚拟机内的电量与充电状态跟随这台手机。", "虚拟模式提供固定的电量与充电状态。"),
+        hs("宿主模式同步手机真实电量、温度与充电状态；虚拟模式提供固定的电池数据。", "Host mode syncs the phone’s real level, temperature and charging state; simulated mode provides fixed battery data."),
+        hs("虚拟机内的电量与充电状态跟随这台手机。", "Battery level and charging in the guest follow this phone."), hs("虚拟模式提供固定的电量与充电状态。", "Simulated mode provides a fixed battery level and charging state.")),
 )
 
 @Composable
 fun modeLabel(mode: String): String = when (mode) {
-    "host" -> "宿主真实"
-    "simulated" -> "虚拟数据"
-    else -> "已禁用"
+    "host" -> hs("宿主真实", "Host")
+    "simulated" -> hs("虚拟数据", "Simulated")
+    else -> hs("已禁用", "Off")
 }
 
 @Composable
@@ -234,8 +234,8 @@ fun DeviceMappingSummary(hw: HardwareProfile, onClick: () -> Unit) {
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("设备映射", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text("此虚拟机使用独立的设备映射", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(hs("设备映射", "Device mapping"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(hs("此虚拟机使用独立的设备映射", "This machine uses its own device mapping"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         for (chunk in ordered.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chunk.forEach { cap ->
@@ -269,8 +269,8 @@ fun DeviceMappingSummary(hw: HardwareProfile, onClick: () -> Unit) {
                 )
             }
             Column(Modifier.weight(1f)) {
-                Text("配置设备映射", fontSize = 14.sp)
-                Text("摄像头、麦克风、GPS、Wi-Fi、蓝牙、基站、传感器、震动与电量", fontSize = 11.sp,
+                Text(hs("配置设备映射", "Configure device mapping"), fontSize = 14.sp)
+                Text(hs("摄像头、麦克风、GPS、Wi-Fi、蓝牙、基站、传感器、震动与电量", "Camera, mic, GPS, Wi-Fi, Bluetooth, cellular, sensors, vibration and battery"), fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -285,7 +285,7 @@ fun HardwareScreen(hw: HardwareProfile, machineName: String, onChange: (Hardware
     val hostCount = caps.count { it.current(hw) == "host" }
     val simCount = caps.count { it.current(hw) == "simulated" }
     val offCount = caps.count { it.current(hw) == "off" }
-    Scaffold(topBar = { BackTopBar("设备映射", onBack = onBack) }) { padding ->
+    Scaffold(topBar = { BackTopBar(hs("设备映射", "Device mapping"), onBack = onBack) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -297,13 +297,13 @@ fun HardwareScreen(hw: HardwareProfile, machineName: String, onChange: (Hardware
                     .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("作用范围", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text("只作用于「$machineName」，不影响其他虚拟机。", fontSize = 13.sp)
-                Text("真实模式使用 Android 公开 API；虚拟模式由 Nestbox 硬件桥提供。", fontSize = 13.sp)
+                Text(hs("作用范围", "Scope"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(hs("只作用于「$machineName」，不影响其他虚拟机。", "Applies only to \u201c$machineName\u201d; other machines are not affected."), fontSize = 13.sp)
+                Text(hs("真实模式使用 Android 公开 API；虚拟模式由 Nestbox 硬件桥提供。", "Real mode uses public Android APIs; virtual mode is provided by the Nestbox hardware bridge."), fontSize = 13.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("宿主真实 $hostCount", fontSize = 12.sp, color = modeLabelColor("host"))
-                    Text("虚拟数据 $simCount", fontSize = 12.sp, color = modeLabelColor("simulated"))
-                    Text("已禁用 $offCount", fontSize = 12.sp, color = modeLabelColor("off"))
+                    Text(hs("宿主真实 $hostCount", "Host $hostCount"), fontSize = 12.sp, color = modeLabelColor("host"))
+                    Text(hs("虚拟数据 $simCount", "Simulated $simCount"), fontSize = 12.sp, color = modeLabelColor("simulated"))
+                    Text(hs("已禁用 $offCount", "Off $offCount"), fontSize = 12.sp, color = modeLabelColor("off"))
                 }
                 Row(
                     Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(50))
@@ -312,17 +312,17 @@ fun HardwareScreen(hw: HardwareProfile, machineName: String, onChange: (Hardware
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    Text("恢复为默认映射", fontSize = 14.sp)
+                    Text(hs("恢复为默认映射", "Restore default mapping"), fontSize = 14.sp)
                 }
             }
-            Text("系统数据映射 · 点按卡片调整", fontSize = 13.sp)
+            Text(hs("系统数据映射 · 点按卡片调整", "System data mapping · tap a card to adjust"), fontSize = 13.sp)
             for (row in caps.chunked(3)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     row.forEach { cap -> HwCard(cap, hw, Modifier.weight(1f)) { editing = cap } }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            Text("若未授予 Nestbox 对应权限，将保留原来的模式。", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+            Text(hs("若未授予 Nestbox 对应权限，将保留原来的模式。", "Without the matching Nestbox permission, the previous mode is kept."), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
         }
     }
     editing?.let { cap ->
@@ -383,24 +383,24 @@ private fun HwModeSheet(cap: HwCap, hw: HardwareProfile, onApply: (HardwareProfi
             if (pending == "simulated") {
                 when (cap.key) {
                     "gps" -> GpsFields(draft) { change -> draft = change(draft) }
-                    "wifi" -> VirtualTextFields("每行一个 Wi-Fi", draft.wifiVirtualText,
-                        "字段以分号分隔：ssid、bssid、frequency、rssi、security（OPEN/WPA2/WPA3）。") { draft = draft.copy(wifiVirtualText = it) }
-                    "bluetooth" -> VirtualTextFields("每行一个蓝牙设备", draft.bluetoothVirtualText,
-                        "字段：name、address、kind（CLASSIC/LE/DUAL）、rssi、class（十六进制）。") { draft = draft.copy(bluetoothVirtualText = it) }
-                    "cell" -> VirtualTextFields("每行一个基站", draft.cellVirtualText,
-                        "支持 GSM/WCDMA/TDSCDMA/LTE/NR；字段以分号分隔。") { draft = draft.copy(cellVirtualText = it) }
+                    "wifi" -> VirtualTextFields(hs("每行一个 Wi-Fi", "One Wi-Fi per line"), draft.wifiVirtualText,
+                        hs("字段以分号分隔：ssid、bssid、frequency、rssi、security（OPEN/WPA2/WPA3）。", "Fields are separated by semicolons: ssid, bssid, frequency, rssi, security (OPEN/WPA2/WPA3).")) { draft = draft.copy(wifiVirtualText = it) }
+                    "bluetooth" -> VirtualTextFields(hs("每行一个蓝牙设备", "One Bluetooth device per line"), draft.bluetoothVirtualText,
+                        hs("字段：name、address、kind（CLASSIC/LE/DUAL）、rssi、class（十六进制）。", "Fields: name, address, kind (CLASSIC/LE/DUAL), rssi, class (hex).")) { draft = draft.copy(bluetoothVirtualText = it) }
+                    "cell" -> VirtualTextFields(hs("每行一个基站", "One cell per line"), draft.cellVirtualText,
+                        hs("支持 GSM/WCDMA/TDSCDMA/LTE/NR；字段以分号分隔。", "Supports GSM/WCDMA/TDSCDMA/LTE/NR; fields separated by semicolons.")) { draft = draft.copy(cellVirtualText = it) }
                     "battery" -> BatteryFields(draft) { change -> draft = change(draft) }
-                    else -> Text("虚拟模式由 Nestbox 提供确定的数据，无需额外设置。", fontSize = 12.sp)
+                    else -> Text(hs("虚拟模式由 Nestbox 提供确定的数据，无需额外设置。", "Simulated mode provides deterministic data from Nestbox; no extra setup."), fontSize = 12.sp)
                 }
             } else {
-                Text(if (pending == "host") cap.hintHost else "已禁用：虚拟机中的应用看不到这项能力。", fontSize = 12.sp)
+                Text(if (pending == "host") cap.hintHost else hs("已禁用：虚拟机中的应用看不到这项能力。", "Off: apps in the guest cannot see this capability."), fontSize = 12.sp)
             }
             Box(
                 Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable { onApply(cap.set(draft, pending)) },
                 contentAlignment = Alignment.Center,
-            ) { Text("完成", color = MaterialTheme.colorScheme.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+            ) { Text(hs("完成", "Done"), color = MaterialTheme.colorScheme.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -432,22 +432,22 @@ private fun GpsFields(hw: HardwareProfile, onChange: ((HardwareProfile) -> Hardw
     var lng by remember { mutableStateOf(hw.gpsLng.toString()) }
     var alt by remember { mutableStateOf(hw.gpsAlt.toString()) }
     var acc by remember { mutableStateOf(hw.gpsAccuracy.toString()) }
-    Text("虚拟 GPS 固定位置", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-    HwField("纬度（-90..90）", lat, { lat = it; it.toDoubleOrNull()?.takeIf { v -> v in -90.0..90.0 }?.let { v -> onChange { it.copy(gpsLat = v) } } }, keyboard = KeyboardType.Decimal)
-    HwField("经度（-180..180）", lng, { lng = it; it.toDoubleOrNull()?.takeIf { v -> v in -180.0..180.0 }?.let { v -> onChange { it.copy(gpsLng = v) } } }, keyboard = KeyboardType.Decimal)
-    HwField("海拔（米）", alt, { alt = it; it.toDoubleOrNull()?.takeIf { v -> v in -1000.0..10000.0 }?.let { v -> onChange { it.copy(gpsAlt = v) } } }, keyboard = KeyboardType.Decimal)
-    HwField("精度半径（米）", acc, { acc = it; it.toFloatOrNull()?.takeIf { v -> v in 1f..500f }?.let { v -> onChange { it.copy(gpsAccuracy = v) } } }, keyboard = KeyboardType.Decimal)
+    Text(hs("虚拟 GPS 固定位置", "Virtual GPS fixed position"), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    HwField(hs("纬度（-90..90）", "Latitude (-90..90)"), lat, { lat = it; it.toDoubleOrNull()?.takeIf { v -> v in -90.0..90.0 }?.let { v -> onChange { it.copy(gpsLat = v) } } }, keyboard = KeyboardType.Decimal)
+    HwField(hs("经度（-180..180）", "Longitude (-180..180)"), lng, { lng = it; it.toDoubleOrNull()?.takeIf { v -> v in -180.0..180.0 }?.let { v -> onChange { it.copy(gpsLng = v) } } }, keyboard = KeyboardType.Decimal)
+    HwField(hs("海拔（米）", "Altitude (m)"), alt, { alt = it; it.toDoubleOrNull()?.takeIf { v -> v in -1000.0..10000.0 }?.let { v -> onChange { it.copy(gpsAlt = v) } } }, keyboard = KeyboardType.Decimal)
+    HwField(hs("精度半径（米）", "Accuracy radius (m)"), acc, { acc = it; it.toFloatOrNull()?.takeIf { v -> v in 1f..500f }?.let { v -> onChange { it.copy(gpsAccuracy = v) } } }, keyboard = KeyboardType.Decimal)
 }
 
 @Composable
 private fun BatteryFields(hw: HardwareProfile, onChange: ((HardwareProfile) -> HardwareProfile) -> Unit) {
-    Text("虚拟电量", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    Text(hs("虚拟电量", "Virtual battery level"), fontSize = 14.sp, fontWeight = FontWeight.Medium)
     Text("${hw.batteryLevel}%", fontSize = 13.sp)
     Slider(value = hw.batteryLevel.toFloat(),
         onValueChange = { onChange { h -> h.copy(batteryLevel = it.toInt().coerceIn(1, 100)) } },
         valueRange = 1f..100f)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("虚拟充电状态", fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Text(hs("虚拟充电状态", "Virtual charging state"), fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         Switch(checked = hw.batteryCharging, onCheckedChange = { onChange { h -> h.copy(batteryCharging = it) } })
     }
 }
