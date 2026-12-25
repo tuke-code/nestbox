@@ -149,13 +149,13 @@ private fun HoverInfoTab(state: DisplayMenuState, actions: DisplayMenuActions, c
         // Order asked for: 返回控制台(返回 NestBox)、返回、主屏幕、最近任务、停止虚拟机，
         // then 音量+、音量−、电源.
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ActionChip("返回控制台") { close(); actions.backToNestbox() }
+            ActionChip("控制台") { close(); actions.backToNestbox() }
             ActionChip("返回") { close(); actions.guestKey(GuestKeys.BACK) }
             ActionChip("主屏幕") { close(); actions.guestKey(GuestKeys.HOME) }
             if (state.hasRecentsKey) {
                 ActionChip("最近任务") { close(); actions.guestKey(GuestKeys.APP_SWITCH) }
             }
-            ActionChip("停止虚拟机", fg = Color(0xFFFF8A80)) { close(); actions.stop() }
+            ActionChip("停止", fg = Color(0xFFFF8A80)) { askStop() }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ActionChip("音量 ＋", Modifier.weight(1f)) { actions.guestKey(115) }
@@ -261,7 +261,7 @@ private fun HoverToolsTab(state: DisplayMenuState, actions: DisplayMenuActions, 
         ToolRow(if (state.fpsHud) "Trinity FPS HUD（覆盖层可见）" else "Trinity FPS HUD") { actions.toggleFpsHud() }
         ToolRow("设置") { close(); actions.openSettings() }
         ToolRow("返回 Nestbox") { close(); actions.backToNestbox() }
-        ToolRow("停止虚拟机", fg = Color(0xFFFF8A80)) { close(); actions.stop() }
+        ToolRow("停止", fg = Color(0xFFFF8A80)) { askStop() }
     }
 }
 
