@@ -230,6 +230,7 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
         root.addView(surface, FrameLayout.LayoutParams(0, 0))
         root.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> layoutGuest(r - l, b - t) }
         setContentView(root)
+        thread(name = "nb-apps-warm") { HoverAppsCache.warm(applicationContext) }
         // Where Android hands Back to the back dispatcher rather than as a
         // key (targetSdk 36 on Android 16 and later), it is the guest's Back
         // too, or closes the menu; never this activity's own finish.

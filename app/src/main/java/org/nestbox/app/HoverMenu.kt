@@ -203,15 +203,30 @@ private fun RowScope.ActionChip(
     ) { Text(label, color = fg, fontSize = 12.sp, maxLines = 1) }
 }
 
-private data class HostAppItem(
+data class HostAppItem(
     val pkg: String, val name: String, val sizeBytes: Long,
     val icon: androidx.compose.ui.graphics.ImageBitmap?,
 )
 
-private object HoverAppsCache {
+object HoverAppsCache {
     var apps: List<HostAppItem>? = null
     var icons: Map<String, androidx.compose.ui.graphics.ImageBitmap> = emptyMap()
     var loadingIcons = false
+
+    /** Reads the list early (DisplayActivity.onCreate) so the first 应用 tab opens at once. */
+    fun warm(ctx: android.content.Context) {
+        if (apps != null) return
+        try {
+            val pm = ctx.packageManager
+            val i = android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+            apps = pm.queryIntentActivities(i, 0).mapNotNull { it.activityInfo?.applicationInfo }
+                .distinctBy { it.packageName }
+                .filter { it.packageName != ctx.packageName }
+                .map { ai -> HostAppItem(ai.packageName, pm.getApplicationLabel(ai).toString(), java.io.File(ai.sourceDir).length(), null) }
+                .sortedBy { it.name.lowercase() }
+        } catch (_: Throwable) {}
+    }
 }
 
 @Composable
