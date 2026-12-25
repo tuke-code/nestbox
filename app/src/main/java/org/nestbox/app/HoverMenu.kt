@@ -223,7 +223,6 @@ data class HostAppItem(
 object HoverAppsCache {
     var apps: List<HostAppItem>? = null
     var icons: Map<String, androidx.compose.ui.graphics.ImageBitmap> = emptyMap()
-    var loadingIcons = false
 
     /** Reads the list early (DisplayActivity.onCreate) so the first 应用 tab opens at once. */
     fun warm(ctx: android.content.Context) {
@@ -266,8 +265,10 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
             HoverAppsCache.apps = l
             apps = l
         }
-        if (HoverAppsCache.icons.isEmpty() && !HoverAppsCache.loadingIcons) {
-            HoverAppsCache.loadingIcons = true
+        // No "loading" flag: a language switch recreates the activity and cancels this
+        // coroutine, so a flag would stay set and the icons would never come back.
+        // Instead: any app without an icon in the cache -> load the missing ones.
+        if (HoverAppsCache.apps.orEmpty().any { HoverAppsCache.icons[it.pkg] == null }) {
             withContext(Dispatchers.IO) {
                 val pm = ctx.packageManager
                 var acc = HoverAppsCache.icons
@@ -282,7 +283,6 @@ private fun HoverAppsTab(state: DisplayMenuState, actions: DisplayMenuActions, c
                 }
                 withContext(Dispatchers.Main) { HoverAppsCache.icons = acc; icons = acc }
             }
-            HoverAppsCache.loadingIcons = false
         }
     }
     val shown = remember(apps, query) {
