@@ -309,6 +309,7 @@ Files the launcher writes and binds over guest paths:
 | `/proc/filesystems` | static list |
 | `/sbin/adbd` | bound to a non-existent path so the service cannot start. The emulator image's adbd listens on TCP 5555, which would expose a guest root shell on the phone's network |
 | `/system/priv-app/MtpDocumentsProvider` (Android 7) | bound to a non-existent path. It asks vold for a FUSE mount the guest cannot have and crashed at every file picker; there is no USB port to serve |
+| `Camera2` in `/system/app`, `/system/product/app` and `/product/app` (Android 5.0 and later) | bound to a non-existent path. The app crashes without a camera; NestboxDisplay answers for it (display-input.md section 11) |
 | `/vendor/etc/permissions/android.hardware.bluetooth.xml` (Android 11 and later) | a file of `<unavailable-feature>` entries for cameras and Bluetooth, which the ROM's other files announce and the guest lacks |
 
 ### 13.3 State of the boot

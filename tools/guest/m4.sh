@@ -115,6 +115,15 @@ check "its keys use the generic layout" 'logcat -d | grep -q "nestbox-input.*Gen
 check "surfaceflinger reports the mode" 'dumpsys SurfaceFlinger | grep -q "${dw}x${dh}"'
 check "the framebuffer device is shared" '[ -c /dev/graphics/fb0 ]'
 
+# No camera: an app that asks for a photo hears that it was cancelled
+# (NestboxDisplay's NoCameraActivity), where the Camera app crashed.
+if [ "$(getprop ro.build.version.sdk)" -ge 21 ]; then
+    am start -a android.media.action.IMAGE_CAPTURE > /dev/null 2>&1
+    sleep 2
+    check "a photo is answered without a camera" \
+        'logcat -d | grep -q "IMAGE_CAPTURE.*NoCameraActivity" && ! pm list packages | grep -q camera2'
+fi
+
 # A web page: a red one full of dots. Its process used to crash
 # (syscalls.md 14.3), then its tiles were black (renderer, client images).
 if [ "$(getprop ro.build.version.sdk)" -ge 30 ]; then

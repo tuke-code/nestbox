@@ -401,6 +401,12 @@ follows no guest symlink such as `/data/user/0`):
 | `rotation` | NestboxDisplay, when the guest display's rotation changes (`DisplayListener`, and a check every 300 ms) | `0` to `3` (`Surface.ROTATION_*`) |
 | `request` | the app, when the phone is turned; NestboxDisplay creates it (mode 0666) so that the host writes into the guest's own file | `0` to `3`, or `-1`; NestboxDisplay reads it every 300 ms and sets `Settings.System.ACCELEROMETER_ROTATION` 0 and `USER_ROTATION` to it (`WRITE_SETTINGS`, granted to a preinstalled app) |
 
+NestboxDisplay also answers for the camera the guest does not have: an app
+that asks for a photo or a video (`IMAGE_CAPTURE`, `VIDEO_CAPTURE`...) gets
+`RESULT_CANCELED`, and the user reads "This virtual phone has no camera"
+(`NoCameraActivity`, 2026-12-26). nb-run hides the system's Camera app, which
+crashed (syscalls.md section 13.2). Android 4.4 keeps its own, which opens.
+
 The guest's window manager decides: an app that asks for an orientation
 gets it whatever the user rotation is (Angry Birds is landscape, the
 Android 5 launcher portrait).

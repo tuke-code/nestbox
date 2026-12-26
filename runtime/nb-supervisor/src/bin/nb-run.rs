@@ -1690,6 +1690,19 @@ mod android {
                 disabled.clone(),
             ));
         }
+        if rom.android_api >= 21 {
+            // The Camera app crashes without a camera, whoever opens it. An
+            // app that asks for a photo gets NestboxDisplay's answer.
+            for path in [
+                "/system/app/Camera2",
+                "/system/product/app/Camera2",
+                "/product/app/Camera2",
+            ] {
+                if dir.join("root").join(&path[1..]).exists() {
+                    bound.push((path.into(), disabled.clone()));
+                }
+            }
+        }
         if rom.android_api >= 30 {
             // The ROM's files say the phone has cameras and Bluetooth, as the
             // emulator has. The guest has neither, and an app that asks

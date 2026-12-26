@@ -150,6 +150,9 @@ patches() {
         system/GLESv1_enc/GLEncoder.cpp system/GLESv2_enc/GL2Encoder.cpp
     python3.8 "$HERE/patches/device_goldfish/swapnull.py" "$AOSP/device/generic/goldfish-opengl/system/egl/egl.cpp"
     encoders "$AOSP/device/generic/goldfish-opengl/system"
+    # Music crashed at its start.
+    git -C "$AOSP/packages/apps/Music" checkout -q -- src/com/android/music/MediaPlaybackService.java
+    python3.8 "$HERE/patches/packages_apps_Music/prefs7.py" "$AOSP/packages/apps/Music"
 }
 
 build() {
@@ -263,6 +266,10 @@ patches10() {
     git -C "$AOSP/system/extras" checkout -q -- su/su.cpp
     git -C "$AOSP/system/core" checkout -q -- libcutils/fs_config.cpp
     python3.8 "$HERE/patches/system/su.py" "$AOSP"
+    # Android 11's Settings checks for the adapter itself.
+    case "$(cat "$AOSP/.nestbox-tag")" in
+        android-12.*|android-13.*) no_bluetooth 12 ;;
+    esac
 }
 
 # Nestbox's Android 9 device tree, network app and patches (card E9).
@@ -356,6 +363,14 @@ encoders() {
     python3.8 "$HERE/patches/device_goldfish/encoders.py" "$1/GLESv1_enc/GLEncoder.cpp" "$1/GLESv2_enc/GL2Encoder.cpp"
 }
 
+# Settings' Bluetooth screens without an adapter; $1 as bluetooth.py takes it.
+no_bluetooth() {
+    git -C "$AOSP/packages/apps/Settings" checkout -q -- \
+        src/com/android/settings/bluetooth src/com/android/settings/connecteddevice 2>/dev/null \
+        || git -C "$AOSP/packages/apps/Settings" checkout -q -- src/com/android/settings/bluetooth
+    python3.8 "$HERE/patches/packages_apps_Settings/bluetooth.py" "$AOSP/packages/apps/Settings" "$1"
+}
+
 # Android 5.1's versions of the 7.1 patches: the libc fast path (R4; the
 # same list, some wrappers under older names), su (R7; the mode table is a
 # header in 5.1) and the host clipboard link (R7; applies unchanged).
@@ -376,6 +391,7 @@ patches5() {
         opengl/system/GLESv1_enc/GLEncoder.cpp opengl/system/GLESv2_enc/GL2Encoder.cpp
     python3.8 "$HERE/patches/device_goldfish/swapnull.py" "$AOSP/device/generic/goldfish/opengl/system/egl/egl.cpp"
     encoders "$AOSP/device/generic/goldfish/opengl/system"
+    no_bluetooth 5
 }
 
 # Android 9's versions of the 7.1 patches: the libc fast path (R4) and su
@@ -388,6 +404,7 @@ patches9() {
     git -C "$AOSP/system/extras" checkout -q -- su/su.cpp
     git -C "$AOSP/system/core" checkout -q -- libcutils/fs_config.cpp
     python3.8 "$HERE/patches/system/su.py" "$AOSP"
+    no_bluetooth 9
 }
 
 # The boot animation (drawn by the 7.1 device's make.py; the format is the
