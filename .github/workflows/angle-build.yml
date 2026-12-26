@@ -26,9 +26,9 @@ jobs:
 
       - name: Fetch ANGLE at the pinned revision
         run: |
-          cd "$HOME"
+          mkdir -p "$HOME/angle"
+          cd "$HOME/angle"
           fetch angle
-          cd angle
           git checkout -q "$ANGLE_COMMIT"
           echo "target_os = ['android']" >> .gclient
           gclient sync -D --no-history --shallow
