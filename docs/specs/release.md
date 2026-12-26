@@ -209,20 +209,25 @@ no network access but user-initiated downloads):
   `https://github.com/BrainCluster/nestbox/releases/latest/download/<id>.nbrom`.
   The list, with each package's rough size, is in the app; a ROM added to
   `RELEASE_EXTRA_ROMS` must be added there too. An installed ROM is shown
-  as installed (its updates come through **Check for updates**, or a ROM
-  that replaces it, section 7).
+  as installed; a later build of it is offered under **Installed** (below).
 - **Download ROM…** on the Systems tab, for other ROMs. The address starts as
   `https://github.com/BrainCluster/nestbox/releases/latest/download/nbox-7-1-arm64.nbrom`
   and can be changed to any https address; the importer checks the
   signature and checksum (container-layout.md section 3.0.1).
-- **Check for updates** in the home screen's menu (`Updates.kt`). It asks
-  `api.github.com/repos/BrainCluster/nestbox/releases/latest`, and, when the
-  release has one, its `nbox-7-1-arm64.json`. It compares the tag with the
-  app's version and the ROM's `build.version` with the installed
-  `nbox-7-1-arm64`'s, and says what it found. For a newer app it opens the
-  release page in the browser, and the user installs the APK. For a newer
-  ROM it offers the download, which replaces the installed build (section
-  7). Nothing else is sent, and nothing is checked on its own.
+- **Check for updates** in the home screen's menu and beside **Installed**
+  on the Systems tab (`Updates.kt`). It asks
+  `api.github.com/repos/BrainCluster/nestbox/releases/latest`, and then for
+  the manifest (`<id>.json`) of each installed ROM the release carries, not
+  of the others. It compares the tag with the app's version and each
+  manifest's `build.version` with the installed ROM's, and says what it
+  found. For a newer app it opens the release page in the browser, and the
+  user installs the APK. Installed ROMs with a later build get an
+  **Update** button on the Systems tab, whose icon shows how many there
+  are; it downloads the release's package, which replaces the installed
+  build (section 7). The builds found are kept in the app, so the buttons
+  stay until the ROM is updated. ROMs the importer would not replace
+  (unsigned, or without a build version) get none. Nothing else is sent,
+  and nothing is checked on its own.
 
 ## 7. ROM updates
 

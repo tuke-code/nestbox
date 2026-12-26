@@ -83,6 +83,7 @@ class MainActivity : ComponentActivity() {
                     var installInto by remember { mutableStateOf<String?>(null) }
                     var updateChecking by remember { mutableStateOf(false) }
                     var update by remember { mutableStateOf<Updates.Result?>(null) }
+                    var romCheck by remember { mutableStateOf(Updates.loadRomCheck(this@MainActivity)) }
                     val scope = rememberCoroutineScope()
                     val appVersion = remember { packageManager.getPackageInfo(packageName, 0).versionName ?: "" }
 
@@ -181,11 +182,15 @@ class MainActivity : ComponentActivity() {
                             override fun checkUpdates() {
                                 updateChecking = true
                                 scope.launch {
-                                    update = withContext(Dispatchers.IO) {
+                                    val found = withContext(Dispatchers.IO) {
                                         val app = packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
-                                        val rom = Library.roms(filesDir).firstOrNull { it.id == Updates.ROM_ID }?.buildVersion
-                                        Updates.check(app, rom)
+                                        Updates.check(app, Library.roms(filesDir).map { it.id }.toSet())
                                     }
+                                    if (found is Updates.Result.Found) {
+                                        romCheck = romCheck.with(found, System.currentTimeMillis())
+                                        Updates.saveRomCheck(this@MainActivity, romCheck)
+                                    }
+                                    update = found
                                     updateChecking = false
                                 }
                             }
@@ -222,6 +227,7 @@ class MainActivity : ComponentActivity() {
                             canTranslate32 = Vm.canTranslate32(this@MainActivity),
                             updateChecking = updateChecking,
                             update = update,
+                            romCheck = romCheck,
                             lastScreens = lastScreens,
                             appVersion = appVersion,
                         ),

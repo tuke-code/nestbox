@@ -283,16 +283,38 @@ class HomeScreenTest {
         appMenu("Check for updates")
         assertEquals(listOf("checkUpdates"), calls)
 
-        val release = Updates.Release("0.2.0", "https://example.org/r", "https://example.org/m.json", "https://example.org/r.nbrom")
-        state = state.copy(update = Updates.Result.Found(release, true, "2026.12.01", true))
+        val release = Updates.Release("0.2.0", "https://example.org/r")
+        val old = Library.Rom("nbox-9-arm64", "Android 9 (Nestbox)", 28, verified = true, bytes = 1, buildVersion = "2026.11.27")
+        val current = Library.Rom(Updates.ROM_ID, "Android 7.1.2 (Nestbox)", 25, verified = true, bytes = 1, buildVersion = "2026.12.01")
+        val builds = mapOf(old.id to "2026.12.01", current.id to "2026.12.01")
+        state = state.copy(
+            roms = listOf(old, current),
+            update = Updates.Result.Found(release, true, builds),
+            romCheck = Updates.RomCheck(builds, 1),
+        )
         rule.onNodeWithText("Nestbox 0.2.0 is available.").assertExists()
-        rule.onNodeWithText("The release's ROM, build 2026.12.01, is newer than the one installed.").assertExists()
+        rule.onNodeWithText("Newer builds of installed systems:\n• Android 9 (Nestbox)").assertExists()
         rule.onNodeWithText("Release page").performClick()
-        rule.onNodeWithText("Download ROM").performClick()
+        rule.onNodeWithText("Show systems").performClick()
+        assertEquals(listOf("checkUpdates", "openPage https://example.org/r", "dismissUpdate"), calls)
+
+        // The Systems tab offers it for the older one only.
+        calls.clear()
+        state = state.copy(update = null)
+        rule.onNodeWithText("1 update available.").assertExists()
+        rule.onNodeWithTag("update-rom-${current.id}").assertDoesNotExist()
+        rule.onNodeWithTag("update-rom-${old.id}").performClick()
+        rule.onNodeWithTag("check-roms").performClick()
         assertEquals(
-            listOf("checkUpdates", "openPage https://example.org/r", "dismissUpdate", "importUrl https://example.org/r.nbrom"),
+            listOf("importUrl https://github.com/${Updates.REPO}/releases/latest/download/${old.id}.nbrom", "checkUpdates"),
             calls,
         )
+        // It is shown while it downloads, and gone once the later build is in.
+        state = state.copy(job = VmClient.Job(VmJobs.IMPORT_ROM, VmJobs.RUNNING, done = 50, total = 100))
+        rule.onNodeWithText("Updating…").assertExists()
+        state = state.copy(job = VmClient.Job(), roms = listOf(old.copy(buildVersion = "2026.12.01"), current))
+        rule.onNodeWithTag("update-rom-${old.id}").assertDoesNotExist()
+        rule.onNodeWithText("No updates found on", substring = true).assertExists()
 
         calls.clear()
         state = state.copy(update = Updates.Result.NoRelease)
