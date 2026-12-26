@@ -1,0 +1,67 @@
+name: ANGLE build
+
+# Builds ANGLE (Vulkan backend) for Android arm64 from a pinned source
+# revision. Linux only: ANGLE's Android build needs the Chromium toolchain.
+# The resulting libEGL_angle.so, libGLESv2_angle.so and libGLESv1_CM_angle.so
+# are what Nestbox's ANGLE renderer loads.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/angle-build.yml
+
+jobs:
+  angle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ANGLE_COMMIT: 1166eec4c0b125e9e945196acfc549983ef72b18
+      DEPOT_TOOLS_WIN_TOOLCHAIN: '0'
+    steps:
+      - name: Install depot_tools
+        run: |
+          git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git "$HOME/depot_tools"
+          echo "$HOME/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Fetch ANGLE at the pinned revision
+        run: |
+          cd "$HOME"
+          fetch angle
+          cd angle
+          git checkout -q "$ANGLE_COMMIT"
+          echo "target_os = ['android']" >> .gclient
+          gclient sync -D --no-history --shallow
+
+      - name: Generate build files
+        run: |
+          cd "$HOME/angle"
+          gn gen out/Android --args='target_os="android" target_cpu="arm64" is_component_build=false is_debug=false angle_enable_vulkan=true'
+
+      - name: Build ANGLE
+        run: |
+          cd "$HOME/angle"
+          autoninja -C out/Android libEGL libGLESv2 libGLESv1_CM
+
+      - name: Collect libraries
+        run: |
+          cd "$HOME/angle"
+          mkdir -p "$RUNNER_TEMP/angle-libs"
+          strip=$(find third_party/android_toolchain/ndk -name llvm-strip -type f | head -1)
+          for n in libEGL_angle.so libGLESv2_angle.so libGLESv1_CM_angle.so; do
+            cp "out/Android/$n" "$RUNNER_TEMP/angle-libs/$n"
+            if [ -n "$strip" ]; then "$strip" --strip-unneeded "$RUNNER_TEMP/angle-libs/$n"; fi
+          done
+          cd "$RUNNER_TEMP/angle-libs"
+          sha256sum *.so > SHA256SUMS
+          printf 'ANGLE commit %s\n' "$ANGLE_COMMIT" > VERSION
+          ls -la
+          cat SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: angle-arm64
+          path: |
+            ${{ runner.temp }}/angle-libs/*.so
+            ${{ runner.temp }}/angle-libs/SHA256SUMS
+            ${{ runner.temp }}/angle-libs/VERSION
