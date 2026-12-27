@@ -55,11 +55,16 @@ The Android 9 slowness is in `IssueDrawCommandsStart -> SwapBuffers` (about 23-3
 
 ### Logs and other dumps
 
-- `host_logcat_a9.txt`, `host_logcat_a11.txt`, `host_logcat_a13.txt`: full host `adb logcat -d -v time`
-  around each run (the earlier runs' lines stay in the ring buffer). `host_logcat_*_nestbox_only.txt`
-  are the lines whose text contains `Nestbox` (includes `NestboxGL` renderer messages and
-  `starting guest ..., rendering with the GPU (ANGLE)`). The host logs were captured after the A9/A11/A13
-  runs respectively; the A11/A13 full logs also contain the previous runs' tail.
+- `host_logcat_a9.txt`, `host_logcat_a11.txt`, `host_logcat_a13.txt`: the host's `adb logcat -d -v time`
+  around each run, **filtered to the renderer lines only** (tags `NestboxGL` and `Nestbox`: driver
+  start-up, `starting guest ..., rendering with the GPU (ANGLE)`, GL connections attached, display
+  surface, colour-buffer releases). Unrelated system logs and the other Nestbox tags (audio, sensors,
+  clipboard) were left out before publishing.
+- `a9_logcat_tail.txt`: last 1500 lines of the Android 9 guest's own logcat (`logcat -d -t 1500`),
+  including `OpenGLRenderer` lines.
+- `host_top_during_a9_home_scroll.txt`: host `top -b -n 2 -d 1 -o PID,%CPU,RES,NAME,ARGS` sampled
+  while Android 9 was swiping its home screen; only the second sample block and only the
+  Nestbox/renderer/SurfaceFlinger/system_server rows are kept (28 lines).
 - `a9_logcat_tail.txt`: last 1500 lines of the Android 9 guest's own logcat (`logcat -d -t 1500`),
   including `OpenGLRenderer` lines.
 - `host_top_during_a9_home_scroll.txt`: host `top -b -n 2 -d 1 -o PID,%CPU,RES,NAME,ARGS` sampled
