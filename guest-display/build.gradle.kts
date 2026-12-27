@@ -15,8 +15,8 @@ android {
         // Android 5.0 and later guests.
         minSdk = 21
         targetSdk = 25
-        versionCode = 1
-        versionName = "1"
+        versionCode = 2
+        versionName = "2"
     }
 
     // The same published key as NestboxNet (guest-net/build.gradle.kts).

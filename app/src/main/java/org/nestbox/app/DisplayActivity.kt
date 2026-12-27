@@ -335,7 +335,7 @@ class DisplayActivity : ComponentActivity(), SurfaceHolder.Callback {
     override fun onStart() {
         super.onStart()
         if (recreateIfLanguageChanged()) return
-        VmClient.withService(this) { _ ->
+        VmClient.withService(this, containerId = containerId) { _ ->
             if (isFinishing || isDestroyed) return@withService
             // Without a phone in the intent (the test driver's DISPLAY): the
             // first one running.

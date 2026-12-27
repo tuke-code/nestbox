@@ -39,6 +39,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -83,6 +85,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Date
 
 /** Everything the home screen shows (cards K4, K5). */
 data class HomeState(
@@ -104,6 +108,8 @@ data class HomeState(
     /** The update check (card R8): running, or what it found. */
     val updateChecking: Boolean = false,
     val update: Updates.Result? = null,
+    /** The latest builds of the installed ROMs, as the last check found them. */
+    val romCheck: Updates.RomCheck = Updates.RomCheck(),
     /** This phone runs 32-bit code ([Library.Rom.needs32Bit] needs it). */
     val host32Bit: Boolean = true,
     /** The APK has `nb-a32`, so 32-bit code runs translated where the phone cannot run it ([Vm.canTranslate32]). */
@@ -118,6 +124,9 @@ data class HomeState(
 
     /** They start, but their 32-bit code runs translated (slower). */
     val translates32: Boolean get() = !host32Bit && canTranslate32
+
+    /** Installed ROMs with a later build in the latest release, by id, and that build. */
+    val romUpdates: Map<String, String> get() = Updates.romUpdates(roms, romCheck.builds)
 
     /** [id]'s status ([VmClient.statusOf]). */
     fun statusOf(id: String): VmStateMachine.Status = VmStateMachine.statusOf(statuses, id)
@@ -211,7 +220,15 @@ fun HomeScreen(
                 NavigationBarItem(
                     selected = tab == HomeTab.SYSTEMS,
                     onClick = { tab = HomeTab.SYSTEMS },
-                    icon = { Icon(NbIcons.Layers, contentDescription = null) },
+                    icon = {
+                        val updates = state.romUpdates.size
+                        BadgedBox(badge = { if (updates > 0) Badge { Text("$updates") } }) {
+                            Icon(
+                                NbIcons.Layers,
+                                contentDescription = if (updates > 0) stringResource(R.string.updates_available) else null,
+                            )
+                        }
+                    },
                     label = { Text(stringResource(R.string.home_tab_systems)) },
                     modifier = Modifier.testTag("tab-systems"),
                 )
@@ -228,10 +245,20 @@ fun HomeScreen(
             }
         },
     ) { padding ->
-        val content = Modifier.fillMaxSize().padding(padding)
-        when (tab) {
-            HomeTab.PHONES -> PhonesTab(state, actions, content, preview, lastScreen, stats, onGetSystem = { tab = HomeTab.SYSTEMS })
-            HomeTab.SYSTEMS -> SystemsTab(state, actions, content)
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Above the lists, not in them: an item added above the first
+            // one shown stays out of sight.
+            val j = state.job
+            if (j.state == VmJobs.RUNNING ||
+                (j.state in listOf(VmJobs.DONE, VmJobs.FAILED) && !state.jobDismissed && j.message != null)
+            ) {
+                Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag("job")) { JobBanner(state, actions) }
+            }
+            val content = Modifier.fillMaxWidth().weight(1f)
+            when (tab) {
+                HomeTab.PHONES -> PhonesTab(state, actions, content, preview, lastScreen, stats, onGetSystem = { tab = HomeTab.SYSTEMS })
+                HomeTab.SYSTEMS -> SystemsTab(state, actions, content)
+            }
         }
     }
 
@@ -243,7 +270,7 @@ fun HomeScreen(
     }
     if (about) AboutDialog(state.appVersion, actions, onDismiss = { about = false })
     if (choosingLanguage) AppLanguageDialog(onDismiss = { choosingLanguage = false })
-    state.update?.let { UpdateDialog(it, busy, actions) }
+    state.update?.let { UpdateDialog(it, state, actions, onShowSystems = { tab = HomeTab.SYSTEMS }) }
     if (state.job.state == VmJobs.NEEDS_CONFIRMATION && !state.jobDismissed) {
         AlertDialog(
             onDismissRequest = actions::dismissJob,
@@ -293,7 +320,7 @@ private fun AppMenu(state: HomeState, actions: HomeActions, onAbout: () -> Unit,
     }
 }
 
-/** What both tabs show first: a phone-check problem, the running job. */
+/** What both tabs' lists show first: a phone-check problem. */
 private fun LazyListScope.banners(state: HomeState, actions: HomeActions) {
     state.checkProblem?.let { problem ->
         item(key = "check-problem") {
@@ -316,12 +343,9 @@ private fun LazyListScope.banners(state: HomeState, actions: HomeActions) {
             }
         }
     }
-    val j = state.job
-    if (j.state == VmJobs.RUNNING || (j.state in listOf(VmJobs.DONE, VmJobs.FAILED) && !state.jobDismissed && j.message != null)) {
-        item(key = "job") { JobBanner(state, actions) }
-    }
 }
 
+/** The running job, or how the last one ended. */
 @Composable
 private fun JobBanner(state: HomeState, actions: HomeActions) {
     val j = state.job
@@ -649,13 +673,14 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
     val busy = state.job.state == VmJobs.RUNNING
     var deletingRom by remember { mutableStateOf<Library.Rom?>(null) }
     var askingUrl by remember { mutableStateOf(false) }
+    val updates = state.romUpdates
     // Which catalog entry the running import is, to show it there.
     var downloading by remember { mutableStateOf<String?>(null) }
     val downloadingNow = downloading.takeIf { busy && state.job.kind == VmJobs.IMPORT_ROM }
 
     LazyColumn(modifier.testTag("systems"), contentPadding = listPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         banners(state, actions)
-        item(key = "installed-title") { SectionTitle(stringResource(R.string.home_installed_section)) }
+        item(key = "installed-title") { InstalledTitle(state, updates, actions) }
         if (state.roms.isEmpty()) {
             item(key = "installed-none") {
                 Text(
@@ -665,7 +690,23 @@ private fun SystemsTab(state: HomeState, actions: HomeActions, modifier: Modifie
                 )
             }
         }
-        items(state.roms.sortedWith(compareBy({ it.androidApi }, { it.name })), key = { "rom-" + it.id }) { r -> InstalledRom(r, state, busy, onDelete = { deletingRom = r }) }
+        items(state.roms.sortedWith(compareBy({ it.androidApi }, { it.name })), key = { "rom-" + it.id }) { r ->
+            val entry = RomCatalog.entries.firstOrNull { it.id == r.id }
+            InstalledRom(
+                r,
+                state,
+                busy,
+                update = updates[r.id].takeIf { entry != null },
+                updating = downloadingNow == r.id,
+                onUpdate = {
+                    if (entry != null) {
+                        downloading = entry.id
+                        actions.importUrl(entry.url)
+                    }
+                },
+                onDelete = { deletingRom = r },
+            )
+        }
 
         item(key = "catalog-title") {
             Column(Modifier.padding(top = 16.dp)) {
@@ -761,8 +802,48 @@ private fun SectionTitle(text: String) {
     )
 }
 
+/** The installed systems' title, with the check for later builds of them. */
 @Composable
-private fun InstalledRom(r: Library.Rom, state: HomeState, busy: Boolean, onDelete: () -> Unit) {
+private fun InstalledTitle(state: HomeState, updates: Map<String, String>, actions: HomeActions) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            SectionTitle(stringResource(R.string.home_installed_section))
+            if (state.roms.isNotEmpty() && state.romCheck.time > 0) {
+                val day = remember(state.romCheck.time) {
+                    DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(state.romCheck.time))
+                }
+                Text(
+                    when (updates.size) {
+                        0 -> stringResource(R.string.updates_roms_none_found, day)
+                        1 -> stringResource(R.string.updates_roms_one_available)
+                        else -> stringResource(R.string.updates_roms_available, updates.size)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("rom-check"),
+                )
+            }
+        }
+        if (state.roms.isNotEmpty()) {
+            TextButton(onClick = actions::checkUpdates, enabled = !state.updateChecking, modifier = Modifier.testTag("check-roms")) {
+                Text(stringResource(if (state.updateChecking) R.string.updates_checking else R.string.updates_check))
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstalledRom(
+    r: Library.Rom,
+    state: HomeState,
+    busy: Boolean,
+    /** A later build in the latest release. */
+    update: String?,
+    /** Which is being downloaded. */
+    updating: Boolean,
+    onUpdate: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().testTag("rom-${r.id}"),
@@ -787,6 +868,20 @@ private fun InstalledRom(r: Library.Rom, state: HomeState, busy: Boolean, onDele
                 )
                 r.buildVersion?.let {
                     Text(stringResource(R.string.home_build, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (update != null) {
+                    Text(
+                        stringResource(R.string.updates_rom_new_build, update),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (updating) {
+                        Text(stringResource(R.string.updates_updating), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        FilledTonalButton(onClick = onUpdate, enabled = !busy, modifier = Modifier.testTag("update-rom-${r.id}")) {
+                            Text(stringResource(R.string.updates_update))
+                        }
+                    }
                 }
                 if (r.needs32Bit && !state.host32Bit) {
                     Text(
@@ -861,7 +956,9 @@ private fun CatalogRow(
 
 /** What the update check found, with the next step it offers. */
 @Composable
-private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions) {
+private fun UpdateDialog(r: Updates.Result, state: HomeState, actions: HomeActions, onShowSystems: () -> Unit) {
+    val updates = state.romUpdates
+    fun names(ids: Set<String>) = state.roms.filter { it.id in ids }.sortedBy { it.androidApi }.joinToString("\n") { "• " + it.name }
     AlertDialog(
         onDismissRequest = actions::dismissUpdate,
         icon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
@@ -876,16 +973,12 @@ private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions)
                                 r.release.version,
                             ),
                         )
-                        if (r.romUpdate) {
-                            Text(
-                                stringResource(
-                                    if (r.romVersion != null) R.string.updates_rom_newer_build else R.string.updates_rom_newer,
-                                    r.romVersion.orEmpty(),
-                                ),
-                            )
-                        } else if (r.romVersion != null) {
-                            Text(stringResource(R.string.updates_installed_latest, r.romVersion))
+                        if (updates.isNotEmpty()) {
+                            Text(stringResource(R.string.updates_roms_newer, names(updates.keys)))
+                        } else if (r.romBuilds.isNotEmpty() && r.unknownRoms.isEmpty()) {
+                            Text(stringResource(R.string.updates_roms_latest))
                         }
+                        if (r.unknownRoms.isNotEmpty()) Text(stringResource(R.string.updates_unknown_roms, names(r.unknownRoms)))
                     }
                     Updates.Result.NoRelease -> Text(stringResource(R.string.updates_none))
                     is Updates.Result.Failed -> Text(stringResource(R.string.updates_failed, r.reason))
@@ -901,11 +994,8 @@ private fun UpdateDialog(r: Updates.Result, busy: Boolean, actions: HomeActions)
                 if (r is Updates.Result.Found && r.appUpdate) {
                     TextButton(onClick = { actions.openPage(r.release.page) }) { Text(stringResource(R.string.updates_release_page)) }
                 }
-                val rom = (r as? Updates.Result.Found)?.takeIf { it.romUpdate }?.release?.romUrl
-                if (rom != null) {
-                    TextButton(enabled = !busy, onClick = { actions.dismissUpdate(); actions.importUrl(rom) }) {
-                        Text(stringResource(R.string.updates_download_rom))
-                    }
+                if (r is Updates.Result.Found && updates.isNotEmpty()) {
+                    TextButton(onClick = { actions.dismissUpdate(); onShowSystems() }) { Text(stringResource(R.string.updates_show_systems)) }
                 }
                 TextButton(onClick = actions::dismissUpdate) { Text(stringResource(R.string.action_close)) }
             }

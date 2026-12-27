@@ -308,6 +308,9 @@ Files the launcher writes and binds over guest paths:
 | `/proc/mounts`, `/proc/self/mounts` | static table (root, dev, devpts, proc, sysfs, system, cache, data). Without it `vold` reads the host's mounts and tries to unmount them |
 | `/proc/filesystems` | static list |
 | `/sbin/adbd` | bound to a non-existent path so the service cannot start. The emulator image's adbd listens on TCP 5555, which would expose a guest root shell on the phone's network |
+| `/system/priv-app/MtpDocumentsProvider` (Android 7) | bound to a non-existent path. It asks vold for a FUSE mount the guest cannot have and crashed at every file picker; there is no USB port to serve |
+| `Camera2` in `/system/app`, `/system/product/app` and `/product/app` (Android 5.0 and later) | bound to a non-existent path. The app crashes without a camera; NestboxDisplay answers for it (display-input.md section 11) |
+| `/vendor/etc/permissions/android.hardware.bluetooth.xml` (Android 11 and later) | a file of `<unavailable-feature>` entries for cameras and Bluetooth, which the ROM's other files announce and the guest lacks |
 
 ### 13.3 State of the boot
 
@@ -342,6 +345,7 @@ values in the seccomp filter, which needs no per-descriptor state.
 | `ioctl` | the request is one of the seven binder requests (SP5 section 2.1) | `binder::ioctl` |
 | `ioctl` | the request is one of the twelve ashmem request values (both the 32-bit and 64-bit encodings of the ones that take a `size_t`) | `ashmem::ioctl` |
 | `mmap` (arm64), `mmap2` (arm32) | the protection argument is exactly `PROT_READ` | `binder::mmap`: redirects the mapping of a binder descriptor to the receive buffer; everything else is re-issued unchanged |
+| the same | the flags are exactly `MAP_PRIVATE` | `binder::mmap`: a writable mapping of a read-only ashmem region is refused (14.3); everything else is re-issued unchanged |
 
 Every other `ioctl` and `mmap` stays untrapped. The filter program is now
 about 530 instructions; its buffer in `install_filter` holds 1024.
@@ -356,15 +360,19 @@ connections, all owned by the pid that opened the device.
 
 `open("/dev/ashmem")` returns `memfd_create("nb-ashmem")`. A descriptor is
 recognised as a region, in any process, by its `/proc/self/fd` link starting
-with `/memfd:nb-ashmem`. Nothing else is remembered.
+with `/memfd:nb-ashmem`. That a region was made read-only is kept as a seal
+of the memfd (`F_SEAL_FUTURE_WRITE`, or `F_SEAL_GROW` as a mere mark where
+the kernel lacks it). Nothing else is remembered.
 
 | Request | Behaviour |
 |---|---|
 | `ASHMEM_SET_SIZE` | `ftruncate` to the argument |
 | `ASHMEM_GET_SIZE` | the file size |
-| `ASHMEM_SET_NAME`, `SET_PROT_MASK`, `UNPIN`, `PURGE_ALL_CACHES` | 0 |
+| `ASHMEM_SET_NAME`, `UNPIN`, `PURGE_ALL_CACHES` | 0 |
+| `ASHMEM_SET_PROT_MASK` | without `PROT_WRITE`: seals the region; with it: 0, or `EINVAL` if it is sealed |
 | `ASHMEM_GET_NAME` | empty string |
-| `ASHMEM_GET_PROT_MASK` | `PROT_READ \| PROT_WRITE \| PROT_EXEC` |
+| `ASHMEM_GET_PROT_MASK` | `PROT_READ` if sealed, else `PROT_READ \| PROT_WRITE \| PROT_EXEC` |
+| `mmap`, exactly `MAP_PRIVATE`, writable, of a sealed region | `EPERM`; the seal itself refuses shared ones |
 | `ASHMEM_PIN` | 0 (`ASHMEM_NOT_PURGED`) |
 | `ASHMEM_GET_PIN_STATUS` | 1 (`ASHMEM_IS_PINNED`) |
 | an ashmem request on any other descriptor | passed to the kernel |
@@ -375,7 +383,10 @@ device. The check costs one `readlink`, and only for regular files with a
 link count of zero.
 
 Differences from the driver: a region can be resized after it was mapped;
-the protection mask is not enforced; names are lost; nothing is ever purged.
+of the protection mask only `PROT_WRITE` counts; names are lost; nothing is
+ever purged. The mask was ignored until 2026-12-26: WebView of Android 11 to
+13 checks it and aborted on every page. Test: `guest cprog ashmemprot`, also
+with `--arm32`.
 
 `/dev/binder` and `/dev/ashmem` also exist as placeholder files with
 character-device metadata, so `stat`, `access` and `ls` see them.
@@ -426,9 +437,8 @@ type; `connect` to that port and context 2 connects it to `run/pipe`, any
 other vsock address gets `ECONNRESET`, and `bind` `EADDRNOTAVAIL`. The
 first bytes name the service, as on the pipe.
 
-`nestbox:fuse` is Nestbox's own service: the shim's `/dev/fuse` for
-Android 11 and later (section 16.2). It sends one `FUSE_INIT` request and
-is then held open.
+`nestbox:fuse` and `nestbox:appfuse:<mount>/<file>:<flags>` are Nestbox's
+own services: the shim's `/dev/fuse` and AppFuse's files (section 16.3).
 
 ### 15.3 Other new traps and rules
 
@@ -509,13 +519,22 @@ which starts MediaProvider's FUSE daemon on it and waits until that has
 seen `FUSE_INIT`. An app cannot open `/dev/fuse`, so the volume became
 unmountable and `/sdcard` was a plain directory under `/mnt`, emptied at
 every boot: no Shared folder, and files lost. Now the mount point leads
-to `/data/media` itself, and the daemon gets the pipe service
-`nestbox:fuse`, which sends it that one request and no other. Two details:
+to `/data/media` itself, and the daemon gets a stand-in for the device
+(section 16.3), which sends it that one request and no other. Two details:
 init has made an empty `0` in the mount point by then, which is removed
 first; and vold's binds of `/data/media/0/Android/{data,obb}` onto the
 same directories seen through the mount are ignored. MediaProvider
 therefore does not filter what an app sees by scoped storage, nor learns
 of files that apps write by path.
+
+When MediaProvider dies, the framework unmounts the volume and mounts it
+again. vold removes the mount point in between, and apps then make
+`/storage/emulated/0` and its folders themselves, which on a phone only
+root could. The mount found a directory that was not empty and did
+nothing, and until 2026-12-26 `/sdcard` was then that plain directory: the
+user's files were out of sight, and what apps saved was gone at the next
+boot. A real mount hides what is below it, so the shim moves such a
+directory aside (`emulated.nb-hidden-00`; `/mnt` is emptied at boot).
 
 `nb-run --boot` empties `/mnt` and `/storage` (tmpfs on a real device),
 which also removes the mount points of the previous run.
@@ -523,6 +542,49 @@ which also removes the mount points of the previous run.
 Differences from real mounts: one global view; files below a mount point
 report the real `st_dev`; a mount hides nothing (the target must be
 empty); `/proc/mounts` does not list them.
+
+### 16.3 `/dev/fuse` and proxy files (`nb-supervisor/src/appfuse.rs`)
+
+Opening `/dev/fuse` gives one end of a `SOCK_SEQPACKET` pair, so that each
+`read` returns one request, as from the device. A thread of the supervisor
+serves the other end and starts with `FUSE_INIT`. The request says protocol
+7.12, not the kernel's 7.31: from 7.14 on libfuse reads with `splice` into a
+non-blocking pipe, which on newer phone kernels does not wait for a socket
+(`EAGAIN`; the F3's 4.19 waits). libfuse then ended the session, and the
+volume became unmountable.
+
+AppFuse is behind `StorageManager.openProxyFileDescriptor` (Android 8 and
+later): an app hands out a descriptor whose content it makes up as it is
+read, as apps for cloud storage and archives do. vold mounts
+`/mnt/appfuse/<uid>_<mount>` and opens files there by number; the requests
+go through system_server to the app. On that mount the shim writes the
+mount's name into the descriptor (`fd=` of the options), and vold's opens
+go to the supervisor, which asks the app (`LOOKUP`, `OPEN`).
+
+The guest then gets a plain file, since nothing could turn later reads of
+the descriptor into requests. It is filled from the app at once, in the
+background. vold and system_server pass it on without waiting, because they
+hold locks. Until it is full it has the sticky bit and a lock (`flock`) of
+the supervisor's, and the shim of the process that receives it over binder
+waits for that lock. When its last descriptor closes (inotify), blocks that
+differ from what the app gave are written back (`WRITE`, `FSYNC`), then
+`RELEASE`.
+
+Differences from a phone: the whole file is loaded at the open, so a large
+one from a slow source takes that long, needs the space (256 MB stay free,
+else `ENOSPC`), and other opens by the same app wait too; writes reach the
+app at the close, not at `fsync`. A read that fails ends the file there.
+
+Android 9's vold mounts only for a caller whose `/proc/<pid>` belongs to the
+system and which does not share init's mount namespace. `fstat` therefore
+gives uid 1000 for the folder of a process that runs as it (others stay
+root's), `/proc/1/ns/mnt` reads as a namespace of its own, and opening
+`/proc/<pid>/ns/mnt`, which the phone refuses, gives `/dev/null`; `setns`
+is accepted and ignored.
+
+Tested 2026-12-27 with an app of our own on Android 9, 11, 12 and 13: size,
+reading 3 MB, `pread`, release, writing back; a slow source, during which
+the storage service answers; an app that dies while its file is loaded.
 
 ## 17. Served sockets (M5, cards W1 and W2)
 

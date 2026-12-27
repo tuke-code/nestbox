@@ -1159,7 +1159,14 @@ pub fn supervise(
     let b = &ctxs[0];
     b.watch(sfd);
     let motion = crate::sensors::Sensors::new(sensors_listener, sensors, sensor_layout, ep);
-    let mut pipes = crate::gfpipe::Hub::new(pipe_listener, gl_listener, clip_listener, motion, ep);
+    let mut pipes = crate::gfpipe::Hub::new(
+        pipe_listener,
+        gl_listener,
+        clip_listener,
+        motion,
+        ep,
+        dir.join("run"),
+    );
     pipes.gps = std::fs::read_to_string(dir.join("hardware.json")).ok().and_then(|s| {
         let j: serde_json::Value = serde_json::from_str(&s).ok()?;
         if j.get("locationMode").and_then(|v| v.as_str()) != Some("spoof") { return None; }

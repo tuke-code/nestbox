@@ -90,6 +90,19 @@
     <string name="updates_source_note">This asked github.com/%1$s for its latest release; nothing else was sent.</string>
     <string name="updates_release_page">Release page</string>
     <string name="updates_download_rom">Download ROM</string>
+    <string name="updates_available">Updates available</string>
+    <string name="updates_check">Check for updates</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_rom_new_build">Build %1$s is available. Virtual phones you already made keep their build; new ones get the update.</string>
+    <string name="updates_updating">Updating…</string>
+    <string name="updates_update">Update</string>
+    <string name="updates_roms_newer">Newer builds of installed systems:\n%1$s</string>
+    <string name="updates_roms_latest">The installed systems are up to date.</string>
+    <string name="updates_unknown_roms">Could not be checked:\n%1$s</string>
+    <string name="updates_show_systems">Show systems</string>
+    <string name="updates_roms_none_found">No updates found on %1$s.</string>
+    <string name="updates_roms_one_available">1 update available.</string>
+    <string name="updates_roms_available">%1$d updates available.</string>
 
     <!-- Job banner -->
     <string name="jobs_importing_rom">Importing ROM…</string>

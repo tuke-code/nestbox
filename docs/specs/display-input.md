@@ -239,6 +239,31 @@ the flag the guest renders in software as in sections 2 to 6.
 says which mode a running guest uses. The display's Surface reaches the
 renderer in the `:vm` process through `IVmService.attachSurface`.
 
+On a Mali GPU (the GL vendor/renderer string of the phone's GL, read in a
+throw-away EGL context, contains "Mali") with a guest of Android 12 and
+later, the renderer can draw through ANGLE on Vulkan instead of the phone's
+OpenGL ES driver, which draws the guest's layers wrongly there: striped or
+black layers and a hidden wallpaper at boot (Redmi K70 Ultra, Android 13).
+The per-phone setting `angle` (default on; settings-logs.md) allows it.
+ANGLE is built from source at a pinned revision (`tools/nb.py`'s
+`build_angle()`; renderer/README.md) and packaged in the APK, so the phone
+does not need to ship it: `libEGL_angle.so`, `libGLESv2_angle.so` and
+`libGLESv1_CM_angle.so` are in the app's own library directory.
+`Renderer.start(angle=true)` points `ANDROID_EGL_LIB`,
+`ANDROID_GLESv2_LIB` and `ANDROID_GLESv1_LIB` at those and
+`ANGLE_DEFAULT_PLATFORM` at `vulkan`. The first directory with all three
+among the app's own library directory, `/system/lib64`, `/system_ext/lib64`,
+`/product/lib64`, `/vendor/lib64` and `/odm/lib64` is used (the app's own
+comes first, so a phone's copy is only a fallback); when ANGLE cannot be
+loaded or started the phone's own GL driver is tried before the start
+fails (then SwiftShader, as above). Other GPUs, guests before Android 12
+and virtual phones with ANGLE turned off keep the phone's GL driver.
+Turning the GPU off still selects software rendering.
+The choice of driver is per `:vm` process, like the GPU/CPU choice:
+`Renderer.fits` lets a start take a slot whose renderer already runs on the
+driver it asks for, or where ANGLE was asked for and failed. The log says
+`rendering with the GPU (ANGLE)` or `the GPU`.
+
 ### 9.2 `run/gl`
 
 `SOCK_SEQPACKET`, one client: the renderer (a new connection replaces the
@@ -400,6 +425,12 @@ follows no guest symlink such as `/data/user/0`):
 |---|---|---|
 | `rotation` | NestboxDisplay, when the guest display's rotation changes (`DisplayListener`, and a check every 300 ms) | `0` to `3` (`Surface.ROTATION_*`) |
 | `request` | the app, when the phone is turned; NestboxDisplay creates it (mode 0666) so that the host writes into the guest's own file | `0` to `3`, or `-1`; NestboxDisplay reads it every 300 ms and sets `Settings.System.ACCELEROMETER_ROTATION` 0 and `USER_ROTATION` to it (`WRITE_SETTINGS`, granted to a preinstalled app) |
+
+NestboxDisplay also answers for the camera the guest does not have: an app
+that asks for a photo or a video (`IMAGE_CAPTURE`, `VIDEO_CAPTURE`...) gets
+`RESULT_CANCELED`, and the user reads "This virtual phone has no camera"
+(`NoCameraActivity`, 2026-12-26). nb-run hides the system's Camera app, which
+crashed (syscalls.md section 13.2). Android 4.4 keeps its own, which opens.
 
 The guest's window manager decides: an app that asks for an orientation
 gets it whatever the user rotation is (Angry Birds is landscape, the

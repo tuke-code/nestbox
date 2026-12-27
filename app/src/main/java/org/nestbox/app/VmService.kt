@@ -171,7 +171,8 @@ open class VmService : Service() {
             val dir = Vm.containerDir(this@VmService, containerId)
             // Before Android 8 a guest without the GPU draws by itself.
             if (!gpu && Library.containerApi(dir) < 26) return true
-            return Renderer.fits(cpu = !gpu || wantsCpu(dir))
+            val cpu = !gpu || wantsCpu(dir)
+            return Renderer.fits(cpu, angle = !cpu && angleFor(dir, Library.containerApi(dir)))
         }
 
         override fun stop() {
@@ -441,24 +442,21 @@ open class VmService : Service() {
         val libDir = applicationInfo.nativeLibraryDir
         val api = Library.containerApi(dir)
         val wantCpu = wantsCpu(dir)
-        // MediaTek and Exynos phones run Mali, whose GLES driver composes SurfaceFlinger's
-        // layers wrongly (striped layers, wallpaper hidden). The phone's ANGLE (on Vulkan)
-        // draws them correctly, so the GPU renderer uses it there.
-        val soc = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MANUFACTURER ?: "" else ""
-        val useAngle = soc.contains("MediaTek", ignoreCase = true) ||
-            soc.contains("Exynos", ignoreCase = true)
+        // Renderer.start tries the phone's own GL driver if ANGLE fails.
+        // SwiftShader remains the fallback if neither works.
         val onGpu = s.gpu && !wantCpu &&
-            Renderer.start(s.width, s.height, libDir = libDir, angle = useAngle) &&
-            !Renderer.onCpu
+            Renderer.start(s.width, s.height, libDir = libDir, angle = angleFor(dir, api)) && !Renderer.onCpu
         val rendered = onGpu ||
             ((s.gpu || api >= 26) && Renderer.start(s.width, s.height, cpu = true, libDir = libDir))
         synchronized(lock) { machine.drawing(onGpu, rendered) }
         publish()
-        Log.i(
-            Vm.TAG,
-            "starting guest $id, rendering with " +
-                if (onGpu) "the GPU" + (if (useAngle) " (ANGLE)" else "") else if (rendered) "the CPU (SwiftShader)" else "the guest's software renderer",
-        )
+        val driver = when {
+            onGpu && Renderer.onAngle -> "the GPU (ANGLE)"
+            onGpu -> "the GPU"
+            rendered -> "the CPU (SwiftShader)"
+            else -> "the guest's software renderer"
+        }
+        Log.i(Vm.TAG, "starting guest $id, rendering with $driver")
         val gpu = rendered
         val command = mutableListOf("${applicationInfo.nativeLibraryDir}/libnb_run.so", "run", dir.absolutePath, "--boot")
         if (gpu) command += "--gpu"
@@ -516,11 +514,11 @@ open class VmService : Service() {
         AudioIn.connect(File(dir, "run/mic"), useMic = useMic, toneHz = tone, logLevels = debuggable)
         // Off (card K7): the guest and the phone keep separate clipboards.
         if (Library.settings(dir).clipboard) ClipSync.connect(this, File(dir, "run/clip"))
-        // Mali: SurfaceFlinger hides the wallpaper layer at boot ("invalid transformation")
-        // and ImageWallpaper never draws again, so the home screen stays black. Restarting
-        // SystemUI once the guest is up makes it add the wallpaper again.
-        val wallpaperFix = onGpu && !useAngle &&
-            (Renderer.vendor + " " + Renderer.gpuName).contains("Mali", ignoreCase = true)
+        // Mali without ANGLE: SurfaceFlinger hides the wallpaper layer at boot
+        // ("invalid transformation") and ImageWallpaper never draws again, so the
+        // home screen stays black. Restarting SystemUI once the guest is up makes
+        // it add the wallpaper again. With ANGLE on Vulkan the wallpaper draws.
+        val wallpaperFix = onGpu && !Renderer.onAngle && Renderer.isMali()
         thread(name = "nb-vm-boot") { watchBoot(p, id, wallpaperFix) }
         thread(name = "nb-vm-wait") {
             val code = p.waitFor()
@@ -642,6 +640,10 @@ open class VmService : Service() {
     /** Debuggable builds: SwiftShader even with the GPU on (`nb.py guest boot --cpu-renderer`). */
     private fun wantsCpu(dir: File) = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
         File(dir, "renderer-cpu").exists()
+
+    /** Use the guest API level, not the Android version on the host. */
+    private fun angleFor(dir: File, api: Int): Boolean =
+        api >= 31 && Library.settings(dir).angle && Renderer.isMali()
 
     /** Nothing runs: leave the foreground; stay bound for the UI. */
     private fun finish() {

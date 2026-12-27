@@ -12,7 +12,10 @@ class UpdatesTest {
          "assets": [
            {"name": "nestbox-0.2.0.apk", "browser_download_url": "https://x/nestbox-0.2.0.apk"},
            {"name": "nbox-7-1-arm64.nbrom", "browser_download_url": "https://x/nbox-7-1-arm64.nbrom"},
-           {"name": "nbox-7-1-arm64.json", "browser_download_url": "https://x/nbox-7-1-arm64.json"}
+           {"name": "nbox-7-1-arm64.json", "browser_download_url": "https://x/nbox-7-1-arm64.json"},
+           {"name": "nbox-9-arm64.nbrom", "browser_download_url": "https://x/nbox-9-arm64.nbrom"},
+           {"name": "nbox-9-arm64.json", "browser_download_url": "https://x/nbox-9-arm64.json"},
+           {"name": "other.json", "browser_download_url": "https://x/other.json"}
          ]}
     """.trimIndent()
     private val manifest = """{"id": "nbox-7-1-arm64", "build": {"version": "2026.12.01"}}"""
@@ -33,32 +36,69 @@ class UpdatesTest {
     fun aRelease() {
         val r = Updates.parseRelease(release)
         assertEquals("0.2.0", r.version)
-        assertEquals("https://x/nbox-7-1-arm64.json", r.romManifestUrl)
-        assertEquals("https://x/nbox-7-1-arm64.nbrom", r.romUrl)
+        // A manifest without its package is no ROM.
+        assertEquals(
+            mapOf("nbox-7-1-arm64" to "https://x/nbox-7-1-arm64.json", "nbox-9-arm64" to "https://x/nbox-9-arm64.json"),
+            r.romManifests,
+        )
         assertEquals("2026.12.01", Updates.romBuildVersion(manifest))
         assertNull(Updates.romBuildVersion("""{"id": "x"}"""))
     }
 
+    private fun rom(id: String, build: String?, verified: Boolean = true) =
+        Library.Rom(id, id, 25, verified = verified, bytes = 1, buildVersion = build)
+
+    /** A check against [answers]; anything else is 404. Returns it and the addresses asked. */
+    private fun check(app: String, roms: Set<String>, answers: Map<String, String>): Pair<Updates.Result, List<String>> {
+        val asked = ArrayList<String>()
+        val r = Updates.check(app, roms) { url ->
+            asked += url
+            answers[url]?.let { 200 to it } ?: (404 to "")
+        }
+        return r to asked
+    }
+
+    private val latest = "https://api.github.com/repos/BrainCluster/nestbox/releases/latest"
+
     @Test
-    fun comparisons() {
-        val r = Updates.parseRelease(release)
-        // Older app, older ROM.
-        Updates.compare(r, manifest, "0.1.0", "2026.11.27").let {
-            assertTrue(it.appUpdate)
-            assertTrue(it.romUpdate)
-            assertEquals("2026.12.01", it.romVersion)
-        }
-        // Up to date.
-        Updates.compare(r, manifest, "0.2.0", "2026.12.01").let {
-            assertFalse(it.appUpdate)
-            assertFalse(it.romUpdate)
-        }
-        // No ROM installed: the release's is offered.
-        assertTrue(Updates.compare(r, manifest, "0.2.0", null).romUpdate)
-        // The manifest could not be read: no ROM update claimed for an installed ROM.
-        assertFalse(Updates.compare(r, null, "0.2.0", "2026.11.27").romUpdate)
-        // A release without a ROM.
-        val bare = r.copy(romManifestUrl = null, romUrl = null)
-        assertFalse(Updates.compare(bare, null, "0.1.0", null).romUpdate)
+    fun aCheck() {
+        val answers = mapOf(latest to release, "https://x/nbox-7-1-arm64.json" to manifest)
+        // Only installed ROMs' manifests are asked for; one of another origin is ignored.
+        val (r, asked) = check("0.1.0", setOf("nbox-7-1-arm64", "my-own"), answers)
+        r as Updates.Result.Found
+        assertTrue(r.appUpdate)
+        assertEquals(mapOf("nbox-7-1-arm64" to "2026.12.01"), r.romBuilds)
+        assertEquals(emptySet<String>(), r.unknownRoms)
+        assertEquals(listOf(latest, "https://x/nbox-7-1-arm64.json"), asked)
+
+        // A manifest that cannot be read is said to be unknown, and a build known before stays.
+        val (u, _) = check("0.2.0", setOf("nbox-7-1-arm64", "nbox-9-arm64"), answers)
+        u as Updates.Result.Found
+        assertFalse(u.appUpdate)
+        assertEquals(setOf("nbox-9-arm64"), u.unknownRoms)
+        val before = Updates.RomCheck(mapOf("nbox-7-1-arm64" to "2026.11.27", "nbox-9-arm64" to "2026.12.02"), 1)
+        assertEquals(
+            Updates.RomCheck(mapOf("nbox-7-1-arm64" to "2026.12.01", "nbox-9-arm64" to "2026.12.02"), 5),
+            before.with(u, 5),
+        )
+
+        assertEquals(Updates.Result.NoRelease, check("0.1.0", emptySet(), emptyMap()).first)
+        assertTrue(check("0.1.0", emptySet(), mapOf(latest to "<html>")).first is Updates.Result.Failed)
+        assertTrue(Updates.check("0.1.0", emptySet()) { throw java.io.IOException("offline") } is Updates.Result.Failed)
+    }
+
+    @Test
+    fun romUpdates() {
+        val builds = mapOf("a" to "2026.12.25.2134")
+        fun updates(r: Library.Rom) = Updates.romUpdates(listOf(r), builds)
+        assertEquals(builds, updates(rom("a", "2026.12.07.1000")))
+        assertEquals(builds, updates(rom("a", "2026.12.25")))
+        // The same build, a later one, one without a version.
+        assertEquals(emptyMap<String, String>(), updates(rom("a", "2026.12.25.2134")))
+        assertEquals(emptyMap<String, String>(), updates(rom("a", "2026.12.26")))
+        assertEquals(emptyMap<String, String>(), updates(rom("a", null)))
+        // The importer never replaces an unsigned one; others were not checked.
+        assertEquals(emptyMap<String, String>(), updates(rom("a", "2026.12.07", verified = false)))
+        assertEquals(emptyMap<String, String>(), updates(rom("b", "2026.12.07")))
     }
 }

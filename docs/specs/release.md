@@ -2,7 +2,7 @@
 
 Status: card R8, done 2026-11-28. The first release, 0.1.0, was made with
 the pipeline below and published at
-`github.com/BrainCluster/nestbox/releases/tag/v0.1.0` (section 8). 0.6.0 (2026-12-25) carries new builds of the Android 4.4, 5.1 and 7.1 ROMs from its tag's `guest/`, and the same 9, 11, 12 and 13 builds as 0.5.0. 0.5.0 (2026-12-22) carries the same seven ROM builds as 0.4.2 (`guest/` did not change). 0.4.2 (2026-12-20) carries the same seven ROM builds as 0.4.1 (`guest/` did not change). 0.4.1 (2026-12-19) carries the same seven ROM builds as 0.4.0 (`guest/` did not change). 0.4.0 (2026-12-17) carries the same seven ROM builds as 0.3.0 (`guest/` did not change). 0.3.0 (2026-12-15) carries a rebuilt Android 4.4 ROM (`gralloc44.py`, built from `guest/` as at its tag) and the same other six ROM builds as 0.2.3. 0.2.2 (2026-12-11) adds Nestbox's Android 11, 12 and 13 ROMs, built from its tag's `guest/` (rom-build.md section 11), and carries the same four older ROM builds as 0.2.0 (their sources are unchanged in effect: `guest/`'s changes apply to Android 10 and later). 0.2.1 (2026-12-11) carries the same four ROM builds as 0.2.0 (`guest/` did not change). 0.2.0 (2026-12-08) carries all four of Nestbox's ROMs, rebuilt from its
+`github.com/BrainCluster/nestbox/releases/tag/v0.1.0` (section 8). 0.6.3 (2026-12-26) carries new builds of the Android 5.1, 7.1, 9, 12 and 13 ROMs from its tag's `guest/`, and the same 4.4 and 11 builds as 0.6.2. 0.6.2 (2026-12-26) carries the same seven ROM builds as 0.6.1 (`guest/` did not change). 0.6.1 (2026-12-26) carries the same seven ROM builds as 0.6.0 (`guest/` did not change). 0.6.0 (2026-12-25) carries new builds of the Android 4.4, 5.1 and 7.1 ROMs from its tag's `guest/`, and the same 9, 11, 12 and 13 builds as 0.5.0. 0.5.0 (2026-12-22) carries the same seven ROM builds as 0.4.2 (`guest/` did not change). 0.4.2 (2026-12-20) carries the same seven ROM builds as 0.4.1 (`guest/` did not change). 0.4.1 (2026-12-19) carries the same seven ROM builds as 0.4.0 (`guest/` did not change). 0.4.0 (2026-12-17) carries the same seven ROM builds as 0.3.0 (`guest/` did not change). 0.3.0 (2026-12-15) carries a rebuilt Android 4.4 ROM (`gralloc44.py`, built from `guest/` as at its tag) and the same other six ROM builds as 0.2.3. 0.2.2 (2026-12-11) adds Nestbox's Android 11, 12 and 13 ROMs, built from its tag's `guest/` (rom-build.md section 11), and carries the same four older ROM builds as 0.2.0 (their sources are unchanged in effect: `guest/`'s changes apply to Android 10 and later). 0.2.1 (2026-12-11) carries the same four ROM builds as 0.2.0 (`guest/` did not change). 0.2.0 (2026-12-08) carries all four of Nestbox's ROMs, rebuilt from its
 tag's `guest/` on one pod (`build/pod-all.sh`, 1 h 40 min). Code: `tools/nb.py release`,
 `.github/workflows/release.yml`, `app/.../Updates.kt`,
 `runtime/nb-supervisor/src/rompkg.rs` (ROM updates).
@@ -110,7 +110,13 @@ checks before it ships the developer's signed APK.
 Fixed tools (`release.yml`, `ci.yml`): Rust 1.100.0
 (`runtime/rust-toolchain.toml`), cargo-ndk 4.1.2, NDK 29.0.14206865,
 build-tools 36.0.0, CMake 3.31.6, JDK 17, the Gradle and plugin versions
-the repository pins; Ubuntu 24.04.
+the repository pins; Ubuntu 24.04. ANGLE is built from its pinned revision
+(`ANGLE_COMMIT` in `tools/nb.py`) with the Chromium toolchain
+(`depot_tools`, pinned to `f16280dcfa3b87960a46ddd57f019f0f6a66c683` and
+`DEPOT_TOOLS_UPDATE=0`); its Android build runs on Linux only. `ci.yml`
+caches `build/angle-arm64` under a key made from `ANGLE_COMMIT` and the
+GN arguments (`nb.angle_cache_key`), so another commit or argument set
+builds from source; `release.yml` has no cache.
 
 What the build does for it:
 
@@ -209,20 +215,25 @@ no network access but user-initiated downloads):
   `https://github.com/BrainCluster/nestbox/releases/latest/download/<id>.nbrom`.
   The list, with each package's rough size, is in the app; a ROM added to
   `RELEASE_EXTRA_ROMS` must be added there too. An installed ROM is shown
-  as installed (its updates come through **Check for updates**, or a ROM
-  that replaces it, section 7).
+  as installed; a later build of it is offered under **Installed** (below).
 - **Download ROM…** on the Systems tab, for other ROMs. The address starts as
   `https://github.com/BrainCluster/nestbox/releases/latest/download/nbox-7-1-arm64.nbrom`
   and can be changed to any https address; the importer checks the
   signature and checksum (container-layout.md section 3.0.1).
-- **Check for updates** in the home screen's menu (`Updates.kt`). It asks
-  `api.github.com/repos/BrainCluster/nestbox/releases/latest`, and, when the
-  release has one, its `nbox-7-1-arm64.json`. It compares the tag with the
-  app's version and the ROM's `build.version` with the installed
-  `nbox-7-1-arm64`'s, and says what it found. For a newer app it opens the
-  release page in the browser, and the user installs the APK. For a newer
-  ROM it offers the download, which replaces the installed build (section
-  7). Nothing else is sent, and nothing is checked on its own.
+- **Check for updates** in the home screen's menu and beside **Installed**
+  on the Systems tab (`Updates.kt`). It asks
+  `api.github.com/repos/BrainCluster/nestbox/releases/latest`, and then for
+  the manifest (`<id>.json`) of each installed ROM the release carries, not
+  of the others. It compares the tag with the app's version and each
+  manifest's `build.version` with the installed ROM's, and says what it
+  found. For a newer app it opens the release page in the browser, and the
+  user installs the APK. Installed ROMs with a later build get an
+  **Update** button on the Systems tab, whose icon shows how many there
+  are; it downloads the release's package, which replaces the installed
+  build (section 7). The builds found are kept in the app, so the buttons
+  stay until the ROM is updated. ROMs the importer would not replace
+  (unsigned, or without a build version) get none. Nothing else is sent,
+  and nothing is checked on its own.
 
 ## 7. ROM updates
 
