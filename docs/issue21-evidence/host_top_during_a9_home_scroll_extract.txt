@@ -1,0 +1,19 @@
+17708  4.0 6.6M top                         top -b -n 2 -d 1 -o PID,%CPU,RES,NAME,ARGS
+ 2150 11.0 880M system_server               system_server
+ 1349 22.0 145M surfaceflinger              surfaceflinger
+14347  0.0  66M org.nestbox.app:vm2         org.nestbox.app:vm2
+14338  0.0  67M org.nestbox.app:vm1         org.nestbox.app:vm1
+14325 40.0 350M org.nestbox.app:vm          org.nestbox.app:vm
+14279 26.0 216M org.nestbox.app             org.nestbox.app
+  531  7.0 9.4M logd                        logd
+15176 11.0 5.3M libnb_run.so                libnb_run.so run /data/user/0/org.nestbox.app/files/containers/android-9-nestbox --boot --gpu --block-ads --sensors accel,gyro,mag --translate32 --display 1
+16616  0.0 2.9M libnb_loader.so             libnb_loader.so 3:/system/bin/logcat logcat -v time AndroidRuntime:E dalvikvm:I *:S
+15188  0.0 2.1M libnb_loader.so             libnb_loader.so 3:/init /init --second-stage
+15222  0.0 6.8M libnb_loader.so             libnb_loader.so 15:/system/bin/netd /system/bin/netd
+15204  0.0 4.3M libnb_loader.so             libnb_loader.so 15:/system/bin/logd /system/bin/logd
+15284  0.0 2.5M libnb_loader.so             libnb_loader.so 14:/system/bin/tombstoned /system/bin/tombstoned
+15254  0.0 3.6M libnb_loader.so             libnb_loader.so 13:/system/bin/traced /system/bin/traced
+15255  0.0 3.7M libnb_loader.so             libnb_loader.so 12:/system/bin/traced_probes /system/bin/traced_probes
+15272  0.0 6.4M libnb_loader.so             libnb_loader.so 12:/system/bin/statsd /system/bin/statsd
+15245  0.0 2.3M libnb_loader.so             libnb_loader.so 12:/system/bin/lmkd /system/bin/lmkd
+15223  0.0 137M libnb_loader.so             libnb_loader.so 12:/system/bin/app_process64 zygote64

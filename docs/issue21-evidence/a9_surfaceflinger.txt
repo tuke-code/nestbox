@@ -1,0 +1,560 @@
+Build configuration: [sf DISABLE_TRIPLE_BUFFERING PRESENT_TIME_OFFSET=0 FORCE_HWC_FOR_RBG_TO_YUV=0 MAX_VIRT_DISPLAY_DIM=0 RUNNING_WITHOUT_SYNC_FRAMEWORK=0 NUM_FRAMEBUFFER_SURFACE_BUFFERS=3] [libui] [libgui]
+
+Wide-Color information:
+hasWideColorDisplay: 0
+DisplayColorSetting: Managed
+Display 0 color modes:
+    Unknown color mode -1 (-1)
+    Current color mode: ColorMode::NATIVE (0)
+
+Sync configuration: [using: EGL_KHR_fence_sync]
+DispSync configuration: app phase 1000000 ns, sf phase 1000000 ns, early sf phase 1000000 ns, present offset 0 ns (refresh 16666666 ns)
+
+Static screen stats:
+  < 1 frames: 3.049 s (2.1%)
+  < 2 frames: 14.772 s (10.1%)
+  < 3 frames: 23.568 s (16.0%)
+  < 4 frames: 16.477 s (11.2%)
+  < 5 frames: 5.881 s (4.0%)
+  < 6 frames: 0.473 s (0.3%)
+  < 7 frames: 0.221 s (0.2%)
+  7+ frames: 82.486 s (56.1%)
+
+Buffering stats:
+  [Layer name] <Active time> <Two buffer> <Double buffered> <Triple buffered>
+  [BootAnimation#0] 33.21 0.000 1.000 0.000
+  [com.android.launcher3/com.android.launcher3.Launcher#0] 22.20 0.148 1.000 0.000
+  [StatusBar#0] 1.86 0.406 1.000 0.000
+  [NavigationBar#0] 0.25 1.000 1.000 0.000
+  [com.android.settings/com.android.settings.Settings#0] 0.15 1.000 1.000 0.000
+
+Visible layers (count = 35)
+GraphicBufferProducers: 37, max 4096
++ BufferLayer (Display Root#0)
+  Region TransparentRegion (this=74f3511208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3511010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3511088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000002, tr=[1.00, 0.00][0.00, 1.00]
+      parent=none
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (mAboveAppWindowsContainers#0)
+  Region TransparentRegion (this=74f3529208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3529010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3529088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        2, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Display Root#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (WindowToken{ab8186e android.os.BinderProxy@10443e9}#0)
+  Region TransparentRegion (this=74f3579208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3579010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3579088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        3, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mAboveAppWindowsContainers#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (ae81b0f NavigationBar#0)
+  Region TransparentRegion (this=74f357c208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f357c010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f357c088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,2556), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=WindowToken{ab8186e android.os.BinderProxy@10443e9}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (NavigationBar#0)
+  Region TransparentRegion (this=74f34a3208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f34a3010 count=1)
+    [  0, 2556, 1220, 2712]
+  Region SurfaceDamageRegion (this=74f34a3088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,2556), size=(1220, 156), crop=[  0,   0, 1220, 156], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=0, dataspace=Default, defaultPixelFormat=RGBA_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=ae81b0f NavigationBar#0
+      zOrderRelativeOf=none
+      activeBuffer=[1220x 156:1220,RGBA_8888], queued-frames=0, mRefreshPending=0, windowType=2019, appId=10030
++ BufferLayer (WindowToken{ceccad0 android.os.BinderProxy@4609a93}#0)
+  Region TransparentRegion (this=74f341a208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f341a010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f341a088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        2, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mAboveAppWindowsContainers#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (37deac9 StatusBar#0)
+  Region TransparentRegion (this=74f34a0208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f34a0010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f34a0088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=WindowToken{ceccad0 android.os.BinderProxy@4609a93}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (StatusBar#0)
+  Region TransparentRegion (this=74f34b6208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f34b6010 count=1)
+    [  0,   0, 1220,  78]
+  Region SurfaceDamageRegion (this=74f34b6088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(1220,  78), crop=[  0,   0, 1220,  78], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=0, dataspace=Default, defaultPixelFormat=RGBA_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=37deac9 StatusBar#0
+      zOrderRelativeOf=none
+      activeBuffer=[1220x  78:1220,RGBA_8888], queued-frames=0, mRefreshPending=0, windowType=2000, appId=10030
++ BufferLayer (mImeWindowsContainers#0)
+  Region TransparentRegion (this=74f3561208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3561010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3561088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=       -1, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Display Root#0
+      zOrderRelativeOf=WindowToken{ceccad0 android.os.BinderProxy@4609a93}#0
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (WindowToken{d1ae7e4 android.os.Binder@6b76f77}#0)
+  Region TransparentRegion (this=74f356a208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f356a010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f356a088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mImeWindowsContainers#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (WindowToken{aa40c96 android.os.BinderProxy@3244fb1}#0)
+  Region TransparentRegion (this=74f3573208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3573010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3573088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        1, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mAboveAppWindowsContainers#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (5b34017 AssistPreviewPanel#0)
+  Region TransparentRegion (this=74f3576208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3576010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3576088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,2712), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=WindowToken{aa40c96 android.os.BinderProxy@3244fb1}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0)
+  Region TransparentRegion (this=74f351a208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f351a010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f351a088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        1, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Display Root#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (boostedAnimationLayer#0)
+  Region TransparentRegion (this=74f3520208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3520010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3520088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        4, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (Stack=1#0)
+  Region TransparentRegion (this=74f345a208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f345a010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f345a088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        3, pos=(0,0), size=(1220,2712), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ ColorLayer (animation background stackId=1#0)
+  Region TransparentRegion (this=74f358d208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f358d010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f358d088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=0, dataspace=Default, defaultPixelFormat=Unknown/None, color=(0.000,0.000,0.000,1.000), flags=0x00000001, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Stack=1#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (Task=5#0)
+  Region TransparentRegion (this=74f359b208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f359b010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f359b088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Stack=1#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (AppWindowToken{9d087b token=Token{c17e80a ActivityRecord{f216075 u0 com.android.settings/.Settings t5}}}#0)
+  Region TransparentRegion (this=74f35d0208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f35d0010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f35d0088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Task=5#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (b47643c com.android.settings/com.android.settings.Settings#0)
+  Region TransparentRegion (this=74f35d6208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f35d6010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f35d6088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=AppWindowToken{9d087b token=Token{c17e80a ActivityRecord{f216075 u0 com.android.settings/.Settings t5}}}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (com.android.settings/com.android.settings.Settings#0)
+  Region TransparentRegion (this=74f35f2208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f35f2010 count=1)
+    [  0,   0, 1220, 2712]
+  Region SurfaceDamageRegion (this=74f35f2088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(1220,2712), crop=[  0,   0, 1220, 2712], finalCrop=[  0,   0,  -1,  -1], isOpaque=1, invalidate=0, dataspace=Default, defaultPixelFormat=RGBA_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000002, tr=[1.00, 0.00][0.00, 1.00]
+      parent=b47643c com.android.settings/com.android.settings.Settings#0
+      zOrderRelativeOf=none
+      activeBuffer=[1220x2712:1220,RGBA_8888], queued-frames=0, mRefreshPending=0, windowType=1, appId=1000
++ BufferLayer (homeAnimationLayer#0)
+  Region TransparentRegion (this=74f3523208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3523010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3523088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        2, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (animationLayer#0)
+  Region TransparentRegion (this=74f351d208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f351d010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f351d088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (splitScreenDividerAnchor#0)
+  Region TransparentRegion (this=74f3526208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3526010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3526088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (WindowToken{c295ba4 android.os.BinderProxy@16c5a37}#0)
+  Region TransparentRegion (this=74f356d208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f356d010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f356d088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        1, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mAboveAppWindowsContainers#0
+      zOrderRelativeOf=splitScreenDividerAnchor#0
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (492ba1a DockedStackDivider#0)
+  Region TransparentRegion (this=74f3570208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3570010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3570088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=WindowToken{c295ba4 android.os.BinderProxy@16c5a37}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (Stack=0#0)
+  Region TransparentRegion (this=74f3564208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3564010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3564088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(1220,2712), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=com.android.server.wm.DisplayContent$TaskStackContainers@cf46a3#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ ColorLayer (animation background stackId=0#0)
+  Region TransparentRegion (this=74f3567208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3567010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3567088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=0, dataspace=Default, defaultPixelFormat=Unknown/None, color=(0.000,0.000,0.000,1.000), flags=0x00000001, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Stack=0#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (Task=4#0)
+  Region TransparentRegion (this=74f350e208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f350e010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f350e088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Stack=0#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (AppWindowToken{27d264 token=Token{c9373f7 ActivityRecord{d9723f6 u0 com.android.launcher3/.Launcher t4}}}#0)
+  Region TransparentRegion (this=74f35c3208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f35c3010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f35c3088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000001, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Task=4#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (b7cad90 com.android.launcher3/com.android.launcher3.Launcher#0)
+  Region TransparentRegion (this=74f35c6208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f35c6010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f35c6088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=AppWindowToken{27d264 token=Token{c9373f7 ActivityRecord{d9723f6 u0 com.android.launcher3/.Launcher t4}}}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (mBelowAppWindowsContainers#0)
+  Region TransparentRegion (this=74f3517208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3517010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3517088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=Display Root#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (WallpaperWindowToken{980afb4 token=android.os.Binder@e9b3487}#0)
+  Region TransparentRegion (this=74f34b9208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f34b9010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f34b9088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=mBelowAppWindowsContainers#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (401387c com.android.systemui.ImageWallpaper#0)
+  Region TransparentRegion (this=74f3487208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3487010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3487088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000000, tr=[1.00, 0.00][0.00, 1.00]
+      parent=WallpaperWindowToken{980afb4 token=android.os.Binder@e9b3487}#0
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
++ BufferLayer (com.android.systemui.ImageWallpaper#0)
+  Region TransparentRegion (this=74f3495208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3495010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3495088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        0, pos=(0,0), size=(1243,2712), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=1, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000003, tr=[1.00, 0.00][0.00, 1.00]
+      parent=401387c com.android.systemui.ImageWallpaper#0
+      zOrderRelativeOf=none
+      activeBuffer=[1243x2712:1243,RGBA_8888], queued-frames=0, mRefreshPending=0, windowType=2013, appId=10030
++ BufferLayer (Display Overlays#0)
+  Region TransparentRegion (this=74f3514208 count=1)
+    [  0,   0,   0,   0]
+  Region VisibleRegion (this=74f3514010 count=1)
+    [  0,   0,   0,   0]
+  Region SurfaceDamageRegion (this=74f3514088 count=1)
+    [  0,   0,   0,   0]
+      layerStack=   0, z=        1, pos=(0,0), size=(5424,5424), crop=[  0,   0,  -1,  -1], finalCrop=[  0,   0,  -1,  -1], isOpaque=0, invalidate=1, dataspace=Default, defaultPixelFormat=RGBx_8888, color=(0.000,0.000,0.000,1.000), flags=0x00000002, tr=[1.00, 0.00][0.00, 1.00]
+      parent=none
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], queued-frames=0, mRefreshPending=0, windowType=-1, appId=-1
+
+Displays (1 entries)
++ DisplayDevice: Built-in Screen
+   type=0, hwcId=0, layerStack=0, (1220x2712), ANativeWindow=0x74f341d010 (8:8:8:8), orient= 0 (type=00000000), flips=1681, isSecure=1, powerMode=2, activeConfig=0, numLayers=3
+   v:[0,0,1220,2712], f:[0,0,1220,2712], s:[0,0,1220,2712],transform:[[1.000,0.000,-0.000][0.000,1.000,-0.000][0.000,0.000,1.000]]
+   wideColorGamut=0, hdr10=0, colorMode=ColorMode::NATIVE, dataspace: Default (0)
+  FramebufferSurface: dataspace: Default(0)
+   mAbandoned=0
+   - BufferQueue mMaxAcquiredBufferCount=2 mMaxDequeuedBufferCount=1
+     mDequeueBufferCannotBlock=0 mAsyncMode=0
+     default-size=[1220x2712] default-format=1 transform-hint=00 frame-counter=1679
+   FIFO(0):
+   Slots:
+     [01:0x74f344d300] state=DEQUEUED 0x74f3446c80 frame=1677 [1220x2712:1220,  1]
+    >[02:0x74f344db00] state=ACQUIRED 0x74f3446d20 frame=1679 [1220x2712:1220,  1]
+     [00:0x74f344da00] state=FREE     0x74f3446be0 frame=1678 [1220x2712:1220,  1]
+
+SurfaceFlinger global state:
+EGL implementation : 1.4
+EGL_ANDROID_image_native_buffer EGL_KHR_fence_sync EGL_KHR_image_base EGL_KHR_gl_texture_2d_image EGL_KHR_image_base EGL_KHR_gl_texture_2D_image 
+GLES: Google Inc. (ARM), ANGLE (ARM, Vulkan 1.3.247 (Mali-G720-Immortalis MC12 (0xC8700000)), Mali-G720-Immortalis MC12-44.1.0), OpenGL ES 2.0
+GL_EXT_debug_marker GL_EXT_texture_format_BGRA8888 GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_depth32 GL_OES_depth_texture GL_OES_element_index_uint GL_OES_packed_depth_stencil GL_OES_rgb8_rgba8 GL_OES_standard_derivatives GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_vertex_half_float ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_YUV_Cache 
+RenderEngine last dataspace conversion: (Default) to (Default)
+  Region undefinedRegion (this=0x74f344be30, count=1)
+    [  0,   0,   0,   0]
+  orientation=0, isDisplayOn=1
+  last eglSwapBuffers() time: 2384.307000 us
+  last transaction time     : 4406.538000 us
+  transaction-flags         : 00000000
+  refresh-rate              : 60.000002 fps
+  x-dpi                     : 320.000000
+  y-dpi                     : 320.000000
+  gpu_to_cpu_unsupported    : 0
+  eglSwapBuffers time: 0.000000 us
+  transaction time: 0.000000 us
+VSYNC state: disabled
+  soft-vsync: disabled
+  numListeners=20,
+  events-delivered: 1651
+    0x74f20223c0: count=-1
+    0x74f20224e0: count=-1
+    0x74f3430b20: count=-1
+    0x74f3430ca0: count=-1
+    0x74f3430d00: count=-1
+    0x74f3430ee0: count=-1
+    0x74f353e000: count=-1
+    0x74f353e240: count=-1
+    0x74f353e3c0: count=-1
+    0x74f353e600: count=-1
+    0x74f353ed20: count=-1
+    0x74f353ede0: count=-1
+    0x74f353fce0: count=-1
+    0x74f35400a0: count=-1
+    0x74f3540c40: count=-1
+    0x74f3548ae0: count=-1
+    0x74f358aea0: count=-1
+    0x74f358af00: count=-1
+    0x74f358c760: count=-1
+    0x74f358ca60: count=-1
+
+Display 0 HWC layers:
+-------------------------------------------------------------------------------
+ Layer name
+           Z |  Comp Type |   Disp Frame (LTRB) |          Source Crop (LTRB)
+-------------------------------------------------------------------------------
+ com.android.settings/com.android.settings.Settings#0
+  rel      0 |     Client |    0    0 1220 2712 |    0.0    0.0 1220.0 2712.0
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ StatusBar#0
+  rel      0 |     Client |    0    0 1220   78 |    0.0    0.0 1220.0   78.0
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ NavigationBar#0
+  rel      0 |     Client |    0 2556 1220 2712 |    0.0    0.0 1220.0  156.0
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+h/w composer state:
+  h/w composer enabled
+-- HWC2On1Adapter --
+Adapting to a HWC 1.1 device
+Capabilities:
+  PresentFenceIsNotReliable
+Displays:
+  Display 1: Physical  HWC1 ID: 0  Power mode: On  Vsync: Disable
+    Color modes [active]: -1
+    1 Config (* active)
+    * 1220 x 2712 @ 60.0 Hz, DPI: 320.0 x 320.0
+        HWC1 ID/Color transform: 0/-1
+    3 Layers
+      Client Layer  HWC2/1: 8/0  Z: 0  Buffer: 0x75dec46e60/-1
+        Display frame [LTRB]: [0, 0, 1220, 2712]
+        Source crop: [0, 0, 1220, 2712]
+        Transform: None  Blend mode: None
+        Visible Region                  Surface Damage
+        [0, 0, 1220, 2712]              None
+      Client Layer  HWC2/1: 4/1  Z: 1  Buffer: 0x75dec466e0/-1
+        Display frame [LTRB]: [0, 0, 1220, 78]
+        Source crop: [0, 0, 1220, 78]
+        Transform: None  Blend mode: Premultiplied
+        Visible Region                  Surface Damage
+        [0, 0, 1220, 78]                None
+      Client Layer  HWC2/1: 5/2  Z: 2  Buffer: 0x75dec46aa0/-1
+        Display frame [LTRB]: [0, 2556, 1220, 2712]
+        Source crop: [0, 0, 1220, 156]
+        Transform: None  Blend mode: Premultiplied
+        Visible Region                  Surface Damage
+        [0, 2556, 1220, 2712]           None
+    Client target: 0x75dec46780
+    Last requested HWC1 state
+      Geometry changed: Y
+      4 Layers
+        Layer 0  Composition: Framebuffer  Buffer: 0x75dec46e60/-1
+          Display frame: [0, 0, 1220, 2712]
+          Source crop: [0, 0, 1220, 2712]
+          Transform: None  Blend mode: None  Alpha: 0.000
+        Layer 1  Composition: Framebuffer  Buffer: 0x75dec466e0/-1
+          Display frame: [0, 0, 1220, 78]
+          Source crop: [0, 0, 1220, 78]
+          Transform: None  Blend mode: Premultiplied  Alpha: 0.000
+        Layer 2  Composition: Framebuffer  Buffer: 0x75dec46aa0/-1
+          Display frame: [0, 2556, 1220, 2712]
+          Source crop: [0, 0, 1220, 156]
+          Transform: None  Blend mode: Premultiplied  Alpha: 0.000
+        Layer 3  Composition: FramebufferTarget  Buffer: 0x75dec46780/-1
+          Display frame: [0, 0, 1220, 2712]
+          Source crop: [0, 0, 1220, 2712]
+          Transform: None  Blend mode: Premultiplied
+
+HWC1 dump:
+Allocated buffers:
+0x74f20180a0:  371.72 KiB | 1220 (1220) x   78 |    1 |        1 | 0x900 | StatusBar#0
+0x74f2018140:  371.72 KiB | 1220 (1220) x   78 |    1 |        1 | 0x900 | StatusBar#0
+0x74f2018640:  743.44 KiB | 1220 (1220) x  156 |    1 |        1 | 0x900 | NavigationBar#0
+0x74f20186e0:  743.44 KiB | 1220 (1220) x  156 |    1 |        1 | 0x900 | NavigationBar#0
+0x74f2018780:  743.44 KiB | 1220 (1220) x  156 |    1 |        1 | 0x900 | NavigationBar#0
+0x74f2018c80: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x900 | com.android.settings/com.android.settings.Settings#0
+0x74f2018d20: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x900 | com.android.settings/com.android.settings.Settings#0
+0x74f20190e0:  371.72 KiB | 1220 (1220) x   78 |    1 |        1 | 0x900 | StatusBar#0
+0x74f2019180: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x900 | com.android.settings/com.android.settings.Settings#0
+0x74f20192c0: 13168.03 KiB | 1243 (1243) x 2712 |    1 |        1 | 0x900 | com.android.systemui.ImageWallpaper#0
+0x74f3446be0: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x1a00 | FramebufferSurface
+0x74f3446c80: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x1a00 | FramebufferSurface
+0x74f3446d20: 12924.38 KiB | 1220 (1220) x 2712 |    1 |        1 | 0x1a00 | FramebufferSurface
+Total allocated (estimate): 94059.75 KB

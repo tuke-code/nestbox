@@ -1,0 +1,1558 @@
+--------- beginning of main
+12-27 14:43:02.953 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s expire 2 lines
+12-27 14:43:02.954 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:02.978 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:02.978 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:02.978 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:02.979 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:02.996 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 2 lines
+12-27 14:43:03.002 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.005 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.006 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.008 15689 15853 I OMXClient: IOmx service obtained
+12-27 14:43:03.008 15279 15279 I OMXMaster: makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-27 14:43:03.015 15279 15279 E OMXNodeInstance: getConfig(0xfbba7c60:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-27 14:43:03.020 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.020 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.021 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.022 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.023 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.023 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.023 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.024 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 1 line
+12-27 14:43:03.026 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.029 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.030 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.031 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.035 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.037 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.044 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.066 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.067 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.067 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.070 15432 15683 I Zygote  : Process: zygote socket ABSTRACT/com.android.internal.os.WebViewZygoteInit/4644c9e4-0abc-4ef8-a247-c04d6a85a7a7 opened, supported ABIS: arm64-v8a,armeabi-v7a,armeabi
+12-27 14:43:03.070 15432 15683 D WebViewZygote: Preloading package /system/app/webview/webview.apk /system/app/webview/lib/arm:/system/app/webview/webview.apk!/lib/armeabi-v7a
+12-27 14:43:03.075 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.076 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.078 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.080 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.081 15432 15683 I Zygote  : Process: zygote socket ABSTRACT/com.android.internal.os.WebViewZygoteInit/4644c9e4-0abc-4ef8-a247-c04d6a85a7a7 opened, supported ABIS: arm64-v8a,armeabi-v7a,armeabi
+12-27 14:43:03.082 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.083 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.085 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.086 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.088 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.090 15432 15856 I OMXClient: IOmx service obtained
+12-27 14:43:03.091 15279 15279 I OMXMaster: makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-27 14:43:03.092 15737 15737 I WebViewZygoteInit: Beginning package preload
+12-27 14:43:03.097 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.098 15279 15279 E OMXNodeInstance: getConfig(0xfb5a4180:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-27 14:43:03.101 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.102 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.103 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.106 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.109 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.110 15737 15737 I webview_zygote: The ClassLoaderContext is a special shared library.
+12-27 14:43:03.110 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.111 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.111 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.112 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.113 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.115 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.119 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.121 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.142 15737 15737 I WebViewZygoteInit: Package preload done
+12-27 14:43:03.154 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.155 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.155 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.156 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.176 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.177 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.178 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:03.198 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.198 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:03.198 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.198 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.224 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.226 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:03.244 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.245 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.245 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.248 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:03.259 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.261 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.261 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.262 15432 15859 I OMXClient: IOmx service obtained
+12-27 14:43:03.263 15279 15279 I OMXMaster: makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-27 14:43:03.267 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12288
+12-27 14:43:03.270 15279 15279 E OMXNodeInstance: getConfig(0xfb5a4180:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-27 14:43:03.272 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.273 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.273 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.276 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.277 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.278 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.278 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12288
+12-27 14:43:03.279 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.279 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.281 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.282 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.287 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.287 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.287 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.300 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:03.315 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.315 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.315 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.360 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.360 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.360 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.389 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:03.391 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.402 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:03.402 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.403 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.403 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.405 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.406 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.407 15432 15862 I OMXClient: IOmx service obtained
+12-27 14:43:03.408 15279 15279 I OMXMaster: makeComponentInstance(OMX.google.vorbis.decoder) in omx@1.0-service process
+12-27 14:43:03.416 15279 15369 E OMXNodeInstance: getConfig(0xfb5a4180:google.vorbis.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-27 14:43:03.421 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.424 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.427 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.432 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.437 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.442 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.444 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.445 15689 15808 I OpenGLRenderer: Davey! duration=708ms; Flags=0, IntendedVsync=180013252314558, Vsync=180013685647874, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=180013689547420, AnimationStart=180013689564267, PerformTraversalsStart=180013690543036, DrawStart=180013905972574, SyncQueued=180013906457574, SyncStart=180013908990728, IssueDrawCommandsStart=180013911235113, SwapBuffers=180013957158497, FrameCompleted=180013963098420, DequeueBufferDuration=527000, QueueBufferDuration=821000, 
+12-27 14:43:03.445 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.447 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.447 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.447 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.447 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+--------- beginning of system
+12-27 14:43:03.450 15432 15569 W LocalDisplayAdapter: Unable to find color mode 0, ignoring request.
+12-27 14:43:03.450 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.452 15432 15599 I InputReader: Reconfiguring input devices.  changes=0x00000004
+12-27 14:43:03.455 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.489 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:03.492 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.492 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.492 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.497 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.498 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:03.500 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.502 15226 15226 I chatty  : uid=10502(u0_a502) allocator@1.0-s identical 2 lines
+12-27 14:43:03.503 15226 15226 W AshmemAllocator: ashmem_create_region(32768) returning hidl_memory(0x7d7a42c100, 32768)
+12-27 14:43:03.511 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:03.514 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 32 lines
+12-27 14:43:03.514 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:03.537 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.537 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.537 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.544 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:03.582 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.582 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.582 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.589 15689 15808 E EGL_emulation: tid 15808: eglSurfaceAttrib(1354): error 0x3009 (EGL_BAD_MATCH)
+12-27 14:43:03.589 15689 15808 W OpenGLRenderer: Failed to set EGL_SWAP_BEHAVIOR on surface 0x6ff02c8a80, error=EGL_BAD_MATCH
+12-27 14:43:03.591 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:03.626 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.627 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.627 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.639 15432 15622 I AudioService: setBluetoothScoOnInt: false resetBluetoothSco
+12-27 14:43:03.640 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:03.672 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.672 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.672 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.695 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:03.714 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.714 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.714 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.758 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.759 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.759 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.803 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.803 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.803 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.846 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.846 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.846 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.890 15432 15534 E libprocessgroup: getpgid(15760) failed: No such process
+12-27 14:43:03.890 15432 15534 W libprocessgroup: kill(-15760, 9) failed: No such process
+12-27 14:43:03.891 15432 15534 W libprocessgroup: kill(15760, 9) failed: No such process
+12-27 14:43:03.891 15432 15534 E libprocessgroup: Failed to kill process cgroup uid 1037 pid 15760 in 1746ms, 1 processes remain
+12-27 14:43:03.891 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:03.891 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:03.891 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:03.934 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:03.935 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:03.935 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:03.978 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:03.978 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:03.978 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.023 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.023 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.023 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.066 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.067 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.067 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.112 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.113 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.113 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.155 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.155 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.156 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.198 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.200 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.200 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.243 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.243 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.243 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.289 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.289 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.289 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.296 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:04.335 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.335 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.335 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.381 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.381 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.381 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.429 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.429 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.429 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.474 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.475 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.475 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.520 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.521 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.521 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.565 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.565 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.565 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.610 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.610 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.610 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.651 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.651 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.651 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.694 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.694 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.694 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.739 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.740 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.740 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.782 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.782 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.782 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.821 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.821 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.821 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.847 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.848 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.848 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.887 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.889 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.889 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.930 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.931 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.931 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.974 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.975 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.975 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:04.993 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:04.993 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:04.993 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.034 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.034 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.034 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.080 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.080 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.080 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.116 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.116 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.116 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.159 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.160 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.160 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.191 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.191 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.191 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.234 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.234 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.234 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.278 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.278 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.278 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.323 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.323 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.323 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.365 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.365 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.365 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.382 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.382 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.382 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.426 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.426 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.426 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.461 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.461 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.461 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.506 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.506 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.506 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.550 15432 15534 E libprocessgroup: getpgid(15749) failed: No such process
+12-27 14:43:05.550 15432 15534 W libprocessgroup: kill(-15749, 9) failed: No such process
+12-27 14:43:05.550 15432 15534 W libprocessgroup: kill(15749, 9) failed: No such process
+12-27 14:43:05.550 15432 15534 E libprocessgroup: Failed to kill process cgroup uid 1037 pid 15749 in 1659ms, 1 processes remain
+12-27 14:43:05.947 15689 15689 I vol.Events: writeEvent dismiss_dialog timeout
+12-27 14:43:06.864 15432 15610 E WifiNative: Failed to connect to supplicant
+12-27 14:43:06.864 15432 15610 E WifiNative: Failed to start supplicant
+12-27 14:43:06.864 15432 15610 E WifiClientModeManager: Failed to create ClientInterface. Sit in Idle
+12-27 14:43:06.864 15432 15610 D WifiStateMachinePrime: State changed from client mode. state = 4
+12-27 14:43:06.864 15432 15610 D WifiClientModeManager: expected stop, not triggering callbacks: newState = 1
+12-27 14:43:06.889 15432 15610 D WifiStateMachinePrime: ClientMode failed, return to WifiDisabledState.
+12-27 14:43:06.889 15432 15610 D WifiController: ClientMode unexpected failure: state unknown
+12-27 14:43:06.889 15432 15610 D WifiClientModeManager:  currentstate: IdleState
+12-27 14:43:06.889 15432 15610 D WifiStateMachinePrime: Entering WifiDisabledState
+12-27 14:43:06.889 15432 15610 D ActiveModeManager: sending scan available broadcast: false
+12-27 14:43:06.890 15432 15535 E BatteryExternalStatsWorker: no controller energy info supplied for wifi
+12-27 14:43:06.890 15432 15610 D WifiStateMachinePrime: received a message in WifiDisabledState: { when=-1ms what=3 target=com.android.internal.util.StateMachine$SmHandler }
+12-27 14:43:06.890 15432 15610 D WifiStateMachinePrime: Switching from WifiDisabledState to WifiDisabled
+12-27 14:43:06.890 15432 15610 D WifiStateMachinePrime: Entering WifiDisabledState
+12-27 14:43:06.890 15432 15610 D ActiveModeManager: sending scan available broadcast: false
+12-27 14:43:06.903 15432 15535 E BatteryExternalStatsWorker: no controller energy info supplied for wifi
+12-27 14:43:07.117 15432 15523 W ActivityManager: Unable to start service Intent { act=android.intent.action.QUICKSTEP_SERVICE pkg=com.android.launcher3 } U=0: not found
+12-27 14:43:07.119 15689 15689 W OverviewProxyService: Failed to connect on attempt 2 will try again in 10000ms
+12-27 14:43:08.927 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:13.568 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:17.129 15689 15689 W OverviewProxyService: Failed to connect on attempt 3 will try again in 20000ms
+12-27 14:43:18.359 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:22.948 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 1 line
+12-27 14:43:27.502 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:30.840 16073 16073 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:17.127 15432 15523 W ActivityManager: Unable to start service Intent { act=android.intent.action.QUICKSTEP_SERVICE pkg=com.android.launcher3 } U=0: not found
+12-27 14:43:30.841 15432 15533 I ActivityManager: Start proc 16073:android.ext.services/u0a11 for service android.ext.services/.storage.CacheQuotaServiceImpl
+12-27 14:43:30.851 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:30.854 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:30.856 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:30.856 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:30.865 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:30.865 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:30.869 16073 16073 I id.ext.service: The ClassLoaderContext is a special shared library.
+12-27 14:43:30.877 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:30.883 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:31.447 15432 15432 W SystemServer: ***********************************************
+12-27 14:43:31.448 15432 15432 E SystemServer: BOOT FAILURE making Network Policy Service ready
+12-27 14:43:31.448 15432 15432 E SystemServer: java.lang.IllegalStateException: Service NetworkPolicy init timeout
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.net.NetworkPolicyManagerService.systemReady(NetworkPolicyManagerService.java:884)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.SystemServer.lambda$startOtherServices$4(SystemServer.java:1828)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.-$$Lambda$SystemServer$s9erd2iGXiS7bbg_mQJUxyVboQM.run(Unknown Source:53)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.am.ActivityManagerService.systemReady(ActivityManagerService.java:15290)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.SystemServer.startOtherServices(SystemServer.java:1748)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.SystemServer.run(SystemServer.java:431)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.server.SystemServer.main(SystemServer.java:294)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+12-27 14:43:31.448 15432 15432 E SystemServer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:838)
+12-27 14:43:31.449 15432 15432 D SystemServerTiming: MakeNetworkPolicyServiceReady took to complete: 30002ms
+12-27 14:43:31.449 15432 15432 I SystemServer: StartWatchdog
+12-27 14:43:31.450 15432 15432 D SystemServerTiming: StartWatchdog took to complete: 1ms
+12-27 14:43:31.450 15432 15432 I SystemServer: PhaseThirdPartyAppsCanStart
+12-27 14:43:31.450 15432 15432 I SystemServiceManager: Starting phase 600
+12-27 14:43:31.452 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.453 15432 15432 V WallpaperManagerService: bindWallpaperComponentLocked: componentName=ComponentInfo{com.android.systemui/com.android.systemui.ImageWallpaper}
+12-27 14:43:31.464 15432 15541 W WallpaperManagerService: Cannot get theme colors because WallpaperColors is null.
+12-27 14:43:31.464 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 2 lines
+12-27 14:43:31.465 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.466 15432 15541 W WallpaperManagerService: Cannot extract colors because wallpaper could not be read.
+12-27 14:43:31.466 15432 15541 W WallpaperManagerService: Cannot get theme colors because WallpaperColors is null.
+12-27 14:43:31.467 15265 15265 E SELinux : Unknown class keystore_key
+12-27 14:43:31.468 15432 15541 W WallpaperManagerService: Cannot extract colors because wallpaper could not be read.
+12-27 14:43:31.472 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.474 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.479 15432 15432 I StatsCompanionService: Told statsd that StatsCompanionService is alive.
+12-27 14:43:31.479 15432 15432 D SystemServerTiming: PhaseThirdPartyAppsCanStart took to complete: 30ms
+12-27 14:43:31.480 15432 15432 I SystemServer: MakeLocationServiceReady
+12-27 14:43:31.483 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.483 15206 15206 W hwservicemanager: getTransport: Cannot find entry android.hardware.gnss@1.1::IGnss/default in either framework or device manifest.
+12-27 14:43:31.484 15432 15432 D GnssLocationProvider: gnssHal 1.1 was null, trying 1.0
+12-27 14:43:31.485 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.485 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.487 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.488 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.489 15432 15432 I GnssLocationProvider: WakeLock acquired by sendMessage(INITIALIZE_HANDLER, 0, null)
+12-27 14:43:31.490 15432 15432 W LocationManagerService: no network location provider found
+12-27 14:43:31.490 15432 15528 D GnssLocationProvider: Link to death notification successful
+12-27 14:43:31.490 15234 15234 I GnssHAL_GnssInterface: getExtensionXtra: GnssXtra interface not implemented by HAL
+12-27 14:43:31.491 15234 15234 I GnssHAL_GnssInterface: getExtensionAGnssRil: GnssRil interface not implemented by HAL
+12-27 14:43:31.491 15432 15432 E LocationManagerService: no geocoder provider found
+12-27 14:43:31.491 15234 15234 E GnssHAL_GnssInterface: getExtensionAGnss: AGnss interface not implemented by HAL
+12-27 14:43:31.491 15234 15234 I GnssHAL_GnssInterface: getExtensionGnssNavigationMessage: GnssNavigationMessage interface not implemented by HAL
+12-27 14:43:31.491 15432 15432 D LocationManagerService: Unable to bind FLP Geofence proxy.
+12-27 14:43:31.491 15432 15432 E ActivityRecognitionHardware: activity_recognition HAL is deprecated. is_supported is effectively a no-op
+12-27 14:43:31.491 15432 15432 D LocationManagerService: Hardware Activity-Recognition not supported.
+12-27 14:43:31.491 15234 15234 E GnssHAL_GnssInterface: getExtensionGnssMeasurement: GnssMeasurement interface not implemented by HAL
+12-27 14:43:31.491 15432 15432 E ActivityRecognitionProxy: ServiceWatcher could not start.
+12-27 14:43:31.491 15432 15432 D LocationManagerService: Unable to bind ActivityRecognitionProxy.
+12-27 14:43:31.492 15234 15234 I GnssHAL_GnssInterface: getExtensionGnssDebug: GnssDebug interface not implemented by HAL
+12-27 14:43:31.492 15432 15432 I GnssLocationProvider: WakeLock acquired by sendMessage(ENABLE, 1, null)
+12-27 14:43:31.492 15234 15234 I GnssHAL_GnssInterface: getExtensionGnssNi: GnssNi interface not implemented by HAL
+12-27 14:43:31.492 15234 15234 E GnssHAL_GnssInterface: getExtensionGnssConfiguration: GnssConfiguration interface not implemented by HAL
+12-27 14:43:31.492 15234 15234 E GnssHAL_GnssInterface: getExtensionGnssGeofencing: GnssGeofencing interface not implemented by HAL
+12-27 14:43:31.493 15234 15234 E GnssHAL_GnssInterface: gnss flp hw_get_module failed: -2
+12-27 14:43:31.493 15234 15234 E GnssHAL_GnssInterface: getExtensionGnssBatching: GnssBatching interface is not implemented by HAL
+12-27 14:43:31.496 15432 15528 D GnssLocationProvider: gnssSetCapabilitesCb: 0u
+12-27 14:43:31.497 15432 15432 D SystemServerTiming: MakeLocationServiceReady took to complete: 17ms
+12-27 14:43:31.497 15432 15432 I SystemServer: MakeCountryDetectionServiceReady
+12-27 14:43:31.497 15432 15432 D SystemServerTiming: MakeCountryDetectionServiceReady took to complete: 0ms
+12-27 14:43:31.497 15432 15432 I SystemServer: MakeNetworkTimeUpdateReady
+12-27 14:43:31.499 15432 15528 D GnssLocationProvider: gnssSetSystemInfoCb: yearOfHw=2015
+12-27 14:43:31.501 15432 15528 E GnssLocationProvider: Unable to initialize GNSS Xtra interface
+12-27 14:43:31.501 15432 15528 I GnssLocationProvider: Unable to Initialize AGnss interface
+12-27 14:43:31.501 15432 15528 I GnssLocationProvider: Unable to initialize GNSS Geofencing interface
+12-27 14:43:31.501 15432 15528 I GnssLocationProvider: Unable to initialize GNSS NI interface
+12-27 14:43:31.501 15432 15528 I GnssLocationProvider: Unable to Initialize AGnss Ril interface
+12-27 14:43:31.501 15432 15432 D ConnectivityService: requestNetwork for uid/pid:1000/15432 NetworkRequest [ TRACK_DEFAULT id=8, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 1000] ]
+12-27 14:43:31.502 15432 15432 D SystemServerTiming: MakeNetworkTimeUpdateReady took to complete: 4ms
+12-27 14:43:31.502 15432 15432 I SystemServer: MakeCommonTimeManagementServiceReady
+12-27 14:43:31.502 15432 15432 I CommonTimeManagementService: No common time service detected on this platform.  Common time services will be unavailable.
+12-27 14:43:31.502 15432 15574 I GnssLocationProvider: WakeLock acquired by sendMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@c668636)
+12-27 14:43:31.502 15432 15432 D SystemServerTiming: MakeCommonTimeManagementServiceReady took to complete: 1ms
+12-27 14:43:31.502 15432 15432 I SystemServer: MakeInputManagerServiceReady
+12-27 14:43:31.502 15432 15638 D Ethernet: got request NetworkRequest [ TRACK_DEFAULT id=8, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 1000] ] with score 0
+12-27 14:43:31.503 15432 15432 D SystemServerTiming: MakeInputManagerServiceReady took to complete: 0ms
+12-27 14:43:31.503 15432 15432 I SystemServer: MakeTelephonyRegistryReady
+12-27 14:43:31.503 15432 15432 D SystemServerTiming: MakeTelephonyRegistryReady took to complete: 0ms
+12-27 14:43:31.503 15432 15432 I SystemServer: MakeMediaRouterServiceReady
+12-27 14:43:31.503 15432 15432 D SystemServerTiming: MakeMediaRouterServiceReady took to complete: 0ms
+12-27 14:43:31.503 15432 15432 I SystemServer: MakeMmsServiceReady
+12-27 14:43:31.503 15432 15432 I MmsServiceBroker: Delay connecting to MmsService until an API is called
+12-27 14:43:31.503 15432 15432 D SystemServerTiming: MakeMmsServiceReady took to complete: 0ms
+12-27 14:43:31.503 15432 15432 I SystemServer: IncidentDaemonReady
+12-27 14:43:31.504 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.504 15432 15599 I InputReader: Reconfiguring input devices.  changes=0x00000020
+12-27 14:43:31.505 15432 15432 D SystemServerTiming: IncidentDaemonReady took to complete: 1ms
+12-27 14:43:31.505 15432 15432 I SystemServiceManager: Calling onStartUser u0
+12-27 14:43:31.505 15432 15432 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+12-27 14:43:31.505 15432 15432 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+12-27 14:43:31.506 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.506 15432 15599 I InputReader: Reconfiguring input devices.  changes=0x00000010
+12-27 14:43:31.507 15432 15432 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome} from uid 0
+12-27 14:43:31.510 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.510 15432 15528 E GnssLocationProvider: no AGPS interface in set_agps_server
+12-27 14:43:31.513 15432 15432 I ActivityManager: Loaded persisted task ids for user 0
+12-27 14:43:31.513 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.578 15432 15432 W system_server: Framework Matrix: Ignore file /system/etc/vintf/manifest.xml: 
+12-27 14:43:31.578 15432 15432 W system_server: 
+12-27 14:43:31.588 15432 15432 D SystemServerTiming: ActivityManagerStartApps took to complete: 83ms
+12-27 14:43:31.588 15432 15432 D SystemServerTiming: PhaseActivityManagerReady took to complete: 30239ms
+12-27 14:43:31.591 15432 15432 D SystemServerInitThreadPool: Shutdown successful
+12-27 14:43:31.591 15432 15432 D SystemServerTiming: StartServices took to complete: 31831ms
+12-27 14:43:31.594 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.601 15432 15432 E SystemServerTiming: SystemServer init took too long. uptimeMillis=217809103
+12-27 14:43:31.609 15689 15689 W AlarmManager: Unrecognized alarm listener com.android.systemui.keyguard.-$$Lambda$KeyguardSliceProvider$IhzByd8TsqFuOrSyuGurVskyPLo@25dcc86
+12-27 14:43:31.615 16092 16092 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:31.617 15432 15432 W Looper  : Slow delivery took 31047ms main h=android.os.Handler c=com.android.server.-$$Lambda$BatteryService$2x73lvpB0jctMSVP4qb9sHAqRPw@f32bc35 m=0
+12-27 14:43:31.618 15432 15530 W Looper  : Slow dispatch took 112ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+12-27 14:43:31.618 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.619 15432 15432 D ConditionProviders.SCP: onConnected
+12-27 14:43:31.619 15432 15533 I ActivityManager: Start proc 16092:org.nestbox.guest.net/u0a15 for added application org.nestbox.guest.net
+12-27 14:43:31.619 15432 15432 D ZenLog  : set_zen_mode: off,readXml
+12-27 14:43:31.619 15432 15432 D ConditionProviders: Subscribing to condition://android/event?userId=-10000&calendar=&reply=1 with ComponentInfo{android/com.android.server.notification.EventConditionProvider}
+12-27 14:43:31.619 15432 15432 D ZenLog  : subscribe: condition://android/event?userId=-10000&calendar=&reply=1,ok
+12-27 14:43:31.619 15432 15432 D ConditionProviders: Subscribing to condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true with ComponentInfo{android/com.android.server.notification.ScheduleConditionProvider}
+12-27 14:43:31.619 15432 15432 D ZenLog  : subscribe: condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,ok
+12-27 14:43:31.619 15432 15528 I GnssLocationProvider: WakeLock released by handleMessage(INITIALIZE_HANDLER, 0, null)
+12-27 14:43:31.622 15234 15234 W GnssHAL_GnssInterface: setCallback called more than once. Unexpected unless test.
+12-27 14:43:31.622 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.624 15432 15528 D GnssLocationProvider: gnssSetSystemInfoCb: yearOfHw=2015
+12-27 14:43:31.628 15432 15528 D GnssLocationProvider: gnssSetCapabilitesCb: 0u
+12-27 14:43:31.628 15432 15432 D ZenLog  : set_zen_mode: off,cleanUpZenRules
+12-27 14:43:31.628 15432 15611 I WifiScanningService: wifi driver unloaded
+12-27 14:43:31.628 15432 15611 I WifiScanningService: wifi driver unloaded
+12-27 14:43:31.630 15432 15528 D GnssLocationProvider: gnssSetSystemInfoCb: yearOfHw=2015
+12-27 14:43:31.631 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.631 15432 15528 E GnssLocationProvider: Unable to initialize GNSS Xtra interface
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: Unable to Initialize AGnss interface
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: Unable to initialize GNSS Geofencing interface
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: Unable to initialize GNSS NI interface
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: Unable to Initialize AGnss Ril interface
+12-27 14:43:31.631 15432 15528 E GnssLocationProvider: no AGPS interface in set_agps_server
+12-27 14:43:31.631 15432 15528 E GnssBatchingProvider: Failed to initialize GNSS batching
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: WakeLock released by handleMessage(ENABLE, 1, null)
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: restartRequests
+12-27 14:43:31.631 15432 15533 I ActivityManager: Start proc 16105:com.android.settings/1000 for activity com.android.settings/.FallbackHome
+12-27 14:43:31.631 15432 15528 I GnssLocationProvider: WakeLock released by handleMessage(REPORT_SV_STATUS, 0, com.android.server.location.GnssLocationProvider$SvStatusInfo@c668636)
+12-27 14:43:31.631 16105 16105 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:31.631 15432 15432 V SettingsProvider: Notifying for 0: content://settings/secure/location_providers_allowed
+12-27 14:43:31.631 15432 15432 V SettingsProvider: Notifying for 0: content://settings/global/location_global_kill_switch
+12-27 14:43:31.631 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:31.632 15432 15528 I GnssLocationProvider: No GNSS Satellite Blacklist interface available
+12-27 14:43:31.632 15432 15528 I GnssLocationProvider: restartRequests
+12-27 14:43:31.632 15689 15822 E ActivityThread: Failed to find provider info for com.android.contacts
+12-27 14:43:31.632 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.635 15245 15245 E lowmemorykiller: Error writing /proc/16092/oom_score_adj; errno=13
+12-27 14:43:31.637 15689 15689 V LockscreenUserManager: userId 0 is in the house
+12-27 14:43:31.637 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:31.637 15689 15689 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{ce200f6 V.ED..... ........ 0,0-1220,2712} canPanelBeCollapsed(): false
+12-27 14:43:31.640 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.644 16092 16092 I stbox.guest.ne: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.644 15245 15245 E lowmemorykiller: Error writing /proc/16105/oom_score_adj; errno=13
+12-27 14:43:31.644 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.645 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 8 lines
+12-27 14:43:31.645 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.647 15432 15432 I system_server: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.648 16092 16092 I stbox.guest.ne: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.656 16105 16105 I ndroid.setting: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.659 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.659 15432 15523 D ConnectivityService: registerNetworkAgent NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTING/CONNECTING, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]}  network{100}  nethandle{432902426637}  lp{{InterfaceName: eth0 LinkAddresses: [10.0.2.15/24,]  Routes: [0.0.0.0/0 -> 10.0.2.2 eth0,10.0.2.0/24 -> 0.0.0.0 eth0,] DnsAddresses: [10.0.2.3,] UsePrivateDns: false PrivateDnsServerName: null Domains: null MTU: 0}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND&NOT_SUSPENDED Unwanted:  LinkUpBandwidth>=100000Kbps LinkDnBandwidth>=100000Kbps]}  Score{30}  everValidated{false}  lastValidated{false}  created{false} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} clat{null} }
+12-27 14:43:31.659 15432 15432 E BluetoothAdapter: Bluetooth binder is null
+12-27 14:43:31.660 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] EVENT_NETWORK_INFO_CHANGED, going from null to CONNECTING
+12-27 14:43:31.660 16092 16092 I NestboxNet: network registered on eth0
+12-27 14:43:31.661 15432 16143 I Telecom : BluetoothRouteManager: getBluetoothAudioConnectedDevice: no headset service available.
+12-27 14:43:31.661 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTED
+12-27 14:43:31.661 16105 16105 I ndroid.setting: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.662 15432 15612 W DnsManager: updatePrivateDns(100, PrivateDnsConfig{true:/[]})
+12-27 14:43:31.662 15432 15612 D ConnectivityService: Setting DNS servers for network 100 to [/10.0.2.3]
+12-27 14:43:31.662 15432 15612 D DnsManager: setDnsConfigurationForNetwork(100, [10.0.2.3], [], [1800, 25, 8, 64], , [10.0.2.3])
+12-27 14:43:31.663 15432 15612 D ConnectivityService: Adding iface eth0 to network 100
+12-27 14:43:31.664 15222 16145 E DnsTlsSocket: Failed to set socket mark
+12-27 14:43:31.664 15222 16145 E DnsTlsSocket: Failed to increment eventfd by -9223372036854775808
+12-27 14:43:31.664 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.665 15432 15612 D ConnectivityService: Setting DNS servers for network 100 to [/10.0.2.3]
+12-27 14:43:31.665 15432 15612 D DnsManager: setDnsConfigurationForNetwork(100, [10.0.2.3], [], [1800, 25, 8, 64], , [10.0.2.3])
+12-27 14:43:31.666 15432 15612 D ConnectivityService: Switching to new default network: NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: (none), failover: false, available: true, roaming: false]}  network{100}  nethandle{432902426637}  lp{{InterfaceName: eth0 LinkAddresses: [10.0.2.15/24,]  Routes: [0.0.0.0/0 -> 10.0.2.2 eth0,10.0.2.0/24 -> 0.0.0.0 eth0,] DnsAddresses: [10.0.2.3,] UsePrivateDns: false PrivateDnsServerName: null Domains: null MTU: 0}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&FOREGROUND&NOT_SUSPENDED Unwanted:  LinkUpBandwidth>=100000Kbps LinkDnBandwidth>=100000Kbps]}  Score{30}  everValidated{false}  lastValidated{false}  created{true} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} clat{null} }
+12-27 14:43:31.666 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 1 line
+12-27 14:43:31.667 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.667 15432 15612 D ConnectivityService: Invalid tcpBufferSizes string: null, using defaults
+12-27 14:43:31.667 15432 15612 E ConnectivityService: Can't set TCP buffer sizes:java.io.FileNotFoundException: /sys/kernel/ipv4/tcp_rmem_min (No such file or directory)
+12-27 14:43:31.670 15432 16091 D NetworkTimeUpdateService: New default network 100; checking time.
+12-27 14:43:31.671 15432 16152 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 3ms OK 113.108.239.162
+12-27 14:43:31.671 15432 15612 D ConnectivityService: Sending CONNECTED broadcast for type 1 NetworkAgentInfo [WIFI () - 100] isDefaultNetwork=true
+12-27 14:43:31.673 15432 15612 D ConnectivityService: Invalid tcpBufferSizes string: null, using defaults
+12-27 14:43:31.673 15432 15612 E ConnectivityService: Can't set TCP buffer sizes:java.io.FileNotFoundException: /sys/kernel/ipv4/tcp_rmem_min (No such file or directory)
+12-27 14:43:31.673 15432 15432 I Telecom : SystemStateProvider: Registering car mode receiver: android.content.IntentFilter@b1af8a9: TS.init@AAA
+12-27 14:43:31.673 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.677 15432 16169 I Telecom : Logging.Events: Non-call EVENT: AUDIO_ROUTE, Entering state QuiescentSpeakerRoute
+12-27 14:43:31.677 15432 16169 I Telecom : BluetoothRouteManager: getBluetoothAudioConnectedDevice: no headset service available.
+12-27 14:43:31.679 15432 16173 I Telecom : CallAudioModeStateMachine: Message received: null.: TS.init->CAMSM.pM_1@AAA
+12-27 14:43:31.679 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 3 lines
+12-27 14:43:31.680 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.680 15432 15432 I Telecom : MissedCallNotifierImpl: reloadFromDatabase: Boot not yet complete -- call log db may not be available. Deferring loading until boot complete for user 0: TS.init@AAA
+12-27 14:43:31.681 15432 15432 E BluetoothAdapter: Bluetooth binder is null
+12-27 14:43:31.682 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.682 15432 15432 I Telecom : Class: TelecomSystem.INSTANCE being set
+12-27 14:43:31.682 15432 15432 E BluetoothAdapter: Bluetooth binder is null
+12-27 14:43:31.683 15432 15432 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1531 com.android.server.content.SyncManager$14.run:756 android.os.Handler.handleCallback:873 android.os.Handler.dispatchMessage:99 android.os.Looper.loop:193 
+12-27 14:43:31.684 15432 15432 V SettingsProvider: Notifying for 0: content://settings/system/user_rotation
+12-27 14:43:31.684 15432 15432 V SettingsProvider: Notifying for 0: content://settings/system/accelerometer_rotation
+12-27 14:43:31.684 15432 15611 I WifiScanningService: wifi driver unloaded
+12-27 14:43:31.684 15432 15611 I WifiScanningService: wifi driver unloaded
+12-27 14:43:31.688 15432 15432 V SettingsProvider: Notifying for 0: content://settings/global/boot_count
+12-27 14:43:31.691 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.691 15432 15716 I chatty  : uid=10502(u0_a502) Binder:15432_3 identical 9 lines
+12-27 14:43:31.691 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.691 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:31.692 15432 16151 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 25ms OK 104.244.42.197
+12-27 14:43:31.695 15432 15432 I system_server: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.700 16105 16105 D OpenGLRenderer: HWUI GL Pipeline
+12-27 14:43:31.701 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.701 15432 15432 I system_server: The ClassLoaderContext is a special shared library.
+12-27 14:43:31.705 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.705 15247 15293 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-27 14:43:31.705 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.710 15432 15432 V WiredAccessoryManager: notifyWiredAccessoryChanged: when=0 bits= mask=54
+12-27 14:43:31.710 15432 15432 V WiredAccessoryManager: newName=h2w newState=0 headsetState=0 prev headsetState=0
+12-27 14:43:31.710 15432 15432 E WiredAccessoryManager: No state change.
+12-27 14:43:31.710 15432 15432 V WiredAccessoryManager: init()
+12-27 14:43:31.711 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.723 15432 16151 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception javax.net.ssl.SSLHandshakeException: SSL handshake aborted: ssl=0x6ff3973008: I/O error during system call, Connection reset by peer
+12-27 14:43:31.727 15432 16152 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=54ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:43:32 GMT], X-Android-Received-Millis=[1798382611727], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382611692]}
+12-27 14:43:31.730 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.731 15265 15265 E SELinux : Unknown class keystore_key
+12-27 14:43:31.734 15432 15432 V NotificationListeners: enabling notification listener for 0: ComponentInfo{com.android.launcher3/com.android.launcher3.notification.NotificationListener}
+12-27 14:43:31.734 15432 15432 V NotificationListeners: binding: Intent { act=android.service.notification.NotificationListenerService cmp=com.android.launcher3/.notification.NotificationListener (has extras) }
+12-27 14:43:31.734 15432 15432 W ActivityManager: Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.android.launcher3/.notification.NotificationListener } U=0: not found
+12-27 14:43:31.734 15432 15432 W NotificationListeners: Unable to bind notification listener service: Intent { act=android.service.notification.NotificationListenerService cmp=com.android.launcher3/.notification.NotificationListener (has extras) }
+12-27 14:43:31.734 15432 15432 V NotificationAssistants: enabling notification assistant for 0: ComponentInfo{android.ext.services/android.ext.services.notification.Assistant}
+12-27 14:43:31.734 15432 15432 V NotificationAssistants: binding: Intent { act=android.service.notification.NotificationAssistantService cmp=android.ext.services/.notification.Assistant (has extras) }
+12-27 14:43:31.735 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:31.735 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.735 15432 15432 I chatty  : uid=10502(u0_a502) system_server identical 10 lines
+12-27 14:43:31.735 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:31.748 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:31.749 16105 16186 D         : HostConnection::get() New Host Connection established 0x6ff3847000, tid 16186
+12-27 14:43:31.752 15228 15228 W DeviceHAL: Error from HAL Device in function set_mic_mute: Function not implemented
+12-27 14:43:31.756 15689 15689 I ImageWallpaper: Redrawing in rect: RectF(0.0, 0.0, 3292.0078, 2712.0) with surface size: 1243x2712
+12-27 14:43:31.756 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:31.756 15235 15329 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:31.756 15235 15329 D         : HostConnection::get() New Host Connection established 0x7143e1c000, tid 15329
+12-27 14:43:31.762 16105 16186 W         : Unrecognized GLES max version string in extensions: ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_YUV_Cache 
+12-27 14:43:31.764 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:31.764 15235 15329 W         : Unrecognized GLES max version string in extensions: ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_YUV_Cache 
+12-27 14:43:31.765 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.767 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.767 16105 16186 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+12-27 14:43:31.768 16105 16186 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+12-27 14:43:31.768 16105 16186 I OpenGLRenderer: Initialized EGL, version 1.4
+12-27 14:43:31.768 16105 16186 D OpenGLRenderer: Swap behavior 1
+12-27 14:43:31.779 15432 15432 D ConditionProviders.SCP: onSubscribe condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true
+12-27 14:43:31.779 15432 15432 D ConditionProviders.SCP: setRegistered true
+12-27 14:43:31.779 15432 15620 E ActivityThread: Failed to find provider info for com.android.calendar
+12-27 14:43:31.779 15432 15620 E ActivityThread: Failed to find provider info for com.android.calendar
+12-27 14:43:31.780 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.785 15432 15432 D ConditionProviders.SCP: evaluateSubscriptionLocked cal=ScheduleCalendar[mDays={1, 2, 3, 4, 5, 6, 7}, mSchedule=ScheduleInfo{days=[1, 2, 3, 4, 5, 6, 7], startHour=22, startMinute=0, endHour=7, endMinute=0, exitAtAlarm=true, nextAlarm=Thu Jan 01 00:00:00 GMT 1970 (0)}], now=Sun Dec 27 14:43:31 GMT 2026 (1798382611779), nextUserAlarmTime=Thu Jan 01 00:00:00 GMT 1970 (0)
+12-27 14:43:31.785 15432 15432 D ConditionProviders.SCP: notifyCondition condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true STATE_FALSE reason=!meetsSchedule
+12-27 14:43:31.785 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:31.786 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.786 15432 15432 D ConditionProviders.SCP: Scheduling evaluate for Sun Dec 27 22:00:00 GMT 2026 (1798408800000), in +7h16m28s221ms, now=Sun Dec 27 14:43:31 GMT 2026 (1798382611779)
+12-27 14:43:31.790 16105 16186 D EGL_emulation: eglCreateContext: 0x6ff384a460: maj 2 min 0 rcv 2
+12-27 14:43:31.793 15432 15432 I SyncManager: Loaded persisted syncs: 0 periodic syncs, 0 oneshot syncs, 9 total system server jobs, JobStats: FirstLoad: 2/2/0 LastSave: -1/-1/-1
+12-27 14:43:31.794 15432 15432 I Telecom : WiredHeadsetManager: ACTION_HEADSET_PLUG event, plugged in: false, : WHC.oADA@AAE
+12-27 14:43:31.795 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.796 15432 15432 D MediaSessionService: Global priority session is changed from null to com.android.server.telecom/HeadsetMediaButton (userId=0)
+12-27 14:43:31.797 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.797 15432 15642 I SyncManager: Got SyncJobService instance.
+12-27 14:43:31.801 15432 15432 D AutofillManagerService: Autofill restriction did not change for user 0
+12-27 14:43:31.808 16073 16208 D ExtAssistant: File doesn't exist or isn't readable yet
+12-27 14:43:31.811 16105 16186 D EGL_emulation: eglMakeCurrent: 0x6ff384a460: ver 2 0 (tinfo 0x6ff380d400)
+12-27 14:43:31.811 15432 15432 I FusedLocation: engine started (com.android.location.fused)
+12-27 14:43:31.811 15432 15432 W Looper  : Drained
+12-27 14:43:31.812 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:31.817 15247 15293 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-27 14:43:31.826 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.831 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:31.844 16105 16186 E EGL_emulation: tid 16186: eglSurfaceAttrib(1354): error 0x3009 (EGL_BAD_MATCH)
+12-27 14:43:31.844 16105 16186 W OpenGLRenderer: Failed to set EGL_SWAP_BEHAVIOR on surface 0x6ff3827880, error=EGL_BAD_MATCH
+12-27 14:43:31.845 16105 16186 D EGL_emulation: eglMakeCurrent: 0x6ff384a460: ver 2 0 (tinfo 0x6ff380d400)
+12-27 14:43:31.873 15689 15689 I ImageWallpaper: Redrawing in rect: RectF(0.0, 0.0, 3292.0078, 2712.0) with surface size: 1243x2712
+12-27 14:43:31.879 15432 15543 I ActivityManager: Displayed com.android.settings/.FallbackHome: +338ms
+12-27 14:43:31.881 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.885 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13488128
+12-27 14:43:31.890 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:31.891 15265 15265 E SELinux : Unknown class keystore_key
+12-27 14:43:31.897 15247 15247 E SurfaceFlinger: [com.android.systemui.ImageWallpaper#0] rejecting buffer: bufWidth=1220, bufHeight=2712, front.active.{w=1243, h=2712}
+12-27 14:43:31.920 15689 15689 I ImageWallpaper: Redrawing in rect: RectF(0.0, 0.0, 3292.0078, 2712.0) with surface size: 1243x2712
+12-27 14:43:31.928 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13488128
+12-27 14:43:31.969 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13488128
+12-27 14:43:31.991 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.028 15689 15689 I ImageWallpaper: Redrawing in rect: RectF(0.0, 0.0, 3292.0078, 2712.0) with surface size: 1243x2712
+12-27 14:43:32.030 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.070 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.075 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.105 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.137 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.369 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.371 15432 15543 I WindowManager: ******* TELLING SURFACE FLINGER WE ARE BOOTED!
+12-27 14:43:32.372 15247 15293 I SurfaceFlinger: Boot is finished (34058 ms)
+12-27 14:43:32.372 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.384 15432 15543 I SystemServiceManager: Starting phase 1000
+12-27 14:43:32.394 15432 15543 D ActivityManager: Finishing user boot 0
+12-27 14:43:32.394 15432 15543 I ActivityManager: User 0 state changed from BOOTING to RUNNING_LOCKED
+12-27 14:43:32.395 15432 15543 E SystemServerTiming: finishUserBoot took too long. uptimeSeconds=217809
+12-27 14:43:32.396 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 1 line
+12-27 14:43:32.399 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.401 15432 15543 D ActivityManager: Started unlocking user 0
+12-27 14:43:32.401 15432 15543 D ActivityManager: Unlocking user 0 progress 0
+12-27 14:43:32.401 15432 15543 D ActivityManager: Unlocking user 0 progress 5
+12-27 14:43:32.403 15209 15209 D vold    : e4crypt_prepare_user_storage for volume null, user 0, serial 0, flags 2
+12-27 14:43:32.403 15209 15209 D vold    : Preparing: /data/system_ce/0
+12-27 14:43:32.403 15209 15209 D vold    : Preparing: /data/misc_ce/0
+12-27 14:43:32.403 15209 15209 D vold    : Preparing: /data/vendor_ce/0
+12-27 14:43:32.404 15209 15209 D vold    : Preparing: /data/media/0
+12-27 14:43:32.406 15209 15209 D vold    : Preparing: /data/data
+12-27 14:43:32.407 15432 15610 D WifiConfigStore: Reading from stores completed in 0 ms.
+12-27 14:43:32.407 15209 15209 V vold    : Starting restorecon of /data/system_ce/0
+12-27 14:43:32.408 15432 15610 W WifiConfigManager: No stored networks found.
+12-27 14:43:32.409 16233 16233 I bootstat: Service started: /system/bin/bootstat --set_system_boot_reason --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l 
+12-27 14:43:32.414 16233 16233 I bootstat: Canonical boot reason: reboot
+12-27 14:43:32.415 16233 16233 E bootstat: Failed to read /data/misc/bootstat/post_decrypt_time_elapsed: No such file or directory
+12-27 14:43:32.415 16233 16233 E bootstat: Failed to parse boot time record: /data/misc/bootstat/post_decrypt_time_elapsed
+12-27 14:43:32.418 15209 15209 V vold    : Finished restorecon of /data/system_ce/0
+12-27 14:43:32.418 15209 15209 V vold    : Starting restorecon of /data/misc_ce/0
+12-27 14:43:32.419 15432 15610 D WIFI    : Registering NetworkFactory
+12-27 14:43:32.419 15432 15610 D WIFI_UT : Registering NetworkFactory
+12-27 14:43:32.419 15432 15612 D ConnectivityService: Got NetworkFactory Messenger for WIFI
+12-27 14:43:32.419 16237 16237 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.419 15432 15612 D ConnectivityService: Got NetworkFactory Messenger for WIFI_UT
+12-27 14:43:32.419 15432 15610 D WIFI    : got request NetworkRequest [ REQUEST id=1, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted: ] ] with score 30
+12-27 14:43:32.419 15432 15610 D WIFI    : got request NetworkRequest [ TRACK_DEFAULT id=6, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10030] ] with score 30
+12-27 14:43:32.419 15432 15610 D WIFI    : got request NetworkRequest [ BACKGROUND_REQUEST id=2, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted: ] ] with score 0
+12-27 14:43:32.419 15432 15610 D WIFI    : got request NetworkRequest [ TRACK_DEFAULT id=8, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 1000] ] with score 30
+12-27 14:43:32.419 15432 15610 D WIFI_UT : got request NetworkRequest [ REQUEST id=1, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted: ] ] with score 30
+12-27 14:43:32.420 15432 15610 D WIFI_UT : got request NetworkRequest [ TRACK_DEFAULT id=6, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 10030] ] with score 30
+12-27 14:43:32.420 15432 15610 D WIFI_UT : got request NetworkRequest [ BACKGROUND_REQUEST id=2, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN Unwanted: ] ] with score 0
+12-27 14:43:32.420 15432 15610 D WIFI_UT : got request NetworkRequest [ TRACK_DEFAULT id=8, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Unwanted:  Uid: 1000] ] with score 30
+12-27 14:43:32.420 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.420 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.420 15432 15533 I ActivityManager: Start proc 16237:com.android.deskclock/u0a45 for broadcast com.android.deskclock/.AlarmInitReceiver
+12-27 14:43:32.421 15209 15209 V vold    : Finished restorecon of /data/misc_ce/0
+12-27 14:43:32.422 15209 15209 V vold    : /system/bin/vold_prepare_subdirs
+12-27 14:43:32.422 15209 15209 V vold    :     prepare
+12-27 14:43:32.422 15209 15209 V vold    :     
+12-27 14:43:32.422 15209 15209 V vold    :     0
+12-27 14:43:32.422 15209 15209 V vold    :     2
+12-27 14:43:32.429 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.431 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.431 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.432 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 25 lines
+12-27 14:43:32.432 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.433 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.433 15245 15245 E lowmemorykiller: Error writing /proc/16237/oom_score_adj; errno=13
+12-27 14:43:32.434 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 8 lines
+12-27 14:43:32.434 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.438 15209 15209 I vold_prepare_subdirs: SELinux: Loaded file_contexts
+12-27 14:43:32.439 16243 16243 D vold_prepare_subdirs: Setting up mode 700 uid 0 gid 0 context u:object_r:vold_data_file:s0 on path: /data/misc_ce/0/vold
+12-27 14:43:32.440 16243 16243 D vold_prepare_subdirs: Setting up mode 700 uid 0 gid 0 context u:object_r:storaged_data_file:s0 on path: /data/misc_ce/0/storaged
+12-27 14:43:32.442 16237 16237 I droid.deskcloc: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.443 15432 15541 V UserDataPreparer: Found /data/user/0 with serial number 0
+12-27 14:43:32.443 15432 15541 V UserDataPreparer: Found /data/system_ce/0 with serial number 0
+12-27 14:43:32.443 15432 15541 D UserDataPreparer: Setting property: sys.user.0.ce_available=true
+12-27 14:43:32.445 15432 15541 V PackageManager: reconcileAppsData for null u0 0x2 migrateAppData=false
+12-27 14:43:32.446 16237 16237 I droid.deskcloc: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.457 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.467 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 380928
+12-27 14:43:32.477 15689 15808 E EGL_emulation: tid 15808: eglSurfaceAttrib(1354): error 0x3009 (EGL_BAD_MATCH)
+12-27 14:43:32.477 15689 15808 W OpenGLRenderer: Failed to set EGL_SWAP_BEHAVIOR on surface 0x6ff02c8a80, error=EGL_BAD_MATCH
+12-27 14:43:32.477 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:32.483 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.485 16237 16237 I AlarmClock: AlarmInitReceiver android.intent.action.LOCKED_BOOT_COMPLETED
+12-27 14:43:32.489 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 380928
+12-27 14:43:32.491 16237 16258 I AlarmClock: Fixing alarm instances
+12-27 14:43:32.502 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 380928
+12-27 14:43:32.506 15262 15262 D incidentd: Start uploading backlogs in /data/misc/incidents/
+12-27 14:43:32.508 15262 15262 D incidentd: Successfully uploaded 0 files to Dropbox.
+12-27 14:43:32.511 16237 16258 V AlarmClock: AlarmInitReceiver finished
+12-27 14:43:32.519 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.519 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.527 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.527 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.533 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.533 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.537 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.537 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.539 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.539 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.540 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.540 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.540 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.540 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.540 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.540 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.540 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.540 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.540 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.540 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.541 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.541 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.541 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.541 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.541 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.541 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.541 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.541 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.542 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.542 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.542 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.542 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.543 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.543 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.549 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.549 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.556 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.557 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.557 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.557 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.557 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.557 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.558 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.558 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.558 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.558 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.559 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.559 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.559 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.559 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.559 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.559 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.560 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.560 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.560 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.560 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.560 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.560 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.561 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.561 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.561 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.561 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.561 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.561 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.561 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.561 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.561 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.561 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.563 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.563 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.563 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.563 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.564 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.564 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.564 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.564 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.564 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.564 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.565 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.565 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.566 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.566 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.566 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.566 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.567 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.567 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.567 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.567 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.567 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.567 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.568 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.568 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.569 15432 15541 V PackageManager: reconcileAppsData finished 75 packages
+12-27 14:43:32.569 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.569 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.569 15432 15541 I ActivityManager: User 0 state changed from RUNNING_LOCKED to RUNNING_UNLOCKING
+12-27 14:43:32.569 15432 15541 D ActivityManager: Unlocking user 0 progress 20
+12-27 14:43:32.569 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.569 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.569 15432 15541 W Looper  : Slow dispatch took 167ms android.fg h=android.os.Handler c=com.android.server.am.-$$Lambda$UserController$o6oQFjGYYIfx-I94cSakTLPLt6s@76a0a1f m=0
+12-27 14:43:32.569 15432 15529 I SystemServiceManager: Calling onUnlockUser u0
+12-27 14:43:32.570 15432 15529 D StorageManagerService: onUnlockUser 0
+12-27 14:43:32.570 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.570 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.570 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.570 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.571 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.571 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.571 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.571 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.571 15209 15209 D vold    : Linking /storage/emulated/0 to /mnt/user/0/primary
+12-27 14:43:32.573 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.573 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.573 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.573 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.573 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.573 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.573 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.573 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.574 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.574 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.574 15432 15601 D StorageManagerService: Volume emulated broadcasting mounted to UserHandle{0}
+12-27 14:43:32.579 15432 16259 V BackupManagerService: Starting with transport android/com.android.internal.backup.LocalTransport
+12-27 14:43:32.580 15432 15529 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+12-27 14:43:32.580 15432 15610 D WifiConfigStore: Reading from user store completed in 2 ms.
+12-27 14:43:32.580 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.580 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.580 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.580 15432 15610 D WakeupConfigStoreData: WifiWake user data has been read
+12-27 14:43:32.581 15432 15529 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+12-27 14:43:32.582 15432 16259 I SELinux : SELinux: Loaded file_contexts
+12-27 14:43:32.583 15432 15529 D AutofillManagerServiceImpl: Reset component for user 0 ()
+12-27 14:43:32.583 15432 16259 E BackupPasswordManager: Unable to read backup pw version
+12-27 14:43:32.583 15432 16259 E BackupPasswordManager: Unable to read saved backup pw hash
+12-27 14:43:32.583 15432 15529 D AutofillManagerServiceImpl: Reset component for user 0 ()
+12-27 14:43:32.584 15432 15530 D AutofillUI: destroySaveUiUiThread(): already destroyed
+12-27 14:43:32.584 15432 15529 D FieldClassificationStrategy: reset(): service is not bound. Do nothing.
+12-27 14:43:32.584 15432 15529 I ActivityManager: User 0 state changed from RUNNING_UNLOCKING to RUNNING_UNLOCKED
+12-27 14:43:32.584 15432 15529 D SystemServerTiming: SystemUserUnlock took to complete: 183ms
+12-27 14:43:32.585 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.585 15432 15610 D WifiConfigStore: Writing to stores completed in 5 ms.
+12-27 14:43:32.586 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:43:32.586 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.586 15265 15265 E SELinux : Unknown class keystore_key
+12-27 14:43:32.586 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:43:32.590 15432 15529 I ActivityManager: Sending BOOT_COMPLETE user #0
+12-27 14:43:32.591 15432 16259 V BackupManagerService: No ancestral data
+12-27 14:43:32.600 16262 16262 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.601 15432 15533 I ActivityManager: Start proc 16262:com.android.se/1068 for added application com.android.se
+12-27 14:43:32.602 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.603 16105 16105 D FallbackHome: User unlocked and real home found; let's go!
+12-27 14:43:32.604 15265 15265 E SELinux : Unknown class keystore_key
+12-27 14:43:32.604 15432 15541 I AppWidgetServiceImpl: Async processing of onUserUnlocked u0 took 24 ms
+12-27 14:43:32.604 15432 15541 I ActivityManager: Loading recents for user 0 into memory.
+12-27 14:43:32.604 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.604 15432 15432 V NotificationListeners: enabling notification listener for 0: ComponentInfo{com.android.launcher3/com.android.launcher3.notification.NotificationListener}
+12-27 14:43:32.605 15432 16259 I BackupManagerService: Unlocking system user; mService=com.android.server.backup.BackupManagerService@27f00a3
+12-27 14:43:32.605 15432 16259 I BackupManagerService: Backup enabled => false
+12-27 14:43:32.606 15432 15432 V NotificationListeners: binding: Intent { act=android.service.notification.NotificationListenerService cmp=com.android.launcher3/.notification.NotificationListener (has extras) }
+12-27 14:43:32.606 15432 16259 V BackupManagerConstants: getKeyValueBackupIntervalMilliseconds(...) returns 14400000
+12-27 14:43:32.606 15432 16259 V BackupManagerConstants: getKeyValueBackupFuzzMilliseconds(...) returns 600000
+12-27 14:43:32.606 15432 16259 V BackupManagerConstants: getKeyValueBackupRequiredNetworkType(...) returns 1
+12-27 14:43:32.606 15432 16259 V BackupManagerConstants: getKeyValueBackupRequireCharging(...) returns true
+12-27 14:43:32.606 15432 16259 V KeyValueBackupJob: Scheduling k/v pass in 244 minutes
+12-27 14:43:32.607 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.610 15432 15432 V NotificationAssistants: disabling notification assistant for user 0: ComponentInfo{android.ext.services/android.ext.services.notification.Assistant}
+12-27 14:43:32.610 15432 15432 D NotificationListeners: Removing active service ComponentInfo{android.ext.services/android.ext.services.notification.Assistant}
+12-27 14:43:32.610 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.610 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:32.610 15678 15678 I InputAttributes: InputType.TYPE_NULL is specified
+12-27 14:43:32.610 15432 15432 I chatty  : uid=10502(u0_a502) system_server identical 11 lines
+12-27 14:43:32.610 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.611 16285 16285 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.612 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.612 15432 15432 V NotificationAssistants: enabling notification assistant for 0: ComponentInfo{android.ext.services/android.ext.services.notification.Assistant}
+12-27 14:43:32.614 15432 15717 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher} from uid 0
+12-27 14:43:32.619 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.640 15432 15533 I ActivityManager: Start proc 16285:org.nestbox.guest.display/u0a29 for added application org.nestbox.guest.display
+12-27 14:43:32.648 15245 15245 E lowmemorykiller: Error writing /proc/16262/oom_score_adj; errno=13
+12-27 14:43:32.649 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.649 15245 15245 E lowmemorykiller: Error writing /proc/16105/oom_score_adj; errno=13
+12-27 14:43:32.649 15432 15716 I chatty  : uid=10502(u0_a502) Binder:15432_3 identical 11 lines
+12-27 14:43:32.649 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.657 15245 15245 E lowmemorykiller: Error writing /proc/16285/oom_score_adj; errno=13
+12-27 14:43:32.658 15432 15432 V NotificationAssistants: binding: Intent { act=android.service.notification.NotificationAssistantService cmp=android.ext.services/.notification.Assistant (has extras) }
+12-27 14:43:32.659 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.660 15432 15432 I chatty  : uid=10502(u0_a502) system_server identical 11 lines
+12-27 14:43:32.660 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.662 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:32.663 15432 15533 I ActivityManager: Start proc 16301:android.process.media/u0a9 for broadcast com.android.providers.downloads/.DownloadReceiver
+12-27 14:43:32.663 16301 16301 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.668 15245 15245 E lowmemorykiller: Error writing /proc/16073/oom_score_adj; errno=13
+12-27 14:43:32.669 16262 16262 I com.android.se: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.671 16285 16285 I x.guest.displa: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.672 16309 16309 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.673 15432 15432 I AccountManagerService: User 0 is unlocked - opening CE database
+12-27 14:43:32.673 16285 16285 I x.guest.displa: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.673 15432 15533 I ActivityManager: Start proc 16309:com.android.printspooler/u0a52 for service com.android.printspooler/.model.PrintSpoolerService
+12-27 14:43:32.677 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.679 16262 16262 I SecureElementService: main onCreate
+12-27 14:43:32.680 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.680 15245 15245 E lowmemorykiller: Error writing /proc/16301/oom_score_adj; errno=13
+12-27 14:43:32.681 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:32.681 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.682 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.682 15206 15206 W hwservicemanager: getTransport: Cannot find entry android.hardware.secure_element@1.0::ISecureElement/eSE1 in either framework or device manifest.
+12-27 14:43:32.682 16331 16331 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.683 16262 16262 I SecureElementService: No HAL implementation for eSE1
+12-27 14:43:32.684 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.684 15206 15206 W hwservicemanager: getTransport: Cannot find entry android.hardware.secure_element@1.0::ISecureElement/SIM1 in either framework or device manifest.
+12-27 14:43:32.684 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.684 15432 15533 I ActivityManager: Start proc 16331:com.android.launcher3/u0a14 for service com.android.launcher3/.notification.NotificationListener
+12-27 14:43:32.684 16262 16262 I SecureElementService: No HAL implementation for SIM1
+12-27 14:43:32.686 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.687 15245 15245 E lowmemorykiller: Error writing /proc/16309/oom_score_adj; errno=13
+12-27 14:43:32.693 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.693 16285 16285 I NestboxDisplay: user rotation 0
+12-27 14:43:32.693 15432 15432 V SettingsProvider: Notifying for 0: content://settings/system/accelerometer_rotation
+12-27 14:43:32.694 15432 15432 V SettingsProvider: Notifying for 0: content://settings/system/user_rotation
+12-27 14:43:32.694 16073 16350 D ExtAssistant: File doesn't exist or isn't readable yet
+12-27 14:43:32.696 16301 16301 I d.process.medi: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.696 16285 16285 I NestboxDisplay: rotation 0
+12-27 14:43:32.700 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.700 15245 15245 E lowmemorykiller: Error writing /proc/16331/oom_score_adj; errno=13
+12-27 14:43:32.700 15432 15716 I chatty  : uid=10502(u0_a502) Binder:15432_3 identical 8 lines
+12-27 14:43:32.700 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.701 16309 16309 I id.printspoole: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.706 16301 16301 I d.process.medi: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.712 15245 15245 E lowmemorykiller: Error writing /proc/16309/oom_score_adj; errno=13
+12-27 14:43:32.712 16331 16331 I droid.launcher: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.717 16355 16355 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.718 15432 15533 I ActivityManager: Start proc 16355:com.android.keychain/1000 for service com.android.keychain/.KeyChainService
+12-27 14:43:32.728 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.730 15245 15245 E lowmemorykiller: Error writing /proc/16355/oom_score_adj; errno=13
+12-27 14:43:32.739 16355 16355 I ndroid.keychai: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.740 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.747 15432 15518 W WallpaperManagerService: Cannot extract colors because wallpaper could not be read.
+12-27 14:43:32.747 15432 15518 W WallpaperManagerService: Cannot get theme colors because WallpaperColors is null.
+12-27 14:43:32.748 16331 16331 V Launcher: LauncherAppState initiated
+12-27 14:43:32.750 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.753 15245 15245 E lowmemorykiller: Error writing /proc/16355/oom_score_adj; errno=13
+12-27 14:43:32.755 16331 16331 D OpenGLRenderer: HWUI GL Pipeline
+12-27 14:43:32.755 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.757 15432 15528 I chatty  : uid=10502(u0_a502) android.bg identical 6 lines
+12-27 14:43:32.757 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.757 15245 15245 E lowmemorykiller: Error writing /proc/16355/oom_score_adj; errno=13
+12-27 14:43:32.757 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.758 15432 15716 I chatty  : uid=10502(u0_a502) Binder:15432_3 identical 9 lines
+12-27 14:43:32.758 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.760 16301 16301 D MediaScannerReceiver: action: android.intent.action.MEDIA_MOUNTED path: /storage/emulated/0
+12-27 14:43:32.761 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.777 15432 15432 I Telecom : MissedCallNotifierImpl: reloadAfterBootComplete: user=0: TSBCR.oR@AAQ
+12-27 14:43:32.779 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 3 lines
+12-27 14:43:32.779 15432 16381 E BootReceiver: Can't log boot events
+12-27 14:43:32.779 15432 16381 E BootReceiver: java.io.FileNotFoundException: /proc/version (Permission denied)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at java.io.FileInputStream.open0(Native Method)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at java.io.FileInputStream.open(FileInputStream.java:231)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at java.io.FileInputStream.<init>(FileInputStream.java:165)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at android.os.FileUtils.readTextFile(FileUtils.java:514)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at com.android.server.BootReceiver.getCurrentBootHeaders(BootReceiver.java:170)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at com.android.server.BootReceiver.getBootHeadersToLogAndUpdate(BootReceiver.java:177)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at com.android.server.BootReceiver.logBootEvents(BootReceiver.java:196)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at com.android.server.BootReceiver.access$000(BootReceiver.java:66)
+12-27 14:43:32.779 15432 16381 E BootReceiver: 	at com.android.server.BootReceiver$1.run(BootReceiver.java:127)
+12-27 14:43:32.780 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.781 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.782 15245 15245 E lowmemorykiller: Error writing /proc/16301/oom_score_adj; errno=13
+12-27 14:43:32.782 15432 16381 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.782 15432 16381 I chatty  : uid=10502(u0_a502) system_server identical 10 lines
+12-27 14:43:32.782 15432 16381 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.787 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.790 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.791 15432 15432 I chatty  : uid=10502(u0_a502) system_server identical 13 lines
+12-27 14:43:32.791 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.793 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.795 15432 15533 I ActivityManager: Start proc 16388:com.android.calendar/u0a39 for broadcast com.android.calendar/.alerts.AlertReceiver
+12-27 14:43:32.796 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.797 16388 16388 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.805 16399 16399 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.806 15432 15533 I ActivityManager: Start proc 16399:android.process.acore/u0a4 for content provider com.android.providers.contacts/.CallLogProvider
+12-27 14:43:32.807 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.809 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.809 15245 15245 E lowmemorykiller: Error writing /proc/16388/oom_score_adj; errno=13
+12-27 14:43:32.810 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:32.810 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.813 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.814 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.816 15245 15245 E lowmemorykiller: Error writing /proc/16399/oom_score_adj; errno=13
+12-27 14:43:32.818 16388 16388 I ndroid.calenda: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.818 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.822 16388 16388 I ndroid.calenda: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.823 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.824 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.825 16301 16379 V MediaProvider: pruneThumbnails 
+12-27 14:43:32.827 16301 16379 V MediaProvider: /pruneDeadThumbnailFiles... 
+12-27 14:43:32.828 16399 16399 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.829 15245 15245 E lowmemorykiller: Error writing /proc/16301/oom_score_adj; errno=13
+12-27 14:43:32.830 16331 16331 W System  : ClassLoader referenced unknown path: 
+12-27 14:43:32.844 16388 16388 D ExtensionsFactory: No custom extensions.
+12-27 14:43:32.847 16388 16388 D AlertReceiver: onReceive: a=android.intent.action.BOOT_COMPLETED Intent { act=android.intent.action.BOOT_COMPLETED flg=0x9000010 cmp=com.android.calendar/.alerts.AlertReceiver (has extras) }
+12-27 14:43:32.848 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.850 16331 16378 D LoaderTask: loadWorkspace: loading default favorites
+12-27 14:43:32.854 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.855 16399 16399 I ContactsPerf: VoicemailContentProvider.onCreate start
+12-27 14:43:32.856 16399 16399 I ContactsPerf: VoicemailContentProvider.onCreate finish
+12-27 14:43:32.860 16388 16429 D AlertService: 0 Action = android.intent.action.BOOT_COMPLETED
+12-27 14:43:32.860 15247 15293 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-27 14:43:32.861 16435 16435 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.862 15245 15245 E lowmemorykiller: Error writing /proc/16388/oom_score_adj; errno=13
+12-27 14:43:32.862 16388 16429 D AlertService: Scheduling next alarm with AlarmScheduler. sEventReminderReceived: null
+12-27 14:43:32.864 16399 16428 D ContactsDatabaseHelper: WAL enabled for contacts2.db: true
+12-27 14:43:32.864 16399 16399 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.866 15432 15533 I ActivityManager: Start proc 16435:com.android.contacts/u0a13 for broadcast com.android.contacts/.interactions.OnBootOrUpgradeReceiver
+12-27 14:43:32.869 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.872 15245 15245 E lowmemorykiller: Error writing /proc/16435/oom_score_adj; errno=13
+12-27 14:43:32.872 15432 15797 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.872 15432 15797 I chatty  : uid=10502(u0_a502) Binder:15432_5 identical 8 lines
+12-27 14:43:32.872 15432 15797 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.875 16399 16428 I ContactLocale: AddressBook Labels [[en_US]]: […, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, Α, Β, Γ, Δ, Ε, Ζ, Η, Θ, Ι, Κ, Λ, Μ, Ν, Ξ, Ο, Π, Ρ, Σ, Τ, Υ, Φ, Χ, Ψ, Ω, …, А, Б, В, Г, Д, Ђ, Е, Є, Ж, З, И, І, Й, Ј, К, Л, Љ, М, Н, Њ, О, П, Р, С, Т, Ћ, У, Ф, Х, Ц, Ч, Џ, Ш, Щ, Ю, Я, …, א, ב, ג, ד, ה, ו, ז, ח, ט, י, כ, ל, מ, נ, ס, ע, פ, צ, ק, ר, ש, ת, …, ا, ب, ت, ث, ج, ح, خ, د, ذ, ر, ز, س, ش, ص, ض, ط, ظ, ع, غ, ف, ق, ك, ل, م, ن, ه, و, ي, …, ก, ข, ฃ, ค, ฅ, ฆ, ง, จ, ฉ, ช, ซ, ฌ, ญ, ฎ, ฏ, ฐ, ฑ, ฒ, ณ, ด, ต, ถ, ท, ธ, น, บ, ป, ผ, ฝ, พ, ฟ, ภ, ม, ย, ร, ฤ, ล, ฦ, ว, ศ, ษ, ส, ห, ฬ, อ, ฮ, …, ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㅇ, ㅈ, ㅊ, ㅋ, ㅌ, ㅍ, ㅎ, …, あ, か, さ, た, な, は, ま, や, ら, わ, #, …]
+12-27 14:43:32.875 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.876 15432 15533 I ActivityManager: Start proc 16461:com.android.providers.calendar/u0a7 for content provider com.android.providers.calendar/.CalendarProvider2
+12-27 14:43:32.878 16461 16461 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.878 16399 16399 I d.process.acor: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.879 16331 16331 D TouchInteractionService: Touch service connected
+12-27 14:43:32.880 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.881 16399 16428 D ContactsDatabaseHelper: WAL enabled for profile.db: false
+12-27 14:43:32.883 16331 16434 D         : HostConnection::get() New Host Connection established 0x6ff1c92320, tid 16434
+12-27 14:43:32.887 16435 16435 I ndroid.contact: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.890 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.893 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.893 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:32.893 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.895 16331 16434 W         : Unrecognized GLES max version string in extensions: ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_YUV_Cache 
+12-27 14:43:32.896 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.897 15432 15432 I chatty  : uid=10502(u0_a502) system_server identical 13 lines
+12-27 14:43:32.897 15432 15432 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.898 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.899 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.899 16331 16434 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+12-27 14:43:32.900 16331 16434 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+12-27 14:43:32.900 16331 16434 I OpenGLRenderer: Initialized EGL, version 1.4
+12-27 14:43:32.900 16331 16434 D OpenGLRenderer: Swap behavior 1
+12-27 14:43:32.900 16331 16434 D EGL_emulation: eglCreateContext: 0x6ff1cb0be0: maj 2 min 0 rcv 2
+12-27 14:43:32.901 16461 16461 I viders.calenda: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.904 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:32.905 16237 16237 I AlarmClock: AlarmInitReceiver android.intent.action.BOOT_COMPLETED
+12-27 14:43:32.905 15245 15245 E lowmemorykiller: Error writing /proc/16237/oom_score_adj; errno=13
+12-27 14:43:32.906 15432 15523 D ActivityManager: Raise procstate to external provider: ProcessRecord{c3485f2 16399:android.process.acore/u0a4}
+12-27 14:43:32.906 15245 15245 E lowmemorykiller: Error writing /proc/16399/oom_score_adj; errno=13
+12-27 14:43:32.906 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.906 16331 16434 D EGL_emulation: eglMakeCurrent: 0x6ff1cb0be0: ver 2 0 (tinfo 0x6ff9529f60)
+12-27 14:43:32.908 15432 15523 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+12-27 14:43:32.908 15432 15523 W Binder  : java.lang.Throwable
+12-27 14:43:32.908 15432 15523 W Binder  : 	at android.os.BinderProxy.transact(Binder.java:1116)
+12-27 14:43:32.908 15432 15523 W Binder  : 	at android.content.ContentProviderProxy.getType(ContentProviderNative.java:451)
+12-27 14:43:32.908 15432 15523 W Binder  : 	at com.android.server.am.ActivityManagerService.getProviderMimeType(ActivityManagerService.java:13043)
+12-27 14:43:32.908 15432 15523 W Binder  : 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1416)
+12-27 14:43:32.908 15432 15523 W Binder  : 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:3288)
+12-27 14:43:32.908 15432 15523 W Binder  : 	at android.os.Binder.execTransact(Binder.java:731)
+12-27 14:43:32.909 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 28 lines
+12-27 14:43:32.909 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.909 16237 16258 I AlarmClock: Fixing alarm instances
+12-27 14:43:32.913 16237 16258 V AlarmClock: AlarmInitReceiver finished
+12-27 14:43:32.915 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:32.916 16461 16461 I CalendarProvider2: Created com.android.providers.calendar.CalendarAlarmManager@2f62a9d(com.android.providers.calendar.CalendarProvider2@63a2b12)
+12-27 14:43:32.918 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:32.918 15247 15293 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-27 14:43:32.925 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:32.925 15432 15533 I ActivityManager: Start proc 16493:com.android.email/u0a44 for broadcast com.android.email/.service.EmailBroadcastReceiver
+12-27 14:43:32.925 16493 16493 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:32.929 16388 16429 D AlarmScheduler: No events found starting within 1 week.
+12-27 14:43:32.930 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.931 15245 15245 E lowmemorykiller: Error writing /proc/16388/oom_score_adj; errno=13
+12-27 14:43:32.932 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+12-27 14:43:32.933 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:32.933 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.934 15206 15206 I chatty  : uid=10502(u0_a502) hwservicemanage identical 1 line
+12-27 14:43:32.934 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:43:32.935 15235 15329 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:32.935 15245 15245 E lowmemorykiller: Error writing /proc/16493/oom_score_adj; errno=13
+12-27 14:43:32.935 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.936 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:32.936 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:32.941 16493 16493 I m.android.emai: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.945 16493 16493 I m.android.emai: The ClassLoaderContext is a special shared library.
+12-27 14:43:32.946 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12288
+12-27 14:43:32.953 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:32.968 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:32.972 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 12288
+12-27 14:43:32.973 15235 15329 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:32.980 16493 16511 D ActivityThread: Loading provider com.android.email.provider;com.android.email.notifier: com.android.email.provider.EmailProvider
+12-27 14:43:32.982 15432 15716 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:32.983 16493 16512 D ActivityThread: Loading provider com.android.email.provider;com.android.email.notifier: com.android.email.provider.EmailProvider
+12-27 14:43:32.984 15432 15716 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:32.995 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:43:32.999 15245 15245 E lowmemorykiller: Error writing /proc/15678/oom_score_adj; errno=13
+12-27 14:43:32.999 15678 15678 I SystemBroadcastReceiver: Boot has been completed
+12-27 14:43:32.999 15678 15678 I SystemBroadcastReceiver: toggleAppIcon() : FLAG_SYSTEM = true
+12-27 14:43:33.008 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:33.011 15432 15717 W ActivityManager: Unable to start service Intent { cmp=com.android.email/.service.AttachmentService } U=0: not found
+12-27 14:43:33.011 15432 15716 W ActivityManager: Unable to start service Intent { cmp=com.android.email/.service.AttachmentService } U=0: not found
+12-27 14:43:33.013 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:33.017 15432 15717 W ActivityManager: Unable to start service Intent { cmp=com.android.email/.service.AttachmentService } U=0: not found
+12-27 14:43:33.020 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:43:33.022 16493 16519 I Email   : Observing account changes for notifications
+12-27 14:43:33.023 16331 16434 E EGL_emulation: tid 16434: eglSurfaceAttrib(1354): error 0x3009 (EGL_BAD_MATCH)
+12-27 14:43:33.023 16331 16434 W OpenGLRenderer: Failed to set EGL_SWAP_BEHAVIOR on surface 0x6ff9470780, error=EGL_BAD_MATCH
+12-27 14:43:33.024 16520 16520 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:33.024 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.024 15432 15533 I ActivityManager: Start proc 16520:com.android.managedprovisioning/u0a17 for broadcast com.android.managedprovisioning/.preprovisioning.BootReminder
+12-27 14:43:33.026 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:33.027 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:33.028 15245 15245 E lowmemorykiller: Error writing /proc/16493/oom_score_adj; errno=13
+12-27 14:43:33.029 16493 16493 E ActivityThread: Service com.android.email.service.EmailBroadcastProcessorService has leaked ServiceConnection com.android.emailcommon.service.ServiceProxy$ProxyConnection@b03e12f that was originally bound here
+12-27 14:43:33.029 16493 16493 E ActivityThread: android.app.ServiceConnectionLeaked: Service com.android.email.service.EmailBroadcastProcessorService has leaked ServiceConnection com.android.emailcommon.service.ServiceProxy$ProxyConnection@b03e12f that was originally bound here
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.app.LoadedApk$ServiceDispatcher.<init>(LoadedApk.java:1610)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.app.LoadedApk.getServiceDispatcher(LoadedApk.java:1502)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.app.ContextImpl.bindServiceCommon(ContextImpl.java:1659)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.app.ContextImpl.bindService(ContextImpl.java:1612)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.content.ContextWrapper.bindService(ContextWrapper.java:698)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.emailcommon.service.ServiceProxy.setTask(ServiceProxy.java:181)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.emailcommon.service.ServiceProxy.test(ServiceProxy.java:224)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.service.EmailServiceUtils.isServiceAvailable(EmailServiceUtils.java:160)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.provider.AccountReconciler.reconcileAccountsInternal(AccountReconciler.java:171)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.provider.AccountReconciler.reconcileAccounts(AccountReconciler.java:115)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.service.EmailBroadcastProcessorService.reconcileAndStartServices(EmailBroadcastProcessorService.java:305)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.service.EmailBroadcastProcessorService.onBootCompleted(EmailBroadcastProcessorService.java:295)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at com.android.email.service.EmailBroadcastProcessorService.onHandleIntent(EmailBroadcastProcessorService.java:130)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.app.IntentService$ServiceHandler.handleMessage(IntentService.java:76)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.os.Looper.loop(Looper.java:193)
+12-27 14:43:33.029 16493 16493 E ActivityThread: 	at android.os.HandlerThread.run(HandlerThread.java:65)
+12-27 14:43:33.030 15432 15518 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@a70c76d
+12-27 14:43:33.031 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:33.032 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.034 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.034 15245 15245 E lowmemorykiller: Error writing /proc/16520/oom_score_adj; errno=13
+12-27 14:43:33.034 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 9 lines
+12-27 14:43:33.034 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.036 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.037 15432 15518 W ActivityManager: Unable to start service Intent { act=com.android.email.EXCHANGE_INTENT pkg=com.android.exchange } U=0: not found
+12-27 14:43:33.043 16520 16520 I gedprovisionin: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.043 16331 16434 D EGL_emulation: eglMakeCurrent: 0x6ff1cb0be0: ver 2 0 (tinfo 0x6ff9529f60)
+12-27 14:43:33.054 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:33.072 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.072 15432 15533 I ActivityManager: Start proc 16537:com.android.onetimeinitializer/u0a18 for broadcast com.android.onetimeinitializer/.OneTimeInitializerReceiver
+12-27 14:43:33.073 16537 16537 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:33.083 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.085 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.104 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.114 15241 15241 I qemu-props: tell the host boot completed
+12-27 14:43:33.143 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.146 15432 15523 W ActivityManager: Slow operation: 62ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+12-27 14:43:33.147 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.147 15245 15245 E lowmemorykiller: Error writing /proc/16537/oom_score_adj; errno=13
+12-27 14:43:33.147 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 8 lines
+12-27 14:43:33.147 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.150 15432 15523 W ActivityManager: Slow operation: 66ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+12-27 14:43:33.151 15432 15543 I ActivityManager: Displayed com.android.launcher3/.Launcher: +490ms
+12-27 14:43:33.151 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.179 16537 16537 I timeinitialize: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.199 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.199 16537 16537 V OneTimeInitializerReceiver: OneTimeInitializerReceiver.onReceive
+12-27 14:43:33.202 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.202 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 11 lines
+12-27 14:43:33.202 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.208 16105 16186 D EGL_emulation: eglMakeCurrent: 0x6ff384a460: ver 2 0 (tinfo 0x6ff380d400)
+12-27 14:43:33.213 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:33.231 15432 15533 I ActivityManager: Start proc 16555:com.android.packageinstaller/u0a22 for broadcast com.android.packageinstaller/.TemporaryFileManager
+12-27 14:43:33.231 16555 16555 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:33.235 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.242 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.244 15245 15245 E lowmemorykiller: Error writing /proc/16555/oom_score_adj; errno=13
+12-27 14:43:33.244 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.245 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:33.245 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.256 16555 16555 I ackageinstalle: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.273 16331 16331 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.274 15245 15245 E lowmemorykiller: Error writing /proc/16461/oom_score_adj; errno=13
+12-27 14:43:33.288 15245 15245 E lowmemorykiller: Error writing /proc/16301/oom_score_adj; errno=13
+12-27 14:43:33.413 15247 15293 W SurfaceFlinger: Attempting to set client state on removed layer: com.android.settings/com.android.settings.FallbackHome#0
+12-27 14:43:33.413 15247 15293 W SurfaceFlinger: Attempting to destroy on removed layer: com.android.settings/com.android.settings.FallbackHome#0
+12-27 14:43:33.428 15245 15245 E lowmemorykiller: Error writing /proc/16105/oom_score_adj; errno=13
+12-27 14:43:33.442 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.451 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:33.469 15432 15533 I ActivityManager: Start proc 16582:com.android.traceur/u0a56 for broadcast com.android.traceur/.Receiver
+12-27 14:43:33.469 16582 16582 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:33.478 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.481 15245 15245 E lowmemorykiller: Error writing /proc/16582/oom_score_adj; errno=13
+12-27 14:43:33.481 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.482 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 8 lines
+12-27 14:43:33.482 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.494 16582 16582 I android.traceu: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.497 16582 16582 I android.traceu: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.518 15432 15518 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-27 14:43:33.525 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:43:33.541 15432 15533 I ActivityManager: Start proc 16599:com.android.quicksearchbox/u0a53 for broadcast com.android.quicksearchbox/.SearchWidgetProvider
+12-27 14:43:33.543 16599 16599 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:43:33.554 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.556 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.556 15245 15245 E lowmemorykiller: Error writing /proc/16599/oom_score_adj; errno=13
+12-27 14:43:33.556 15432 15716 I chatty  : uid=10502(u0_a502) Binder:15432_3 identical 8 lines
+12-27 14:43:33.556 15432 15716 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.565 16599 16599 I .quicksearchbo: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.569 16599 16599 I .quicksearchbo: The ClassLoaderContext is a special shared library.
+12-27 14:43:33.570 16301 16572 W MediaScanner: Error opening directory '/oem/media/', skipping: No such file or directory.
+12-27 14:43:33.570 16301 16572 W MediaScanner: Error opening directory '/product/media/', skipping: No such file or directory.
+12-27 14:43:33.576 16301 16572 V MediaProvider: pruneThumbnails 
+12-27 14:43:33.577 16301 16572 V MediaProvider: /pruneDeadThumbnailFiles... 
+12-27 14:43:33.582 15245 15245 E lowmemorykiller: Error writing /proc/16301/oom_score_adj; errno=13
+12-27 14:43:33.591 16331 16331 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.594 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.600 15245 15245 E lowmemorykiller: Error writing /proc/16493/oom_score_adj; errno=13
+12-27 14:43:33.600 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:33.643 15432 15543 W WindowManager: App freeze timeout expired.
+12-27 14:43:33.663 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:33.722 16331 16331 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:33.700 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 135168
+12-27 14:43:34.615 15678 15678 I LatinIME: Timeout waiting for dictionary load
+12-27 14:43:35.656 15432 15432 I TransportClient: LocalTransportService#0: Notifying [TransportManager.registerTransport()] transport = IBackupTransport
+12-27 14:43:35.658 15432 16259 D BackupTransportManager: Transport android/com.android.internal.backup.LocalTransportService registered
+12-27 14:43:35.658 15432 16259 D BackupManagerService: Transport android/com.android.internal.backup.LocalTransport registered 3055ms after first request (delay = 3000ms)
+12-27 14:43:35.668 15432 16259 I BackupManagerService: Found stale backup journal, scheduling
+12-27 14:43:36.701 15432 16091 D SntpClient: request time failed: java.net.SocketTimeoutException: Poll timed out
+12-27 14:43:36.788 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:37.720 15245 15245 E lowmemorykiller: Error writing /proc/16309/oom_score_adj; errno=13
+12-27 14:43:35.699 15432 16259 I chatty  : uid=10502(u0_a502) backup identical 68 lines
+12-27 14:43:35.699 15432 16259 I BackupManagerService: Found stale backup journal, scheduling
+12-27 14:43:37.720 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:38.286 15245 15245 E lowmemorykiller: Error writing /proc/16461/oom_score_adj; errno=13
+12-27 14:43:41.743 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 80) from /192.168.18.11 (port 43080) after 10000ms
+12-27 14:43:37.720 15432 15518 I chatty  : uid=10502(u0_a502) Binder:15432_1 identical 10 lines
+12-27 14:43:37.720 15432 15518 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:43:41.743 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:43:42.748 15432 16748 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 3ms OK 104.244.42.197
+12-27 14:43:42.749 15432 16749 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 3ms OK 113.108.239.162
+12-27 14:43:42.797 15432 16749 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=47ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:43:43 GMT], X-Android-Received-Millis=[1798382622796], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382622749]}
+12-27 14:43:47.872 15432 15529 I ActivityManager: Waited long enough for: ServiceRecord{a596fb7 u0 com.android.calendar/.alerts.InitAlarmsService}
+12-27 14:43:52.765 15432 16748 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 443) from /192.168.18.11 (port 37992) after 10000ms
+12-27 14:43:55.441 15432 15541 D AutofillManagerService: Close system dialogs
+12-27 14:43:55.444 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:55.445 15689 15689 I vol.Events: writeEvent dismiss_dialog volume_controller
+12-27 14:43:55.445 15689 15689 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{ce200f6 V.ED..... ........ 0,0-1220,78} canPanelBeCollapsed(): false
+12-27 14:43:55.447 15432 15598 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.android.launcher3/.Launcher (has extras)} from uid 1000
+12-27 14:43:55.768 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 80) from /192.168.18.11 (port 35252) after 10000ms
+12-27 14:43:55.770 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:43:57.778 15432 16812 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 4ms OK 104.244.42.197
+12-27 14:43:57.783 15432 16814 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 8ms OK 113.108.239.162
+12-27 14:43:57.828 15432 16814 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=44ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:43:58 GMT], X-Android-Received-Millis=[1798382637827], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382637784]}
+12-27 14:43:58.375 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:43:58.466 15205 15205 I chatty  : uid=10502(u0_a502) /system/bin/servicemanager identical 2 lines
+12-27 14:43:59.561 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:00.008 15236 15318 D hwcomposer: hw_composer sent 12 syncs in 62s
+12-27 14:44:00.015 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.015 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.024 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.024 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.029 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:44:00.032 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.032 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.038 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.038 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.041 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.041 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.045 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.045 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.049 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.049 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.056 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.056 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.062 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.062 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.066 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.066 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.069 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.069 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.071 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.071 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.073 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.073 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.077 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:00.077 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:00.502 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:44:00.623 15689 15808 I chatty  : uid=10502(u0_a502) RenderThread identical 3 lines
+12-27 14:44:00.652 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:44:01.179 15245 15245 E lowmemorykiller: Error writing /proc/16461/oom_score_adj; errno=13
+12-27 14:44:01.183 15432 15432 E AppIdleHistory: Unable to read app idle file for user 0
+12-27 14:44:01.186 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:01.193 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:01.199 15432 16933 I system_server: The ClassLoaderContext is a special shared library.
+12-27 14:44:01.576 15432 16933 I chatty  : uid=10502(u0_a502) system_server identical 67 lines
+12-27 14:44:01.581 15432 16933 I system_server: The ClassLoaderContext is a special shared library.
+12-27 14:44:01.581 15432 16933 I BackgroundDexOptService: Pinning optimized code {}
+12-27 14:44:02.828 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:02.858 15432 15518 E memtrack: Couldn't load memtrack module
+12-27 14:44:02.858 15432 15518 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:02.864 16388 16441 D InitAlarmsService: Clearing and rescheduling alarms.
+12-27 14:44:02.867 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:02.867 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:02.871 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:02.871 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:02.873 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:02.873 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:02.878 15245 15245 E lowmemorykiller: Error writing /proc/16388/oom_score_adj; errno=13
+12-27 14:44:03.476 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:07.792 15432 16812 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 443) from /192.168.18.11 (port 46484) after 10000ms
+12-27 14:44:07.876 15245 15245 E lowmemorykiller: Error writing /proc/16461/oom_score_adj; errno=13
+12-27 14:44:10.796 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 80) from /192.168.18.11 (port 54548) after 10000ms
+12-27 14:44:10.798 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:44:14.806 15432 17006 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 3ms OK 113.108.239.162
+12-27 14:44:14.806 15432 17005 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 4ms OK 104.244.42.197
+12-27 14:44:14.842 15432 17005 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception javax.net.ssl.SSLHandshakeException: SSL handshake aborted: ssl=0x6ff1c58b08: I/O error during system call, Connection reset by peer
+12-27 14:44:14.847 15432 17006 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=40ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:44:15 GMT], X-Android-Received-Millis=[1798382654846], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382654807]}
+12-27 14:44:14.873 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:24.863 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 80) from /192.168.18.11 (port 39408) after 10000ms
+12-27 14:44:31.665 15222 16145 E DnsTlsSocket: Failed to set socket mark
+12-27 14:44:31.665 15222 16145 E DnsTlsSocket: Failed to increment eventfd by -9223372036854775808
+12-27 14:44:24.863 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:44:31.666 15432 15612 D ConnectivityService: Invalid tcpBufferSizes string: null, using defaults
+12-27 14:44:31.667 15432 15612 E ConnectivityService: Can't set TCP buffer sizes:java.io.FileNotFoundException: /sys/kernel/ipv4/tcp_rmem_min (No such file or directory)
+12-27 14:44:32.876 15432 17511 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 2ms OK 113.108.239.162
+12-27 14:44:32.877 15432 17508 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 5ms OK 104.244.42.197
+12-27 14:44:32.921 15432 17511 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=45ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:44:33 GMT], X-Android-Received-Millis=[1798382672921], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382672877]}
+12-27 14:44:32.923 15432 17508 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception javax.net.ssl.SSLHandshakeException: SSL handshake aborted: ssl=0x6ff1c58b08: I/O error during system call, Connection reset by peer
+12-27 14:44:36.708 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.708 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.716 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.716 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.721 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.721 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.724 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.724 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.726 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.726 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.729 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.729 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.731 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.731 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.732 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.732 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.733 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.733 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.735 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.735 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.736 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.736 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.738 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.738 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.739 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.739 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.741 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.741 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.743 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.743 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.746 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.746 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.747 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.747 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.748 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.748 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:36.750 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:44:36.750 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:44:37.451 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:41.718 15432 16091 D SntpClient: request time failed: java.net.SocketTimeoutException: Poll timed out
+12-27 14:44:42.944 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /172.217.116.4 (port 80) from /192.168.18.11 (port 47784) after 10000ms
+12-27 14:44:42.945 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:44:52.623 15432 15541 D AutofillManagerService: Close system dialogs
+12-27 14:44:52.624 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:52.632 15689 15689 I vol.Events: writeEvent dismiss_dialog volume_controller
+12-27 14:44:52.634 15689 15689 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{ce200f6 V.ED..... ........ 0,0-1220,78} canPanelBeCollapsed(): false
+12-27 14:44:52.638 15432 15598 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.android.launcher3/.Launcher (has extras)} from uid 1000
+12-27 14:44:52.769 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:44:53.003 15689 15808 I chatty  : uid=10502(u0_a502) RenderThread identical 6 lines
+12-27 14:44:53.050 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:44:55.682 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:44:58.966 15432 17780 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS connectivitycheck.gstatic.com 5ms OK 113.108.239.162
+12-27 14:44:58.966 15432 17779 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_DNS www.google.com 6ms OK 104.244.42.197
+12-27 14:44:59.014 15432 17780 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=47ms ret=204 request={User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 27 Dec 2026 14:44:59 GMT], X-Android-Received-Millis=[1798382699014], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798382698967]}
+12-27 14:45:00.007 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:45:00.007 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:45:00.015 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:45:00.015 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:45:00.020 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:45:00.020 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:45:00.022 15432 15528 E memtrack: Couldn't load memtrack module
+12-27 14:45:00.022 15432 15528 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:45:00.036 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:45:02.894 15432 15518 E memtrack: Couldn't load memtrack module
+12-27 14:45:02.894 15432 15518 W android.os.Debug: failed to get memory consumption info: -1
+12-27 14:45:04.808 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:08.983 15432 17779 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /104.244.42.197 (port 443) from /192.168.18.11 (port 57774) after 10000ms
+12-27 14:45:11.982 15432 16142 D NetworkMonitor/NetworkAgentInfo [WIFI () - 100]: PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.SocketTimeoutException: failed to connect to /172.217.113.4 (port 80) from /192.168.18.11 (port 45958) after 10000ms
+12-27 14:45:11.983 15432 15612 D ConnectivityService: NetworkAgentInfo [WIFI () - 100] validation failed
+12-27 14:45:14.467 17971 17971 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 14:45:14.584 17971 17971 I app_process: The ClassLoaderContext is a special shared library.
+12-27 14:45:14.603 17971 17971 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-27 14:45:14.603 17971 17971 I Input   : injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_HOME, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=180145121, downTime=180145121, deviceId=-1, source=0x101 }
+12-27 14:45:14.605 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:14.611 17971 17971 I Input   : injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_HOME, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=180145121, downTime=180145121, deviceId=-1, source=0x101 }
+12-27 14:45:14.618 15432 15541 D AutofillManagerService: Close system dialogs
+12-27 14:45:14.618 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:14.622 15689 15689 I vol.Events: writeEvent dismiss_dialog volume_controller
+12-27 14:45:14.623 15689 15689 V StatusBar: mStatusBarWindow: com.android.systemui.statusbar.phone.StatusBarWindowView{ce200f6 V.ED..... ........ 0,0-1220,78} canPanelBeCollapsed(): false
+12-27 14:45:14.626 15432 15598 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.android.launcher3/.Launcher (has extras)} from uid 1000
+12-27 14:45:14.637 15236 15318 D hwcomposer: hw_composer sent 24 syncs in 75s
+12-27 14:45:14.646 17971 17971 D AndroidRuntime: Shutting down VM
+12-27 14:45:15.718 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.722 15432 15518 I ActivityManager: START u0 {flg=0x10000000 cmp=com.android.settings/.Settings} from uid 0
+12-27 14:45:15.796 15432 15569 W System  : ClassLoader referenced unknown path: 
+12-27 14:45:15.798 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:45:15.799 15245 15245 E lowmemorykiller: Error writing /proc/16105/oom_score_adj; errno=13
+12-27 14:45:15.799 16105 16105 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@e13e21a
+12-27 14:45:15.800 15245 15245 E lowmemorykiller: Error writing /proc/16331/oom_score_adj; errno=13
+12-27 14:45:15.816 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.818 16105 16105 D SettingsActivity: Starting onCreate
+12-27 14:45:15.827 16105 16105 D SettingsActivity: Switching to fragment com.android.settings.dashboard.DashboardSummary
+12-27 14:45:15.829 16105 16105 D DashboardSummary: Creating SuggestionControllerMixin
+12-27 14:45:15.830 16105 16105 D DashboardSummary: Starting DashboardSummary
+12-27 14:45:15.831 16105 16105 D ConditionManager: conditions loading asychronously
+12-27 14:45:15.832 16105 16105 D SettingsActivity: Executed frag manager pendingTransactions
+12-27 14:45:15.832 16105 18001 D ConditionManager: loading conditions from xml
+12-27 14:45:15.833 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.868 16105 18003 W TileUtils: Found com.android.settings.Settings$NotificationAppListActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-27 14:45:15.800 15432 15523 I chatty  : uid=10502(u0_a502) Binder:15432_2 identical 39 lines
+12-27 14:45:15.800 15432 15523 E SchedPolicy: set_timerslack_ns write failed: Operation not permitted
+12-27 14:45:15.870 15432 15533 I ActivityManager: Start proc 18004:com.android.settings.intelligence/u0a23 for service com.android.settings.intelligence/.suggestions.SuggestionService
+12-27 14:45:15.871 18004 18004 I Zygote  : seccomp disabled by setenforce 0
+12-27 14:45:15.876 16105 18003 D DashboardSummary: Suggestion NOT loaded, delaying setCategory by 3000ms
+12-27 14:45:15.876 16105 18003 I DeviceIndex: Skipping: device index is not enabled
+12-27 14:45:15.878 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.879 16105 18008 W TileUtils: Found com.android.settings.Settings$NotificationAppListActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-27 14:45:15.880 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.883 16105 18000 E BluetoothAdapter: Bluetooth binder is null
+12-27 14:45:15.886 16105 18000 V NFC     : this device does not have NFC support
+12-27 14:45:15.889 15245 15245 E lowmemorykiller: Error writing /proc/18004/oom_score_adj; errno=13
+12-27 14:45:15.890 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:45:15.892 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.893 16105 18000 D BatteryInfo: time to make batteryStatsHelper: 1ms
+12-27 14:45:15.894 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.899 18004 18004 I gs.intelligenc: The ClassLoaderContext is a special shared library.
+12-27 14:45:15.902 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:45:15.904 15432 15535 E BluetoothAdapter: Bluetooth binder is null
+12-27 14:45:15.905 15432 15535 E BatteryExternalStatsWorker: no controller energy info supplied for wifi
+12-27 14:45:15.905 15432 15535 E BatteryExternalStatsWorker: no controller energy info supplied for telephony
+12-27 14:45:15.906 15432 15535 E KernelUidCpuTimeReader: Failed to read uid_cputime: /proc/uid_cputime/show_uid_stat (Permission denied)
+12-27 14:45:15.906 16105 18021 D SettingsActivity: No enabled state changed, skipping updateCategory call
+12-27 14:45:15.906 15432 15535 W KernelCpuProcReader: File not exist: /proc/uid_cpupower/concurrent_active_time
+12-27 14:45:15.906 15432 15535 W KernelCpuProcReader: File not exist: /proc/uid_cpupower/concurrent_policy_time
+12-27 14:45:15.917 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:45:15.926 15206 15206 E SELinux : Unknown class hwservice_manager
+12-27 14:45:15.928 15432 15569 D         : HostConnection::get() New Host Connection established 0x6fd9173e20, tid 15569
+12-27 14:45:15.931 16105 18000 D BatteryInfo: time for getStats: 38ms
+12-27 14:45:15.932 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:45:15.934 15245 15245 E lowmemorykiller: Error writing /proc/18004/oom_score_adj; errno=13
+12-27 14:45:15.935 16105 18023 D BatteryInfo: time for regular BatteryInfo: 2ms
+12-27 14:45:15.936 16105 18023 D BatteryInfo: time for getBatteryInfo: 0ms
+12-27 14:45:15.941 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:15.948 15432 15569 W         : Unrecognized GLES max version string in extensions: ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_YUV_Cache 
+12-27 14:45:15.950 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:45:15.990 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:45:15.991 16105 16186 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+12-27 14:45:15.991 16105 16186 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+12-27 14:45:15.991 16105 16186 I OpenGLRenderer: Initialized EGL, version 1.4
+12-27 14:45:15.991 16105 16186 D OpenGLRenderer: Swap behavior 1
+12-27 14:45:16.010 16105 16186 D EGL_emulation: eglCreateContext: 0x6ff384a8c0: maj 2 min 0 rcv 2
+12-27 14:45:16.019 16105 16186 D EGL_emulation: eglMakeCurrent: 0x6ff384a8c0: ver 2 0 (tinfo 0x6ff380d400)
+12-27 14:45:16.041 16105 16105 D ConditionManager: conditions loaded from xml, refreshing conditions
+12-27 14:45:16.041 16105 16105 D APM_Condition: APM condition refreshed
+12-27 14:45:16.042 15235 15235 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 13238272
+12-27 14:45:16.042 16105 16105 D APM_Condition: setActive was called with false
+12-27 14:45:16.047 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:16.050 16105 16186 E EGL_emulation: tid 16186: eglSurfaceAttrib(1354): error 0x3009 (EGL_BAD_MATCH)
+12-27 14:45:16.050 16105 16186 W OpenGLRenderer: Failed to set EGL_SWAP_BEHAVIOR on surface 0x6ff3827880, error=EGL_BAD_MATCH
+12-27 14:45:16.064 16105 16186 D EGL_emulation: eglMakeCurrent: 0x6ff384a8c0: ver 2 0 (tinfo 0x6ff380d400)
+12-27 14:45:16.120 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:45:16.218 15689 15808 I chatty  : uid=10502(u0_a502) RenderThread identical 3 lines
+12-27 14:45:16.258 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:45:16.286 16105 16105 D DashboardSummary: Listening for condition changes
+12-27 14:45:16.287 16105 16105 D DashboardSummary: onConditionsChanged
+12-27 14:45:16.287 16105 16105 D DashboardSummary: conditions refreshed
+12-27 14:45:16.287 16105 16105 D APM_Condition: APM condition refreshed
+12-27 14:45:16.287 16105 16105 D APM_Condition: setActive was called with false
+12-27 14:45:16.319 15432 15543 I ActivityManager: Displayed com.android.settings/.Settings: +494ms
+12-27 14:45:16.333 16105 16105 D BatteryInfo: time for callback: 0ms
+12-27 14:45:16.340 18004 18019 D SuggestionParser: Day 0 for com.android.settings.suggested.category.DEFERRED_SETUP
+12-27 14:45:16.341 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 0
+12-27 14:45:16.341 18004 18019 D SuggestionParser: Day 0 for com.android.settings.suggested.category.HIGH_PRIORITY
+12-27 14:45:16.342 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 0
+12-27 14:45:16.342 18004 18019 D SuggestionParser: Day 0 for com.android.settings.suggested.category.FIRST_IMPRESSION
+12-27 14:45:16.347 18004 18019 I FeatureEligibility: com.android.settings/com.android.settings.fingerprint.FingerprintEnrollSuggestionActivity requires unavailable feature android.hardware.fingerprint
+12-27 14:45:16.351 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:45:16.356 18004 18019 I FeatureEligibility: com.android.settings/com.android.settings.fingerprint.FingerprintSuggestionActivity requires unavailable feature android.hardware.fingerprint
+12-27 14:45:16.364 15432 15432 V SettingsProvider: Notifying for 0: content://settings/global/zen_settings_updated
+12-27 14:45:16.368 16105 16130 D SugstStatusProvider: Suggestion com.android.settings/com.android.settings.notification.ZenSuggestionActivity complete: true
+12-27 14:45:16.369 16331 16434 D EGL_emulation: eglMakeCurrent: 0x6ff1cb0be0: ver 2 0 (tinfo 0x6ff9529f60)
+12-27 14:45:16.369 18004 18038 D CandidateSuggestionFilter: Suggestion state result Bundle[{candidate_is_complete=true}]
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: Cannot find the package: com.google.android.apps.tips
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tips
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:181)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:152)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at com.android.settings.support.NewDeviceIntroSuggestionActivity.isTipsInstalledAsSystemApp(NewDeviceIntroSuggestionActivity.java:146)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at com.android.settings.support.NewDeviceIntroSuggestionActivity.isSuggestionComplete(NewDeviceIntroSuggestionActivity.java:71)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at com.android.settings.dashboard.suggestions.SuggestionFeatureProviderImpl.isSuggestionComplete(SuggestionFeatureProviderImpl.java:91)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at com.android.settings.dashboard.suggestions.SuggestionStateProvider.call(SuggestionStateProvider.java:87)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:403)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:272)
+12-27 14:45:16.369 16105 16135 W NewDeviceIntroSugg: 	at android.os.Binder.execTransact(Binder.java:731)
+12-27 14:45:16.370 16105 16135 D SugstStatusProvider: Suggestion com.android.settings/com.android.settings.support.NewDeviceIntroSuggestionActivity complete: true
+12-27 14:45:16.371 18004 18039 D CandidateSuggestionFilter: Suggestion state result Bundle[{candidate_is_complete=true}]
+12-27 14:45:16.371 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 15
+12-27 14:45:16.380 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:16.385 15205 15205 E SELinux : Unknown class service_manager
+12-27 14:45:16.387 16105 16130 D SugstStatusProvider: Suggestion com.android.settings/com.android.settings.password.ScreenLockSuggestionActivity complete: false
+12-27 14:45:16.388 18004 18039 D CandidateSuggestionFilter: Suggestion state result Bundle[{candidate_is_complete=false}]
+12-27 14:45:16.388 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 14
+12-27 14:45:16.391 18004 18019 D CandidateSuggestion: Metadata null or has no info about summary_uri
+12-27 14:45:16.393 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 0
+12-27 14:45:16.399 15432 15528 W UsageStatsService: Failed to update counter set: java.io.FileNotFoundException: /proc/uid_procstat/set (Permission denied)
+12-27 14:45:16.398 18004 18019 I chatty  : uid=10502(u0_a502) Binder:18004_1 identical 5 lines
+12-27 14:45:16.399 18004 18019 D CandidateSuggestionFilter: filterCandidates duration: 0
+12-27 14:45:16.405 16105 18001 D SuggestionLoader: data size 1
+12-27 14:45:16.407 16105 16105 D DashboardSummary: Category has loaded, setting category from suggestionReady
+12-27 14:45:16.407 16105 16105 D DashboardAdapter: adapter setCategory called
+12-27 14:45:16.415 15689 15808 D EGL_emulation: eglMakeCurrent: 0x6ff0320f20: ver 2 0 (tinfo 0x6ff94f2f60)
+12-27 14:45:16.487 15247 15293 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.android.settings#0
+12-27 14:45:16.487 15247 15293 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.android.settings#0
+12-27 14:45:17.622 16105 16186 I OpenGLRenderer: Davey! duration=888ms; Flags=0, IntendedVsync=180147164360404, Vsync=180147247693734, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=180147259219121, AnimationStart=180147259233275, PerformTraversalsStart=180147259613275, DrawStart=180147259750121, SyncQueued=180147259768275, SyncStart=180147347024044, IssueDrawCommandsStart=180147416879967, SwapBuffers=180148127453813, FrameCompleted=180148140392659, DequeueBufferDuration=1764000, QueueBufferDuration=2223000, 
+12-27 14:45:17.623 16105 16105 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-27 14:45:18.822 15205 15205 E SELinux : Unknown class service_manager
