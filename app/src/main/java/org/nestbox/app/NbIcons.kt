@@ -1,4 +1,4 @@
-package org.nestbox.app
+﻿package org.nestbox.app
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType

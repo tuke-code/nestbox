@@ -172,7 +172,7 @@ open class VmService : Service() {
             // Before Android 8 a guest without the GPU draws by itself.
             if (!gpu && Library.containerApi(dir) < 26) return true
             val cpu = !gpu || wantsCpu(dir)
-            return Renderer.fits(cpu, angle = !cpu && angleFor(dir, Library.containerApi(dir)))
+            return Renderer.fits(cpu, angle = !cpu && angleFor(dir))
         }
 
         override fun stop() {
@@ -195,6 +195,7 @@ open class VmService : Service() {
         override fun attachSurface(surface: Surface, width: Int, height: Int, rotation: Int): Int {
             val s = synchronized(lock) { machine.status }
             if (!s.rendered || s.state == VmState.STOPPED || s.state == VmState.STOPPING) return 0
+            AudioOut.userReturned()
             synchronized(surfaceLock) {
                 val taken = Renderer.setSurface(surface, width, height, s.width, s.height, rotation)
                 // The renderer has its own reference. This one, a copy the
@@ -445,9 +446,10 @@ open class VmService : Service() {
         // Renderer.start tries the phone's own GL driver if ANGLE fails.
         // SwiftShader remains the fallback if neither works.
         val onGpu = s.gpu && !wantCpu &&
-            Renderer.start(s.width, s.height, libDir = libDir, angle = angleFor(dir, api)) && !Renderer.onCpu
+            Renderer.start(s.width, s.height, libDir = libDir, angle = angleFor(dir)) && !Renderer.onCpu
         val rendered = onGpu ||
             ((s.gpu || api >= 26) && Renderer.start(s.width, s.height, cpu = true, libDir = libDir))
+        Renderer.setGuestApi(api)
         synchronized(lock) { machine.drawing(onGpu, rendered) }
         publish()
         val driver = when {
@@ -462,9 +464,17 @@ open class VmService : Service() {
         if (gpu) command += "--gpu"
         if (Library.settings(dir).rootForApps) command += "--su"
         if (Library.settings(dir).blockAds) command += "--block-ads"
-        // The phone's motion sensors (sensors.md): the guest lists them;
-        // the display delivers readings while it is shown.
-        if (Library.settings(dir).sensors) SensorBridge.available(this)?.let { command += listOf("--sensors", it) }
+        // The guest's motion sensors (sensors.md): with host readings the
+        // guest lists this phone's sensors; simulated readings list all three
+        // kinds even on a phone that lacks some. The display delivers the
+        // readings while it is shown. Off: no --sensors, the guest lists none.
+        // The mode comes from the device mapping (hardware.json).
+        val sensors = HardwareStore.load(dir).sensorMode
+        if (sensors != "off") {
+            val list = if (sensors == "simulated") SensorBridge.SIMULATED_NAMES
+            else SensorBridge.available(this)
+            list?.let { command += listOf("--sensors", it) }
+        }
         // 32-bit programs under nb-a32 (arm32-translation.md section 3.8).
         if (Vm.translate32(dir, canTranslate)) {
             Log.i(Vm.TAG, "guest $id: 32-bit code runs translated")
@@ -486,6 +496,7 @@ open class VmService : Service() {
         GuestFiles.install(this, id)
         // The phone's battery as the guest's, before its healthd looks.
         BatterySync.connect(this, dir)
+        NetworkSync.connect(this, dir)
         val pb = ProcessBuilder(command)
             .directory(filesDir)
             .redirectErrorStream(true)
@@ -495,7 +506,8 @@ open class VmService : Service() {
             pb.start()
         } catch (e: Exception) {
             Log.e(Vm.TAG, "cannot start the supervisor", e)
-            BatterySync.disconnect(this)
+            BatterySync.disconnect()
+            NetworkSync.disconnect()
             synchronized(lock) { machine.failedToStart("The supervisor did not start: $e") }
             ContainerLock.release(id)
             publish()
@@ -505,7 +517,7 @@ open class VmService : Service() {
         synchronized(lock) { process = p }
         if (gpu) Renderer.connect(Vm.glSocket(this, id))
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        AudioOut.connect(File(dir, "run/audio"), logLevels = debuggable)
+        AudioOut.connect(this, File(dir, "run/audio"), mix = Library.settings(dir).mixSound, logLevels = debuggable)
         // The guest's microphone: the phone's if the user turned it on and
         // allowed it, else silence; a test tone in debuggable builds' tests.
         val tone = if (debuggable) Vm.micTestTone(dir) else 0
@@ -605,7 +617,8 @@ open class VmService : Service() {
         AudioOut.disconnect()
         AudioIn.disconnect()
         ClipSync.disconnect()
-        BatterySync.disconnect(this)
+        BatterySync.disconnect()
+        NetworkSync.disconnect()
         withMicrophone = false
     }
 
@@ -641,9 +654,9 @@ open class VmService : Service() {
     private fun wantsCpu(dir: File) = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
         File(dir, "renderer-cpu").exists()
 
-    /** Use the guest API level, not the Android version on the host. */
-    private fun angleFor(dir: File, api: Int): Boolean =
-        api >= 31 && Library.settings(dir).angle && Renderer.isMali()
+    /** ANGLE on a Mali GPU while this virtual phone's setting is on, whatever its Android version. */
+    private fun angleFor(dir: File): Boolean =
+        Renderer.angleWanted(Library.settings(dir).angle, Renderer.isMali())
 
     /** Nothing runs: leave the foreground; stay bound for the UI. */
     private fun finish() {

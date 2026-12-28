@@ -1,24 +1,32 @@
 package org.nestbox.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.input.KeyboardType
+import kotlin.math.roundToInt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,17 +67,23 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
     var gpu by remember(c.id) { mutableStateOf(c.settings.gpu) }
     var clipboard by remember(c.id) { mutableStateOf(c.settings.clipboard) }
     var microphone by remember(c.id, c.settings.microphone) { mutableStateOf(c.settings.microphone) }
+    var mixSound by remember(c.id) { mutableStateOf(c.settings.mixSound) }
     var sensors by remember(c.id) { mutableStateOf(c.settings.sensors) }
     var rootForApps by remember(c.id) { mutableStateOf(c.settings.rootForApps) }
     var blockAds by remember(c.id) { mutableStateOf(c.settings.blockAds) }
     var translate32 by remember(c.id) { mutableStateOf(c.settings.translate32) }
     var angle by remember(c.id) { mutableStateOf(c.settings.angle) }
+    var battery by remember(c.id) { mutableStateOf(c.settings.battery) }
+    var batteryLevel by remember(c.id) { mutableStateOf(c.settings.batteryLevel) }
+    var batteryCharging by remember(c.id) { mutableStateOf(c.settings.batteryCharging) }
     var screen by remember(c.id) { mutableStateOf(c.screen) }
     val settings = Library.Settings(
-        gpu = gpu, clipboard = clipboard, microphone = microphone, sensors = sensors, rootForApps = rootForApps,
+        gpu = gpu, clipboard = clipboard, microphone = microphone, mixSound = mixSound, sensors = sensors,
+        rootForApps = rootForApps,
         blockAds = blockAds,
         translate32 = translate32,
         angle = angle,
+        battery = battery, batteryLevel = batteryLevel, batteryCharging = batteryCharging,
     )
     val changed = name.trim() != c.name || settings != c.settings || screen != c.screen
     var showHardware by remember(c.id) { mutableStateOf(false) }
@@ -152,10 +166,14 @@ fun SettingsScreen(state: SettingsState, actions: SettingsActions, modifier: Mod
                 microphone, "settings-microphone",
             ) { microphone = it }
             SwitchRow(
-                stringResource(R.string.settings_sensors_title),
-                stringResource(R.string.settings_sensors_detail),
-                sensors, "settings-sensors",
-            ) { sensors = it }
+                hs("与其他应用同时播放声音", "Play sound beside other apps"),
+                hs(
+                    "虚拟机播放声音时，此手机上的音乐继续播放。关闭后，虚拟机较长的声音会像手机上的普通应用一样暂停其他音乐。",
+                    "Music on this phone keeps playing while the virtual phone makes sound. " +
+                        "Off: longer sound in the virtual phone pauses it, as an app on this phone would.",
+                ),
+                mixSound, "settings-mix-sound",
+            ) { mixSound = it }
 
             SectionHeading(stringResource(R.string.settings_apps))
             SwitchRow(

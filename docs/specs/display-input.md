@@ -240,10 +240,15 @@ says which mode a running guest uses. The display's Surface reaches the
 renderer in the `:vm` process through `IVmService.attachSurface`.
 
 On a Mali GPU (the GL vendor/renderer string of the phone's GL, read in a
-throw-away EGL context, contains "Mali") with a guest of Android 12 and
-later, the renderer can draw through ANGLE on Vulkan instead of the phone's
-OpenGL ES driver, which draws the guest's layers wrongly there: striped or
-black layers and a hidden wallpaper at boot (Redmi K70 Ultra, Android 13).
+throw-away EGL context, contains "Mali") the renderer can draw through ANGLE
+on Vulkan instead of the phone's OpenGL ES driver, which draws the guest's
+layers wrongly there: striped or black layers and a hidden wallpaper at boot
+(Redmi K70 Ultra, Mali-G720). That was seen for guests from Android 4.4 to
+11: Android 4.4 black and flickering, Android 5.1 with the launcher crashing,
+Android 7.1 faded then black, Android 11 with a black wallpaper and striped
+status bar, Android 12 and 13 with a hidden wallpaper. ANGLE on Vulkan drew
+each of them correctly, so the rule does not depend on the guest's Android
+version.
 The per-phone setting `angle` (default on; settings-logs.md) allows it.
 ANGLE is built from source at a pinned revision (`tools/nb.py`'s
 `build_angle()`; renderer/README.md) and packaged in the APK, so the phone
@@ -256,8 +261,8 @@ among the app's own library directory, `/system/lib64`, `/system_ext/lib64`,
 `/product/lib64`, `/vendor/lib64` and `/odm/lib64` is used (the app's own
 comes first, so a phone's copy is only a fallback); when ANGLE cannot be
 loaded or started the phone's own GL driver is tried before the start
-fails (then SwiftShader, as above). Other GPUs, guests before Android 12
-and virtual phones with ANGLE turned off keep the phone's GL driver.
+fails (then SwiftShader, as above). Other GPUs and virtual phones with ANGLE
+turned off keep the phone's GL driver.
 Turning the GPU off still selects software rendering.
 The choice of driver is per `:vm` process, like the GPU/CPU choice:
 `Renderer.fits` lets a start take a slot whose renderer already runs on the
@@ -341,6 +346,22 @@ extensions, EGL 1.4 with `EGL_KHR_image_base` and
 `EGL_KHR_gl_texture_2D_image`, 320 dpi, 60 Hz. The reasons are in
 `renderer/README.md`. The 320 dpi no longer decides the guest's density:
 `qemu.sf.lcd_density` (section 10) overrides it.
+
+Android 9 is also told `ANDROID_EMU_gles_no_host_error` (2026-12-28, issue
+21). Its libhwui is built with `hwui_enable_opengl_validation`, as in AOSP:
+after every GL call it calls `glGetError`, about 190 times a frame, and each
+was a round trip to the renderer. With this feature the guest's
+`libGLESv2_enc` answers from the errors it finds itself. Scrolling Settings
+on the F3, two runs each on one running guest:
+
+| | without | with |
+|---|---|---|
+| median frame | 26, 26 ms | 12, 16 ms |
+| janky frames | 99, 99% | 31, 49% |
+
+An app on Android 9 then does not see errors that only the phone's driver
+finds. Android 13's library does not know the feature, and Android 11's
+libhwui asks once a frame and got no faster, so no other version is told.
 
 ### 9.6 Not done
 
@@ -516,32 +537,58 @@ stopping drops that choice, so stopping a guest closes its card.
 Measured on the reference phone: the preview runs live in GPU mode
 (278×495 surface), hands over to the display and back.
 
-## 13. Menu over the guest (2026-12-17)
+## 13. Menu over the guest (2026-12-17; floating card 2026-12-27)
 
 `DisplayActivity` lays a `ComposeView` over the guest's surface with
-Nestbox's menu (`DisplayMenu.kt`). Closed, it is a small handle on the left
-edge (22 × 72 dp), which turns faint after 3 s and can be dragged up and
-down; touches anywhere else go through to the guest, as the Compose view
-handles only what lands on its own elements. A tap on the handle slides
-in a panel from the left over a dimmed guest:
+Nestbox's menu (`DisplayMenu.kt`, `InPhonePanel.kt`). Closed, it is a small
+handle on the left edge (22 x 72 dp), which turns faint after 3 s and can
+be dragged up and down; touches anywhere else go through to the guest, as
+the Compose view handles only what lands on its own elements. A tap on the
+handle opens the one floating card over a dimmed guest, vertically centred
+at the left edge. Its text is in resources (`values/strings.xml`, English).
 
-- the virtual phone's name and Android version;
-- the guest's Back, Home and Recent apps keys (evdev 158, 172, 580),
-  for apps that hide the guest's own buttons. Recent apps is left out
-  for Android 4.4, whose `Generic.kl` maps no key to APP_SWITCH;
-- **Install app…** (`ApkInstaller`, as from the home screen),
-  **Take screenshot** (a `PixelCopy` of the surface, the guest upright and
-  without the menu, saved as a PNG in the phone's `Pictures/Nestbox`
-  through MediaStore, no permission needed) and **Settings**;
-- **Back to Nestbox** (the home screen; the guest keeps running) and
-  **Stop virtual phone** (after a confirmation).
+The card has the virtual phone's name at the top and three tabs:
 
-Each item closes the panel. While it is open, the phone's Back key closes
-it instead of going to the guest. (On Android 16 and later an app that
-targets API 36 gets Back from the back dispatcher, not as a key: an
-`OnBackPressedCallback` sends it to the guest, or closes the menu, so
-Back never closes the display.) a tap beside it closes it too. The
-guest keeps running and drawing behind it. Tests: `DisplayMenuTest`.
+- **System** - Android version and container id (the first row), display
+  size and density, rendering mode (phone GPU / ANGLE / SwiftShader), the
+  phone's CPU cores and memory, live FPS, guest memory, phone temperature,
+  phone model and engine version; buttons Console (back to Nestbox), Back,
+  Home, Recents and Stop (after a confirmation), then Volume +, Volume -
+  and Power. Recents is left out for Android 4.4, whose `Generic.kl` maps
+  no key to APP_SWITCH. Live FPS is sampled while the card is open, even
+  with the FPS display off.
+- **Apps** - searches the apps on this phone and **Install**s one into the
+  running guest. The app's base APK and every split APK (`splitSourceDirs`)
+  are copied and installed together in one package-manager session
+  (`pm install-create`, `pm install-write` per APK, `pm install-commit`;
+  `ApkInstaller.installPhoneApp`), so split apps go in whole. The install
+  runs from `DisplayActivity` (a thread of its own, not the card's
+  composition): closing the card while it runs does not cancel it, and
+  "installing" / "installed" and the result dialog or toast are kept there,
+  so reopening the card shows them. The list shows the apps with a launcher
+  icon: on Android 11+ package visibility needs the `<intent>` query for
+  MAIN/LAUNCHER in the manifest (no `QUERY_ALL_PACKAGES` permission is
+  requested).
+- **Tools** - the former menu actions: **Install app...** (an APK file
+  from the phone), **Capture screen** (a `PixelCopy` of the surface, the
+  guest upright and without the panel, saved as a PNG in the phone's
+  `Pictures/Nestbox` through MediaStore), **Stats**, the **FPS display**
+  switch (off by default; remembered in `FpsHud`), **Settings**, clipboard
+  sync (phone -> guest text) and **Guest diagnostics** (the tail of
+  `supervisor.log` and `kmsg.log`, with Copy and Reload).
+
+Each action that leaves the card closes it (the FPS display switch keeps it
+open). While it is open, the phone's Back key closes it instead of going to
+the guest, and every other key goes to the card (the search box), not to
+the guest behind it: `DisplayActivity.dispatchKeyEvent` hands it to
+`super.dispatchKeyEvent(event)`. A tap beside the card closes it too. The
+guest keeps running and drawing behind it.
+
+The **FPS display** (`FpsHud.kt`) is a small dark pill at the top left of
+the guest's screen with FPS, frame time and CPU %, sampled once a second
+from the guest's frame counter (`GuestLink.frames`) and `VmStats`. It is off
+by default and the Tools tab turns it on and off. Tests:
+`DisplayMenuTest`.
 
 ## 14. Stats (2026-12-17)
 

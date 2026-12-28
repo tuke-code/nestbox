@@ -34,6 +34,9 @@ class ChecksScreenTest {
     private val actions = object : ChecksActions {
         override fun shell(check: Id, via: Via, fix: Boolean) { calls += "shell $check $via fix=$fix" }
         override fun copyCommands(text: String) { calls += "copy $text" }
+        override fun startPairing() { calls += "start-pairing" }
+        override fun submitPairingCode(code: String) { calls += "pairing $code" }
+        override fun cancelPairing() { calls += "cancel-pairing" }
         override fun requestBatteryExemption() { calls += "battery" }
         override fun recheck() { calls += "recheck" }
         override fun done() { calls += "done" }

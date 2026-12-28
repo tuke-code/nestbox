@@ -1,4 +1,4 @@
-package org.nestbox.app
+﻿package org.nestbox.app
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
@@ -28,6 +28,7 @@ class DisplayMenuTest {
     private val actions = object : DisplayMenuActions {
         override fun guestKey(code: Int) { calls += "key $code" }
         override fun installApp() { calls += "install" }
+        override fun installPhoneApp(pkg: String) { calls += "phone $pkg" }
         override fun screenshot() { calls += "screenshot" }
         override fun stats() { calls += "stats" }
         override fun toggleFpsHud() { calls += "hud" }

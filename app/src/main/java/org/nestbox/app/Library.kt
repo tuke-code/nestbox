@@ -172,10 +172,19 @@ object Library {
          */
         val microphone: Boolean = false,
         /**
-         * The guest gets the phone's accelerometer, gyroscope and compass
-         * while its display is shown (sensors.md). Off: it has no sensors.
+         * The guest's sound plays beside other apps' (audio.md section 4.1).
+         * Off: like a phone app's, it pauses their music, and is silent
+         * during calls and when the user starts music elsewhere.
          */
-        val sensors: Boolean = true,
+        val mixSound: Boolean = false,
+        /**
+         * The guest's motion sensors (accelerometer, gyroscope and compass;
+         * sensors.md): [SENSORS_HOST] reads this phone's while the display is
+         * shown, [SENSORS_SIMULATED] sends fixed readings without touching
+         * the phone's sensors, [SENSORS_OFF] gives the guest none. Unknown
+         * values read as host.
+         */
+        val sensors: String = SENSORS_HOST,
         /**
          * Apps in the guest may use `su` (card R7, rom-build.md section 7).
          * Only Nestbox's own ROM has a `su` that apps can use; off, it is
@@ -202,7 +211,33 @@ object Library {
          * driver either way.
          */
         val angle: Boolean = true,
-    )
+        /**
+         * The guest's battery (container-layout.md section 2.3):
+         * [BATTERY_HOST] follows this phone, [BATTERY_SIMULATED] shows
+         * [batteryLevel] and [batteryCharging], [BATTERY_OFF] has no battery.
+         * Unknown values read as host.
+         */
+        val battery: String = BATTERY_HOST,
+        /** The simulated battery's charge, 0 to 100. */
+        val batteryLevel: Int = 75,
+        /** The simulated battery is charging. */
+        val batteryCharging: Boolean = false,
+    ) {
+        companion object {
+            const val BATTERY_HOST = "host"
+            const val BATTERY_SIMULATED = "simulated"
+            const val BATTERY_OFF = "off"
+            const val SENSORS_HOST = "host"
+            const val SENSORS_SIMULATED = "simulated"
+            const val SENSORS_OFF = "off"
+        }
+    }
+
+    /** The battery modes: host (the phone's battery), simulated, off. */
+    val BATTERY_MODES = listOf(Settings.BATTERY_HOST, Settings.BATTERY_SIMULATED, Settings.BATTERY_OFF)
+
+    /** The motion-sensor modes: host (the phone's), simulated (fixed readings), off. */
+    val SENSORS_MODES = listOf(Settings.SENSORS_HOST, Settings.SENSORS_SIMULATED, Settings.SENSORS_OFF)
 
     fun romsDir(filesDir: File) = File(filesDir, "roms")
 
@@ -259,12 +294,27 @@ object Library {
             gpu = s.optBoolean("gpu", true),
             clipboard = s.optBoolean("clipboard", true),
             microphone = s.optBoolean("microphone", false),
-            sensors = s.optBoolean("sensors", true),
+            mixSound = s.optBoolean("mixSound", false),
+            sensors = parseSensorsMode(s.opt("sensors")),
             rootForApps = s.optBoolean("su", false),
             blockAds = s.optBoolean("blockAds", true),
             translate32 = s.optBoolean("translate32", false),
             angle = s.optBoolean("angle", true),
+            battery = s.optString("battery", Settings.BATTERY_HOST).takeIf { it in BATTERY_MODES } ?: Settings.BATTERY_HOST,
+            batteryLevel = s.optInt("batteryLevel", 75).coerceIn(0, 100),
+            batteryCharging = s.optBoolean("batteryCharging", false),
         )
+    }
+
+    /**
+     * `sensors` in `container.json`: a mode string, or the older true/false
+     * (true -> host, false -> off). Anything else reads as host, the default.
+     */
+    internal fun parseSensorsMode(value: Any?): String = when (value) {
+        null -> Settings.SENSORS_HOST
+        is Boolean -> if (value) Settings.SENSORS_HOST else Settings.SENSORS_OFF
+        is String -> value.takeIf { it in SENSORS_MODES } ?: Settings.SENSORS_HOST
+        else -> Settings.SENSORS_HOST
     }
 
     private fun parseScreen(j: JSONObject?): Screen {
@@ -298,9 +348,13 @@ object Library {
             "settings",
             JSONObject().put("gpu", settings.gpu).put("clipboard", settings.clipboard)
                 .put("microphone", settings.microphone).put("sensors", settings.sensors)
+                .put("mixSound", settings.mixSound)
                 .put("su", settings.rootForApps)
                 .put("blockAds", settings.blockAds).put("translate32", settings.translate32)
-                .put("angle", settings.angle),
+                .put("angle", settings.angle)
+                .put("battery", settings.battery)
+                .put("batteryLevel", settings.batteryLevel.coerceIn(0, 100))
+                .put("batteryCharging", settings.batteryCharging),
         )
         j.put("display", displayJson(screen))
         writeJson(dir, j)
